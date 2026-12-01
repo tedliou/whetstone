@@ -18,6 +18,8 @@ The user already made these run decisions. Use them; do not ask.
 
 You cannot ask the user questions. When something needs a decision, commit and push
 what is finished and stop, as the skills' unattended rules say.
+Work only inside your own worktree: never cd elsewhere, and read the spec files by
+the absolute paths above.
 
 Reply with exactly one of these lines, then nothing else:
 READY: <PR url>

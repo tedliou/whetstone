@@ -1,5 +1,7 @@
 # Usage: ci-wait.ps1 <pr-number>
-# Waits until every check run on the PR's head commit has finished, then
+# Waits until every workflow run and check run on the PR's head commit has
+# finished (never reporting a pass in the first 30 seconds, while checks are
+# still being created), then
 # prints one result line. Uses REST only (gh api). Always exits 0 with:
 #   ci pass <seconds>
 #   ci fail <check name> <url>      (one line per failed check)
@@ -20,6 +22,7 @@ if ($pr -notmatch '^[0-9]+$') {
 }
 $start = Get-Date
 $offline = [bool]$env:WHETSTONE_OFFLINE
+$wf = @()
 while ($true) {
     $elapsed = [int]((Get-Date) - $start).TotalSeconds
     if ($offline) {
@@ -29,8 +32,11 @@ while ($true) {
         $info = [string](gh api "repos/{owner}/{repo}/pulls/$pr" --jq '[.head.sha, .mergeable_state] | @tsv' 2>$null)
         $sha = $info.Split("`t")[0]
         $runs = @()
+        $wf = @()
         if ($sha) {
             $runs = @(gh api "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion, .html_url] | @tsv' 2>$null | Where-Object { $_ -ne '' })
+            # Workflow runs appear before their jobs' check runs do; wait for them too.
+            $wf = @(gh api "repos/{owner}/{repo}/actions/runs?head_sha=$sha&per_page=100" --jq '.workflow_runs[].status' 2>$null | Where-Object { $_ -ne '' })
         }
     }
     $parts = $info.Split("`t")
@@ -41,7 +47,9 @@ while ($true) {
         exit 0
     }
     $pending = @($runs | Where-Object { ($_.Split("`t"))[1] -ne 'completed' })
-    if ($runs.Count -gt 0 -and $pending.Count -eq 0) {
+    $wfPending = @($wf | Where-Object { $_ -ne 'completed' })
+    $settled = $offline -or ($elapsed -ge 30)
+    if ($settled -and $runs.Count -gt 0 -and $pending.Count -eq 0 -and $wfPending.Count -eq 0) {
         $failed = @($runs | Where-Object { ($_.Split("`t"))[2] -match '^(failure|timed_out|cancelled|action_required|startup_failure)$' })
         if ($failed.Count -gt 0) {
             foreach ($f in $failed) {

@@ -43,7 +43,7 @@ Exits 1 with an `error <how to fix>` line when the spec is missing, HEAD is deta
 
 ## ci-wait <pr number>
 
-Waits until every check run on the PR's head commit has finished (at most 30 minutes), then prints its result and exits 0. Run it as a background command.
+Waits until every workflow run and check run on the PR's head commit has finished (at most 30 minutes, and never a pass in the first 30 seconds, while checks are still being created), then prints its result and exits 0. Run it as a background command.
 
 ```
 ci  pass      <seconds>

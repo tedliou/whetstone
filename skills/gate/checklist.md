@@ -23,7 +23,7 @@ Each row: what passes, and the source. Sources are GitHub's Actions and reposito
 | updates | Dependabot updates the `github-actions` ecosystem, since SHA pins do not update themselves | Actions secure use |
 | cache | the `setup-*` action's own cache, keyed on the lockfile; no hand-rolled dependency cache | Dependency caching, setup-node |
 | checkout | `persist-credentials: false` unless a step pushes | actions/checkout README |
-| required check | the `ci` job from the tier table runs always (`if: always()`, `needs` on the others); no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
+| required check | the `ci` job from the tier table runs unless the run was cancelled (`if: ${{ !cancelled() }}`, `needs` on the others), so a run superseded by a newer push is not reported red; no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
 | tiers | checks run where the tier table puts them, and the project has a command that runs only the small tests | DORA CI: about 10 minutes at most |
 | matrix | the PR gate runs one OS and version unless the product itself is cross-platform | Workflow syntax |
 | flaky | no test retried until green; a job that failed and then passed on rerun is named | DORA test automation |
@@ -78,14 +78,14 @@ jobs:
       - run: npm ci
       - run: npm run test:large --if-present
   ci:                         # the only required check
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [fast, large]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: |
           case "$RESULTS" in
-            *failure*|*cancelled*) exit 1 ;;
+            *failure*|*cancelled*) exit 1 ;;   # a needed job failed or was cancelled
           esac
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}

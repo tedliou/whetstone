@@ -86,7 +86,7 @@ A subagent cannot ask the user questions. When implement or deliver runs in a su
 
 - Use the decisions given; never ask.
 - When something needs a decision (a scope change, a new seam, an unclear requirement, a check that [failing checks](#failing-checks) says to stop on), commit and push what is finished and stop with `BLOCKED: <the question>`.
-- Run each git command as its own plain command, from the worktree, with no `cd` or `&&` chains: worktree isolation refuses commands it cannot verify.
+- Write files with the Edit and Write tools, never with shell redirection, and run each command as its own plain command from the worktree, with no `cd`, `&&`, or pipes into files: worktree isolation refuses commands it cannot verify.
 - Never widen a ticket's scope to get past a problem.
 
 ## Questions

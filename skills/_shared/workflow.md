@@ -39,7 +39,7 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 | Fact | How |
 |---|---|
 | base | Docs, else `context`'s `base` line. |
-| branch name | `<prefix><slug>`. The prefix comes from docs, else from `context`'s `prefix` lines for this kind of change (`feat/`, `fix/`), else none. |
+| branch name | `<prefix><slug>`. The prefix comes from docs, else from a `context` `prefix` line that names this kind of change (`feat/` for a feature, `fix/` for a fix), else none. A prefix for another kind of work, such as `test/`, does not apply. |
 | fast checks | Build, lint, type-check, and the small tests. Look for the project's own split: scripts such as `test:unit`, Make targets, test markers or tags, separate CI jobs. With no split, fast checks are the full checks; say so instead of inventing one. |
 | full checks | Everything the project's PR CI runs. Skip a check the project does not have; ask only when no test command can be found. |
 

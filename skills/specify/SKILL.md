@@ -51,6 +51,7 @@ Into tickets:
 - Each ticket cuts through every layer it needs (data, logic, interface, tests) and can be verified on its own. Never one ticket per layer.
 - Each ticket fits in one fresh context window.
 - Prefactoring that makes the rest easier becomes the first ticket after T0.
+- When the repo has no test command, or the spec adds medium or large tests and the repo has no command that runs only the small ones, the first ticket after T0 adds it: the stack's standard runner and conventional script names (for example `test` for the fast checks and `test:all` for everything), recorded in Design. The project's CI is then a finding for `/gate`, not part of this spec.
 - Blocked by only when a ticket truly cannot start before another is done.
 - A wide mechanical change (a rename across the codebase) goes expand, migrate, contract: add the new form beside the old, migrate callers in tickets that each stay green, then delete the old form in a ticket blocked by all of them.
 - Every Requirement is covered by at least one ticket, and every Testing case by exactly one.

@@ -7,7 +7,7 @@ Personal Claude Code skills, GitHub only. Forked from [mattpocock/skills](https:
 Design points:
 
 - No project config and no memory. Call a skill when you need it; repo facts come from scripts and project docs, and anything they cannot tell is asked.
-- Specs and tickets live in the main worktree's `.local/specs/<slug>/`, outside version control, not in GitHub issues. Every worktree reads and writes the same copy.
+- Specs and tickets live in the main worktree's `.local/specs/<slug>/`, outside version control, not in GitHub issues. Every worktree reads the same copy.
 - Specs, tickets, PRs, ADRs, and the glossary have fixed templates: headings and structure stay in English, content is in whatever language you write.
 - Questions use Claude Code's question tool, at most 4 per round, direction before details.
 
@@ -45,7 +45,7 @@ A `git pull` in the repo updates every skill.
 | implement | Branch created, each ticket built in order, one commit each, pushed; draft PR opened after the first ticket |
 | deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
 
-The run decisions (base, branch, draft PR, mark ready) are settled once at the end of specify. implement then runs straight through deliver without stopping to ask.
+The run decisions (which specs, base and branch, mark ready) are settled once at the end of specify. implement then runs straight through deliver without stopping to ask.
 
 ```
 <main worktree>/.local/

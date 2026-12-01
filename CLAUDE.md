@@ -31,6 +31,7 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 | seam | The interface a test drives; where behaviour is observed. (seam) |
 | base | The branch PRs target. (base) |
 | slug | A spec's kebab-case name; names its folder and branch. (slug) |
+| size | What a test needs to run: small, medium, or large. (size) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 

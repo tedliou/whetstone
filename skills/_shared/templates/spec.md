@@ -1,6 +1,6 @@
 # spec.md template
 
-Used by specify. Keep headings and table headers as written. Leave out Depends on, Non-goals, and Domain changes when they would be empty.
+Used by specify. Leave out Depends on, Non-goals, and Domain changes when they would be empty.
 
 Size is small, medium, or large, as defined in [workflow.md](../workflow.md#words).
 

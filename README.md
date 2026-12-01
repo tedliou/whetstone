@@ -7,7 +7,7 @@
 設計重點：
 
 - 不改專案設定，也不寫記憶。需要的時候呼叫就好，repo 資訊由腳本和專案文件推斷，推斷不出來才問。
-- spec 與票寫在主目錄的 `.local/specs/<slug>/`，不進版控，也不開 GitHub issue。所有 worktree 都讀寫同一份。
+- spec 與票寫在主目錄的 `.local/specs/<slug>/`，不進版控，也不開 GitHub issue。所有 worktree 都讀同一份。
 - spec、票、PR、ADR、術語表都有固定模板：標題與結構固定用英文，內容用你習慣的語言。
 - 提問用 Claude Code 的提問工具，每輪最多 4 題，先定方向再問細節。
 
@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | implement | 開分支，依序實作每張票，每張票一個 commit 並 push；第一張票完成後開 draft PR |
 | deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
-執行決定（base、分支、是否開 draft PR、是否自動轉 ready）在 specify 結束時一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
+執行決定（跑哪些 spec、base 與分支、是否自動轉 ready）在 specify 結束時一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
 ```
 <主目錄>/.local/

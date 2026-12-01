@@ -12,7 +12,6 @@ it invokes the deliver skill when every ticket is done. The spec is in
 The user already made these run decisions. Use them; do not ask.
 - Base: <base>
 - Branch: <branch>
-- Draft PR: <push and open a draft PR | keep the branch local>
 - Ready: <mark ready once the ready rule holds | stop at draft>
 - Fast checks: <commands>
 - Full checks: <commands>

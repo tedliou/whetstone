@@ -63,7 +63,7 @@ if [ "$from_stdin" = "-" ]; then
 <!-- whetstone:notes -->
 $notes"
 fi
-# tickets.md goes last, folded, so pr-restore can rebuild the spec folder.
+# tickets.md goes last, folded, so the spec folder can be rebuilt from the PR.
 if [ -f "$dir/tickets.md" ]; then
     tickets="$(trim "$dir/tickets.md")"
     [ -n "$tickets" ] && body="$body

@@ -6,7 +6,7 @@
 #   required  <check name>           (one per required status check; none: -)
 #   queue     yes|no                 (merge queue required on base)
 #   settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
-#   workflow  <name> <median seconds> <failed>/<runs>   (last 20 completed runs each)
+#   workflow  <name> <median seconds> <failed>/<runs>   (last 20 completed pull_request runs each)
 # Test hook: WHETSTONE_OFFLINE=1 prints only "gh skipped".
 set -u
 export LC_ALL=C
@@ -39,7 +39,7 @@ fi
 api "repos/{owner}/{repo}" --jq '[.allow_auto_merge, .delete_branch_on_merge, .squash_merge_commit_title] | @tsv' |
     awk -F '\t' '{ printf "settings\tauto_merge=%s delete_branch=%s squash_title=%s\n", $1, $2, $3 }'
 
-api "repos/{owner}/{repo}/actions/runs?status=completed&per_page=100" \
+api "repos/{owner}/{repo}/actions/runs?status=completed&event=pull_request&per_page=100" \
     --jq '.workflow_runs[] | [.name, ((.updated_at | fromdateiso8601) - (.run_started_at | fromdateiso8601)), .conclusion] | @tsv' |
     awk -F '\t' '
         !($1 in seen) { seen[$1] = 1; order[++k] = $1 }

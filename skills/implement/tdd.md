@@ -18,7 +18,7 @@ Sizes are defined in [workflow.md](../_shared/workflow.md#words). Small tests ke
 - A medium test starts and stops its own dependency (a stand-in or a throwaway container) and shares no state with other tests.
 - Never sleep. Poll for the state change with a timeout.
 - When a medium or large test finds a bug, add a small test that catches it.
-- Mark medium and large tests the way the project already does (directory, file suffix, marker, tag), so its fast command leaves them out. With no convention, ask once; unattended, put them in a separate directory and report it.
+- Mark medium and large tests the way the project already does (directory, file suffix, marker, tag), so its fast command leaves them out. With no convention, put them in a separate directory named after the size (`test/medium/`) and say so in your report.
 - Dependencies by kind: in-process logic is tested small; a dependency with a local stand-in can be small or medium; remote and external services sit behind a port with a fake, so the test stays small.
 
 ## A good test

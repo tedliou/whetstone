@@ -62,7 +62,7 @@ base      <branch>
 required  <check name>                one per required status check, or -
 queue     yes|no                      merge queue required on base
 settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
-workflow  <name>  <median seconds>  <failed>/<runs>     last 20 completed runs each
+workflow  <name>  <median seconds>  <failed>/<runs>     last 20 completed pull_request runs each
 ```
 
 All scripts call GitHub through `gh api` (REST) only, so they also work where GitHub's GraphQL API is blocked.

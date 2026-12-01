@@ -1,6 +1,6 @@
 # ADR template
 
-Used by define, and by specify for the Domain changes section. It is the minimal MADR template with an options table. Keep the frontmatter keys and headings as written. Numbering and when to write one: the [define](../../define/SKILL.md) skill.
+Used by define, and by specify for the Domain changes section. It is the minimal MADR template with an options table. Numbering and when to write one: the [define](../../define/SKILL.md) skill.
 
 ````markdown
 ---

@@ -1,6 +1,6 @@
 # Report template
 
-architect writes one file per run: `<main>/.local/architecture/<slug>.md`. Keep headings and table headers as written. Fill the content in the user's language.
+architect writes one file per run: `<main>/.local/architecture/<slug>.md`. Fill the content in the user's language.
 
 ## Tune
 

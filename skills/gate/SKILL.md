@@ -20,20 +20,11 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 ## Steps
 
 1. Run `context`. Stop if `gh` is not `ok` or `repo` is not a GitHub repo.
-2. Read every file in `.github/workflows/`, `.github/dependabot.yml`, and the test commands in the manifests. Run `ci-facts <base>`.
-3. Place every check the project has in the tier table below. A check whose size is unclear is a finding, not a guess.
-4. Go through [checklist.md](checklist.md). Give each row `pass`, `fail`, or `n/a`, with evidence: a file and line, or a `ci-facts` line.
+2. Read every file in `.github/workflows/`, `.github/dependabot.yml`, and the test commands in the manifests. Run `ci-facts <base>`. With an argument, audit that workflow or concern first and report it at the top.
+3. Place every check the project has in the tier table in [checklist.md](checklist.md). A check whose size is unclear is a finding, not a guess.
+4. Go through the checklist rows. Give each row `pass`, `fail`, or `n/a`, with evidence: a file and line, or a `ci-facts` line.
 5. Report (format below). With no workflows at all, say so and propose the target shape from checklist.md.
 6. Ask which findings to fix, in one question. Invoke specify with the chosen ones as one spec titled `ci: <summary>`. Print settings findings as `gh` commands for the user to run; do not run them.
-
-## Tiers
-
-| Trigger | Runs | Rule |
-|---|---|---|
-| `pull_request` | build, lint, type-check, small and medium tests, one OS and version | Under 10 minutes. One job named `ci` is the only required check |
-| `push` to base | the full matrix and large tests | Not required; a failure is fixed forward |
-| `schedule` | large tests too slow for every merge | Not required |
-| `merge_group` | the same jobs as `pull_request` | Only when the base requires a merge queue |
 
 ## The spec gate hands to specify
 
@@ -51,7 +42,7 @@ Gate: 14 minutes median, 3 of 20 runs failed. Required: test (should be: ci)
 |---|---|---|---|
 | concurrency | fail | ci.yml: no concurrency key | Cancel superseded PR runs |
 
-Tiers: <the table above, filled with this project's checks>
+Tiers: <the tier table, filled with this project's checks>
 Settings: <gh commands, or None>
 ```
 

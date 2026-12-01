@@ -7,7 +7,7 @@ allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fet
 
 # Implement
 
-Build specs one ticket at a time, one commit per ticket. Progress lives in `tickets.md` and in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
+Build specs one ticket at a time, one commit per ticket. Progress lives in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
 Files, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow its unattended rules and never ask.
 
@@ -45,9 +45,9 @@ Repeat until every ticket is done:
 
 1. Take the first ticket that is not done and whose Blocked by are all done. If every open ticket is blocked, report the cycle and stop.
 2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
-3. Run the ticket's Verify command, then the fast checks. Fix failures before committing. The full checks run once, in deliver.
+3. Run the ticket's Verify command, then the fast checks. Fix failures before committing. Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
 4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
-5. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`. Skip when the run decision keeps the branch local.
+5. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`.
 
 ## 5. Finish
 

@@ -5,7 +5,7 @@
 #   required  <check name>           (one per required status check; none: -)
 #   queue     yes|no                 (merge queue required on base)
 #   settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
-#   workflow  <name> <median seconds> <failed>/<runs>   (last 20 completed runs each)
+#   workflow  <name> <median seconds> <failed>/<runs>   (last 20 completed pull_request runs each)
 # Test hook: WHETSTONE_OFFLINE=1 prints only "gh skipped".
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -48,7 +48,7 @@ if ($s) {
 $order = New-Object System.Collections.Generic.List[string]
 $dur = @{}
 $fail = @{}
-foreach ($line in @(Invoke-Api "repos/{owner}/{repo}/actions/runs?status=completed&per_page=100" --jq '.workflow_runs[] | [.name, ((.updated_at | fromdateiso8601) - (.run_started_at | fromdateiso8601)), .conclusion] | @tsv')) {
+foreach ($line in @(Invoke-Api "repos/{owner}/{repo}/actions/runs?status=completed&event=pull_request&per_page=100" --jq '.workflow_runs[] | [.name, ((.updated_at | fromdateiso8601) - (.run_started_at | fromdateiso8601)), .conclusion] | @tsv')) {
     $c = ([string]$line).Split("`t")
     if ($c.Count -lt 3) { continue }
     $w = $c[0]

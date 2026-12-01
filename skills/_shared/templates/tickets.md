@@ -1,6 +1,6 @@
 # tickets.md template
 
-Used by specify, and not edited after implement starts: a ticket is done when the branch has a commit with its `Refs: T<n>` footer. Keep headings, table headers, and the `Scope`, `Files`, `Verify` labels as written.
+Used by specify, and not edited after implement starts: a ticket is done when the branch has a commit with its `Refs: T<n>` footer.
 
 Add the `T0` row only when the spec has Domain changes; it applies them and needs no section of its own.
 
@@ -15,7 +15,7 @@ Add the `T0` row only when the spec has Domain changes; it applies them and need
 
 ## T1 <short title>
 - Scope:
-  - [ ] <situation> -> <observable result>
+  - <situation> -> <observable result>
 - Files: <directories or files expected to change>
 - Verify: <command that runs only this ticket's tests, small and medium, or ->
 ````

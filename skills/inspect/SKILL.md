@@ -34,7 +34,7 @@ The slug argument, else the `current` line. The spec is `<main>/.local/specs/<sl
 In one message:
 
 - Code: invoke the `code-review` skill with the range as its target. If it is not available, say so and continue with the Spec review alone.
-- Spec: an Agent call with `model: "sonnet"` and the brief in [briefs.md](briefs.md).
+- Spec: an Agent call with `model: "sonnet"` and the brief in [briefs.md](briefs.md). Without the Agent tool (inside a subagent), do the Spec review yourself with the same brief, after the code review, and say so in the report.
 
 Wait for both before writing anything.
 

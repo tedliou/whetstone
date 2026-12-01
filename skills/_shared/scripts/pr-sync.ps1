@@ -72,7 +72,7 @@ if ($fromStdin -eq '-') {
     $notes = @(Get-Trimmed '-')
     if ($notes.Count -gt 0) { $bodyLines = $bodyLines + @('', '<!-- whetstone:notes -->') + $notes }
 }
-# tickets.md goes last, folded, so pr-restore can rebuild the spec folder.
+# tickets.md goes last, folded, so the spec folder can be rebuilt from the PR.
 if (Test-Path "$dir/tickets.md" -PathType Leaf) {
     $tickets = @(Get-Trimmed "$dir/tickets.md")
     if ($tickets.Count -gt 0) {

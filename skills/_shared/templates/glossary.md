@@ -1,6 +1,6 @@
 # GLOSSARY.md template
 
-Used by define, and by specify for the Domain changes section. Keep headings and table headers as written. Rules for terms and sections: the [define](../../define/SKILL.md) skill.
+Used by define, and by specify for the Domain changes section. Rules for terms and sections: the [define](../../define/SKILL.md) skill.
 
 ````markdown
 # Glossary

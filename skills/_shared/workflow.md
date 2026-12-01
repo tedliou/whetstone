@@ -24,9 +24,9 @@ Use these words and no synonyms (not slice, task, story, PRD). In Traditional Ch
   architecture/<slug>.md         written by architect
 ```
 
-- Every worktree, including a subagent's, reads the main worktree's `.local/`. Only specify writes there (and align or specify when revising a spec); a subagent in a worktree cannot. Progress lives in git, not in these files. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
+- Every worktree, including a subagent's, reads the main worktree's `.local/`. Skills in the main session write there; a subagent in a worktree cannot, so in unattended mode nothing does. Progress lives in git, not in these files. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
 - `spec.md` is the single source for a feature. When a decision changes, edit `spec.md`; the PR body is rebuilt from it.
-- Templates are in [templates/](templates/). Keep every heading, table header, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
+- Templates are in [templates/](templates/). Keep every heading, table header, frontmatter key, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
 
 ## Repo facts
 
@@ -45,13 +45,12 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 
 ## Run decisions
 
-Four decisions cover a whole run from implement to a ready PR. Ask them once, together with the last question of specify; implement asks only those not settled in this conversation.
+Three decisions cover a whole run from implement to a ready PR. Ask them once, together with the last question of specify; implement asks only those not settled in this conversation.
 
 | Decision | Options |
 |---|---|
 | Specs to run now | Which slugs. Several independent specs run in parallel, one subagent each. |
 | Base and branch | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
-| Draft PR | Push and open a draft PR after the first ticket commit (default), or keep the branch local. |
 | Ready | Mark the PR ready on its own once the ready rule below holds (default), or stop at draft. |
 
 ## Branches
@@ -74,7 +73,7 @@ Message format: the [commit](../commit/SKILL.md) skill.
 - After the first ticket commit, `pr-sync` pushes the branch and opens a draft PR. After every later ticket commit, `git push`, so CI runs while work continues.
 - Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then the notes deliver passes on stdin, then `tickets.md` folded. Never write a PR body by hand; change `spec.md` or the notes and run `pr-sync`.
 - The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`.
-- Ready rule: every ticket is `done`, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
+- Ready rule: every ticket is done, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
 - Merging is the user's step.
 
 ## Unattended mode

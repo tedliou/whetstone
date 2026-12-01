@@ -1,5 +1,16 @@
 # PR gate checklist
 
+## Tiers
+
+| Trigger | Runs | Rule |
+|---|---|---|
+| `pull_request` | build, lint, type-check, small and medium tests, one OS and version | Under 10 minutes. One job named `ci` is the only required check |
+| `push` to base | the full matrix and large tests | Not required; a failure is fixed forward |
+| `schedule` | large tests too slow for every merge | Not required |
+| `merge_group` | the same jobs as `pull_request` | Only when the base requires a merge queue |
+
+## Rows
+
 Each row: what passes, and the source. Sources are GitHub's Actions and repository docs, the actions' own READMEs, and DORA's continuous integration and test automation capabilities.
 
 | Row | Pass when | Source |
@@ -12,9 +23,9 @@ Each row: what passes, and the source. Sources are GitHub's Actions and reposito
 | updates | Dependabot updates the `github-actions` ecosystem, since SHA pins do not update themselves | Actions secure use |
 | cache | the `setup-*` action's own cache, keyed on the lockfile; no hand-rolled dependency cache | Dependency caching, setup-node |
 | checkout | `persist-credentials: false` unless a step pushes | actions/checkout README |
-| required check | one always-running `ci` job (`if: always()`, `needs` on the others) is the required check; no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
-| tiers | the PR gate holds small and medium tests only; large ones run on push or schedule | DORA CI: about 10 minutes at most |
-| matrix | the PR gate runs one OS and version unless the product itself is cross-platform; `fail-fast` stays on | Workflow syntax |
+| required check | the `ci` job from the tier table runs always (`if: always()`, `needs` on the others); no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
+| tiers | checks run where the tier table puts them, and the project has a command that runs only the small tests | DORA CI: about 10 minutes at most |
+| matrix | the PR gate runs one OS and version unless the product itself is cross-platform | Workflow syntax |
 | flaky | no test retried until green; a job that failed and then passed on rerun is named | DORA test automation |
 | queue | `merge_group` present if and only if the base requires a merge queue | Managing a merge queue |
 | settings | delete head branches on merge; squash commit title is the PR title; auto-merge allowed only when required checks exist | Repository settings docs |

@@ -16,6 +16,7 @@ whetstone 是 [mattpocock/skills](https://github.com/mattpocock/skills) 的 fork
 | commit | 無 | 新寫 |
 | define | domain-modeling | 改名並改寫，術語表改成表格，ADR 改用 MADR 精簡版 |
 | architect | improve-codebase-architecture、codebase-design | 合併並改名，分成微調與大改兩種模式 |
+| gate | 無 | 新寫 |
 
 ## 沒有帶過來的
 

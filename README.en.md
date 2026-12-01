@@ -43,7 +43,7 @@ A `git pull` in the repo updates every skill.
 | align | The plan questioned until clear, ending in a table of decisions |
 | specify | One or more specs (`spec.md` and `tickets.md`) written, the split and run decisions settled in one question; no git changes |
 | implement | Branch created, each ticket built in order, one commit each, pushed; draft PR opened after the first ticket |
-| deliver | Checks and inspect run and fixed, PR body rebuilt from the spec, PR marked ready once CI passes |
+| deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
 
 The run decisions (base, branch, draft PR, mark ready) are settled once at the end of specify. implement then runs straight through deliver without stopping to ask.
 
@@ -93,6 +93,9 @@ Only you can invoke these:
 | Skill | Purpose |
 |---|---|
 | [architect](skills/architect/SKILL.md) | Propose architecture refinements based on mainstream design principles; `/architect overhaul` plans a change of stack or architecture |
+| [gate](skills/gate/SKILL.md) | Audit the project's GitHub Actions and merge settings so the PR gate is fast and stable; fixes go through specify |
+
+Once a PR is ready, Claude Code's built-in `/steward` can keep handling review comments.
 
 ## License
 

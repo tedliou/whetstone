@@ -89,6 +89,9 @@ check "context" "$here/expected-context.txt" context
 check "pr-sync" "$here/expected-pr-sync.txt" pr-sync csv-export dev
 check "pr-sync no base" "" pr-sync csv-export
 check "pr-sync no spec" "" pr-sync nope dev
+WHETSTONE_FIXTURES="$(native "$here/fixtures/ci")" check "ci-wait" "$here/expected-ci-wait.txt" ci-wait 7
+check "ci-wait bad arg" "" ci-wait abc
+check "ci-facts" "" ci-facts
 cd "$tmp/repo-wt" || exit 1
 check "pr-sync from worktree" "$here/expected-pr-sync-wt.txt" pr-sync csv-export dev
 

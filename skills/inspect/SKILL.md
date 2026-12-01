@@ -22,7 +22,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 ## 1. Pin the range
 
 - Run `context`.
-- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number: read its base with `gh pr view <n> --json baseRefName`, run `git fetch origin <base> pull/<n>/head:refs/remotes/origin/pr/<n>`, and use `origin/<base>...origin/pr/<n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
+- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number: read its base with `gh api repos/{owner}/{repo}/pulls/<n> --jq .base.ref`, run `git fetch origin <base> pull/<n>/head:refs/remotes/origin/pr/<n>`, and use `origin/<base>...origin/pr/<n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
 - Check the range resolves and the diff is not empty before starting anything. Note `git log --oneline` for it.
 
 ## 2. Find the spec

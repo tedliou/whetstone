@@ -16,6 +16,7 @@ whetstone is a fork of [mattpocock/skills](https://github.com/mattpocock/skills)
 | commit | none | New |
 | define | domain-modeling | Renamed and rewritten; glossary table and MADR-based ADRs |
 | architect | improve-codebase-architecture, codebase-design | Merged and renamed; tune and overhaul modes |
+| gate | none | New |
 
 ## Not carried over
 

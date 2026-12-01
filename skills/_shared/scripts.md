@@ -40,3 +40,29 @@ pr  created|updated  <url>
 ```
 
 Exits 1 with an `error <how to fix>` line when the spec is missing, HEAD is detached, or git or gh fails.
+
+## ci-wait <pr number> [timeout minutes]
+
+Waits until every check run on the PR's head commit has finished (default limit 30 minutes), then prints its result and exits 0. Run it as a background command.
+
+```
+ci  pass      <seconds>
+ci  fail      <check name>  <url>     one line per failed check
+ci  none                              no checks appeared within 2 minutes: the repo has no CI
+ci  conflict                          merge conflict: pull_request workflows cannot run
+ci  timeout   <seconds>
+```
+
+## ci-facts [base]
+
+The GitHub facts behind the PR gate, for the gate skill. Base defaults to the repo's default branch. Always exits 0.
+
+```
+base      <branch>
+required  <check name>                one per required status check, or -
+queue     yes|no                      merge queue required on base
+settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
+workflow  <name>  <median seconds>  <failed>/<runs>     last 20 completed runs each
+```
+
+All scripts call GitHub through `gh api` (REST) only, so they also work where GitHub's GraphQL API is blocked.

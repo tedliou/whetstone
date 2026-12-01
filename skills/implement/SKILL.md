@@ -20,7 +20,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
 1. Run `context`. Stop if `git` is not `ok`.
 2. Specs: the slugs in the argument; else the `current` line; else ask, listing the `spec` lines.
-3. Read each spec's `spec.md` and `tickets.md`, rebuilding them from the branch's PR when they are missing ([how](../_shared/workflow.md#pull-requests)). A spec whose Depends on names a spec with no merged PR (`gh pr view <that branch> --json state`) waits: report it and leave it out of this run.
+3. Read each spec's `spec.md` and `tickets.md`, rebuilding them from the branch's PR when they are missing ([how](../_shared/workflow.md#pull-requests)). A spec whose Depends on names a spec with no merged PR (`gh api "repos/{owner}/{repo}/pulls?state=closed&head={owner}:<that branch>" --jq '.[0].merged_at'` prints nothing) waits: report it and leave it out of this run.
 4. Settle the [run decisions](../_shared/workflow.md#run-decisions) not already settled in this conversation, in one question.
 5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 

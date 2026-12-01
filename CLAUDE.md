@@ -5,9 +5,10 @@ Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, and `pr-sync`, each as `.sh` and `.ps1`.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, `pr-sync`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
+- `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against the sandbox repo `tedliou/whetstone-sandbox`, opening real PRs there.
 - `evals/`: trigger tests in the `claude plugin eval` format. Run them with `claude plugin eval .` after changing a description.
 
 ## Keeping lists in sync

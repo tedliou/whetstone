@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | align | 用提問把需求問清楚，最後列出決定表 |
 | specify | 寫出一或多份 spec（`spec.md` 與 `tickets.md`），一次問完拆分方式與執行決定，不碰 git |
 | implement | 開分支，依序實作每張票，每張票一個 commit 並 push；第一張票完成後開 draft PR |
-| deliver | 跑檢查與 inspect 並修正，用 spec 重建 PR 內容，CI 通過後轉成 ready |
+| deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
 執行決定（base、分支、是否開 draft PR、是否自動轉 ready）在 specify 結束時一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
@@ -93,6 +93,9 @@ Claude 也能自動呼叫的：
 | Skill | 用途 |
 |---|---|
 | [architect](skills/architect/SKILL.md) | 依主流設計原則提出架構微調方案；`/architect overhaul` 規劃技術線或架構大改 |
+| [gate](skills/gate/SKILL.md) | 檢查專案的 GitHub Actions 與合併設定，讓 PR 的 CI 又快又穩，修正交給 specify |
+
+PR 轉成 ready 之後，想讓 Claude 繼續處理 review 留言，可以用 Claude Code 內建的 `/steward`。
 
 ## 授權
 

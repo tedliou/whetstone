@@ -23,6 +23,7 @@
     "./skills/inspect",
     "./skills/commit",
     "./skills/define",
-    "./skills/architect"
+    "./skills/architect",
+    "./skills/gate"
   ]
 }

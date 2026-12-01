@@ -51,7 +51,7 @@ Four decisions cover a whole run from implement to a ready PR. Ask them once, to
 | Decision | Options |
 |---|---|
 | Specs to run now | Which slugs. Several independent specs run in parallel, one subagent each. |
-| Base and branch | Confirm the base and branch names worked out above. |
+| Base and branch | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
 | Draft PR | Push and open a draft PR after the first ticket commit (default), or keep the branch local. |
 | Ready | Mark the PR ready on its own once the ready rule below holds (default), or stop at draft. |
 
@@ -75,7 +75,7 @@ Message format: the [commit](../commit/SKILL.md) skill.
 - After the first ticket commit, `pr-sync` pushes the branch and opens a draft PR. After every later ticket commit, `git push`, so CI runs while work continues.
 - Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then `pr-notes.md`, then `tickets.md` folded. Never write a PR body by hand; edit those files and run `pr-sync`.
 - The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`. Then reconcile Status with git, as implement does.
-- Ready rule: every ticket is `done`, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and CI passes (`gh pr checks <url> --watch --fail-fast`). When gh reports no checks, the repo has no CI; say so in Verification and rely on the local checks.
+- Ready rule: every ticket is `done`, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
 - Merging is the user's step.
 
 ## Unattended mode

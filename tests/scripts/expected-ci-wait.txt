@@ -1,0 +1,2 @@
+ci	fail	test	https://example.test/2
+exit 0

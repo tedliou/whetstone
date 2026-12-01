@@ -1,27 +1,31 @@
-# Implementer brief
+# Dispatch brief
 
-Fill every `<...>` and send it as the subagent prompt with `model: "sonnet"`. The subagent sees nothing else, so paste the ticket text in full.
+One per spec. Fill every `<...>` and send it as the prompt of an Agent call with `isolation: "worktree"`, in the background. The subagent sees only this brief.
 
 ```
-Implement GitHub ticket #<n> in <working directory>.
+Implement and deliver the spec in draft PR #<number> (branch <branch>) in this repository.
+You run in your own git worktree.
 
-Ticket:
-<full ticket body>
+Invoke the implement skill with the argument "<number> unattended", then follow it to the end;
+it invokes the deliver skill when every ticket is done.
 
-Spec context you need: <the spec stories and decisions this ticket points at, quoted>
-Agreed test seams: <seams from the spec's testing section>
-Terms: read GLOSSARY.md and the ADRs under docs/adr/ that touch <areas>.
+Use these decisions and repo facts; do not ask.
+- Ready: <mark ready once the ready rule holds | stop at draft>
+- Fast checks: <commands>
+- Full checks: <commands>
 
-Rules:
-- Work test-first: one failing test at an agreed seam, the least code to pass, tidy what you wrote, repeat.
-- Change only these files: <files from Expected areas>. Other tickets are being worked in parallel elsewhere in this tree.
-- Run only this ticket's tests: <focused test command>. Do not run the full suite.
-- <"Do not commit. Leave your changes in the working tree." | "Commit on branch <branch> with message type(scope): summary and trailer Refs: #<n>.">
-- If the work needs anything outside Scope, a new test seam, or files outside your areas, stop and report the scope change. Do not work around it.
-- Never edit GitHub issues.
+You cannot ask the user questions, so work by these rules:
+- Use the decisions above; never ask.
+- When something needs a decision (a scope change, a new seam, an unclear requirement,
+  a failing check the skills' failing-checks rule says to stop on), commit and push what
+  is finished and reply BLOCKED with the question.
+- Never widen a ticket's scope to get past a problem.
+- Write files with the Edit and Write tools, never with shell redirection. Run each
+  command as its own plain command from your worktree, with no cd, &&, or pipes into
+  files: worktree isolation refuses commands it cannot verify.
 
-Reply with exactly one of these, then the list of files you changed, then nothing else:
-DONE: <one line on what now works> | tests: <command and result>
-TICKET SCOPE CHANGE REQUIRED: <what is needed and why>
-BLOCKED: <what stopped you>
+Reply with exactly one of these lines, then nothing else:
+READY: <PR url>
+DRAFT: <PR url or branch> | <why it is not ready>
+BLOCKED: <ticket ID> | <the question for the user>
 ```

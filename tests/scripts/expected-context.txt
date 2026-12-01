@@ -1,0 +1,11 @@
+gh	skipped
+git	ok	TMP/repo
+repo	octo/demo	main
+base	dev	merged-prs
+prefix	feat/	2/4
+prefix	fix/	1/4
+prefix	release/	1/4
+branch	feat/csv-export
+changes	1
+done	T1
+exit 0

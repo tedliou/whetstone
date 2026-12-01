@@ -8,26 +8,20 @@ whetstone 是 [mattpocock/skills](https://github.com/mattpocock/skills) 的 fork
 
 | whetstone | 上游 | 處理方式 |
 |---|---|---|
-| grill | grill-me、grill-with-docs、grilling | 三個合併成一個 |
-| to-spec | to-spec | 改寫 |
-| to-tickets | to-tickets | 改寫，改用 sub-issue 與 blocked by |
-| implement | implement、implement-spec | 兩個合併成一個 |
-| pr | pr | 改寫 |
-| review | code-review | 改名並改寫 |
+| align | grill-me、grill-with-docs、grilling | 合併並改名，改用提問工具，先方向後細節 |
+| specify | to-spec、to-tickets | 合併並改名，spec 改存在 draft PR，不再開 GitHub issue |
+| implement | implement、implement-spec、tdd | 合併，依序做票、先寫測試、每張票一個 commit |
+| deliver | pr | 改名並改寫，PR 內容就是 spec，CI 通過後自動轉 ready |
+| inspect | code-review | 改名並改寫，程式碼軸改用內建 /code-review，只保留 spec 軸 |
 | commit | 無 | 新寫 |
-| tdd | tdd | 改寫，加上綠燈後重構 |
-| diagnosing-bugs | diagnosing-bugs | 改寫 |
-| domain-modeling | domain-modeling | 改寫 |
-| codebase-design | codebase-design | 改寫 |
-| writing-for-agents | writing-for-agents | 改寫 |
-| improve-codebase-architecture | improve-codebase-architecture | 改寫 |
-| handoff | handoff | 改寫 |
-| retro | retro | 改寫 |
-| setup-whetstone | setup-matt-pocock-skills | 重寫，不再寫入專案檔案 |
+| define | domain-modeling | 改名並改寫，術語表改成表格，ADR 改用 MADR 精簡版 |
+| architect | improve-codebase-architecture、codebase-design | 合併並改名，分成微調與大改兩種模式 |
+| gate | 無 | 新寫 |
 
 ## 沒有帶過來的
 
 - skill：ask-matt、wayfinder、teach、to-questionnaire、wizard、triage、prototype、research、wait-what，以及 misc、in-progress、deprecated 底下的全部。
+- 0.1.0 保留、0.2.0 移除的 skill：diagnosing-bugs、writing-for-agents、handoff、retro、setup-whetstone。
 - GitLab 與本機文件的 issue tracker 支援。
 - triage 用的 label 與 `docs/agents/` 底下的設定檔。
 - 其他 agent 的設定（`agents/openai.yaml`）、文件網站、changesets 與發版流程。

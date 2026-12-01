@@ -1,7 +1,7 @@
 {
   "name": "whetstone",
-  "version": "0.1.0",
-  "description": "GitHub-only Claude Code skills for a spec, ticket, implement, PR workflow. Forked from mattpocock/skills.",
+  "version": "0.2.0",
+  "description": "GitHub-only Claude Code skills for an align, specify, implement, deliver workflow where each spec is a draft PR, with unattended runs. Forked from mattpocock/skills.",
   "author": {
     "name": "Ted Liou",
     "url": "https://github.com/tedliou"
@@ -16,21 +16,15 @@
     "spec"
   ],
   "skills": [
-    "./skills/grill",
-    "./skills/to-spec",
-    "./skills/to-tickets",
+    "./skills/align",
+    "./skills/specify",
     "./skills/implement",
-    "./skills/pr",
-    "./skills/review",
+    "./skills/deliver",
+    "./skills/inspect",
     "./skills/commit",
-    "./skills/tdd",
-    "./skills/diagnosing-bugs",
-    "./skills/domain-modeling",
-    "./skills/codebase-design",
-    "./skills/writing-for-agents",
-    "./skills/improve-codebase-architecture",
-    "./skills/handoff",
-    "./skills/retro",
-    "./skills/setup-whetstone"
-  ]
+    "./skills/define",
+    "./skills/architect",
+    "./skills/gate"
+  ],
+  "homepage": "https://github.com/tedliou/whetstone"
 }

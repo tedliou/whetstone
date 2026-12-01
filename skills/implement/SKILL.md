@@ -1,61 +1,55 @@
 ---
 name: implement
-description: Implements a GitHub ticket or a whole spec, one commit per ticket. Use only with an issue number or after to-tickets, not for ad hoc coding.
-argument-hint: "#ticket or #spec"
+description: Builds spec PRs ticket by ticket, test first, one commit per ticket, in parallel subagents when there are several, then hands each to deliver. Use only to implement specs by PR number or all, or after specify; not for ad hoc coding.
+argument-hint: "[spec PR number ... | all] [unattended]"
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git switch *) Bash(git push)
 ---
 
 # Implement
 
-Build the tickets of one spec on one branch, one commit per ticket. Branch, commit, and issue rules are in [workflow.md](../_shared/workflow.md); read it once before starting.
+Build specs one ticket at a time, one commit per ticket. Progress lives in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
-Everything needed to resume lives in GitHub and git, so running this again later picks up where it stopped.
+Specs, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask.
 
-Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` (how to run them: [workflow.md](../_shared/workflow.md#scripts)).
+Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
-## 1. Load state
+- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
+- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
 
-1. Run `context`. Stop if `gh` is not `ok`.
-2. Issue number: the argument, else the spec number in the branch name, else ask.
-3. Run `tickets <n>`. Read the spec and the tickets you will work on (`gh issue view <n> --json title,body,comments`).
-4. If the spec has a Domain changes section, check the files appear in context's `domain` lines. If they are missing, tell the user which files the spec expects and that they may be in another worktree. Do not recreate them.
-5. Find the project's build, test, lint, and type-check commands ([repo facts](../_shared/workflow.md#repo-facts)). Skip checks the project does not have.
+## 1. Load
 
-## 2. Ask once (skip what is already settled)
+1. Run `context`. Stop if `git` or `gh` is not `ok`.
+2. Specs: the PR numbers or branches in the argument; with `all`, the PRs `pr queue` lists; else the current branch; else ask.
+3. Run `pr view` for each to read its spec. A spec whose Depends on names a PR that is not `merged` waits: report it and leave it out of this run.
+4. Use the [run decisions](../_shared/workflow.md#run-decisions) settled in this conversation, else their defaults; do not ask.
+5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 
-Put both questions in one message, each with your recommendation:
+Then go to section 2 for several specs, or section 3 for one.
 
-- Branch: create `<spec#>-<slug>` from `origin/<default>`, or stay on the current branch. Skip when the current branch already carries this spec number.
-- Mode: A or B (below). Skip when only one ticket is left, or when every remaining ticket is chained by blockers (nothing can ever run in parallel); use A.
+## 2. Several specs: dispatch
 
-Create the branch with `git fetch origin` then `git switch -c <name> origin/<default>`; uncommitted files come along. If context listed `domain` files, commit only those first with the commit skill, as `docs(domain): <summary>` with `Refs: #<spec>`.
+Do no ticket work in this session; it only coordinates.
 
-## 3. Work the frontier
+1. For each spec, fill the brief in [briefs.md](briefs.md). Send all Agent calls in one message, each with `isolation: "worktree"` and in the background.
+2. When a subagent reports `BLOCKED`, ask the user its question, then send the answer to that subagent with SendMessage so it continues.
+3. When all have reported, show one table: spec, PR, result (`READY`, `DRAFT` and why, or `BLOCKED` and why). List the worktrees left behind; the user removes them after merging.
 
-Repeat until `tickets` shows no `ready` or `mine` ticket:
+## 3. One spec: branch and resume
 
-1. Pick from `frontier` (and any `mine` ticket left unfinished). Claim each before starting: `gh issue edit <n> --add-assignee @me`.
-2. Implement with the `tdd` skill, staying inside the ticket's Scope and Non-goals. If the ticket needs more, stop and ask the user.
-3. Run the full test suite and the other project checks. Fix failures before committing.
-4. Commit with the `commit` skill: only this ticket's files, `Refs: #<ticket>`.
-5. Checkpoint ticket: once the commit exists, invoke `review` with the end of the previous review (or the branch start) as the fixed point, and the ticket number. Fix must-fix findings in a follow-up commit with the same `Refs`. Pass judgement findings on in the final report.
-6. Run `tickets` again; finished tickets unblock others.
+1. If the current branch is not the spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise `git fetch origin <branch>` and `git switch <branch>`.
+2. Done tickets are the IDs on `context`'s `done` line. Uncommitted changes on the branch belong to the next ticket; continue from them.
+3. Before the first ticket of this run, run the fast checks on the branch as it is. A failure there existed before your work: report it, or stop as BLOCKED when unattended, instead of fixing it inside this spec.
 
-### Mode A (default, cheaper)
+## 4. Tickets
 
-The main session implements tickets itself, keeping one context across tickets. When two or more ready tickets list disjoint files in Expected areas, hand the others to subagents with `model: "sonnet"`, filling the implementer brief in [briefs.md](briefs.md), and send them in one message. They share this working tree, do not commit, and run only their own ticket's tests. When each returns, check its diff, run the full suite, and commit its files as that ticket. Tickets with overlapping areas wait their turn.
+Repeat until every ticket is done:
 
-### Mode B (long specs)
+1. Take the first ticket that is not done and whose Blocked by are all done. If every open ticket is blocked, report the cycle and stop.
+2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
+3. Run the ticket's Verify command, then the fast checks. Fix failures before committing, following [failing checks](../_shared/workflow.md#failing-checks). Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
+4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
+5. `git push`, so CI runs while you continue.
 
-The main session only coordinates and keeps its context small. Every ticket goes to a `sonnet` subagent with the implementer brief. Parallel tickets with separate areas share the tree, as in mode A. When parallel tickets overlap, give each its own worktree (`git worktree add ../<repo>-t<n> -b <spec#>-t<n>`); that subagent commits on its branch, and you merge it with the `land` script. On a conflict, resolve it in the worktree, `git -C <path> rebase --continue`, and run `land` again.
+## 5. Finish
 
-### Subagent reports
-
-- `DONE`: verify as above, then commit (shared tree) or `land` (worktree).
-- `TICKET SCOPE CHANGE REQUIRED`: ask the user, then re-brief or adjust the ticket.
-- `BLOCKED`: fix the cause or ask the user.
-
-## 4. Finish
-
-Report in a short table: ticket, status, commit. Add anything left: tickets blocked or taken by others, judgement findings, open worktrees, uncommitted files.
-
-If every ticket is `done`, ask whether to continue with `pr` (review, push, open the PR). On yes, invoke it; that answer also counts as approval to push.
+When every ticket is done, invoke the deliver skill with the PR number (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.

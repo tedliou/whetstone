@@ -6,20 +6,23 @@
 
 設計重點：
 
-- 不在專案裡寫設定檔。repo 資訊由腳本偵測，偵測不到的才問一次，存進 Claude Code 的 auto memory。
-- issue 狀態不用 label，改用 GitHub 原生的 sub-issue、blocked by、assignee 與 PR 連結判斷。
-- 每個 skill 都能在新的 session 單獨執行，狀態都在 GitHub 和 git 上。
+- 不改專案設定，也不寫記憶。需要的時候呼叫就好，repo 資訊由腳本和專案文件推斷，推斷不出來才問。
+- spec 就是 draft PR：標題與內容就是 spec 和票，不開 GitHub issue，也不在本機存檔。所有 worktree、子代理、機器、雲端 session 都讀同一份。
+- spec、票、PR、ADR、術語表都有固定模板：標題與結構固定用英文，內容用你習慣的語言。
+- 提問用 Claude Code 的提問工具，每輪最多 4 題，先定方向再問細節。
+- 本機與 Claude Code 雲端 session 都能用：GitHub 操作集中在腳本，只用 REST，只有轉 ready 在雲端改走雲端提供的路由。
 
 ## 安裝
 
-每台電腦做一次：
+需要 Claude Code、git，以及已登入的 GitHub CLI（`gh auth login`）。
+
+方法一，連結到 `~/.claude/skills`，指令是 `/align` 這類短名稱，`git pull` 就能更新：
 
 ```bash
-gh auth login
-git clone git@github.com:tedliou/whetstone.git
+git clone https://github.com/tedliou/whetstone.git
 ```
 
-接著把 skill 連到 `~/.claude/skills`。macOS 與 Linux 用 symlink，Windows 用 junction（不需要系統管理員權限）：
+macOS 與 Linux 用 symlink；Windows 用 junction（不需要系統管理員權限），請用 PowerShell 版，不要用 Git Bash。已存在同名的個人 skill 會被跳過：
 
 ```bash
 bash whetstone/scripts/link.sh
@@ -29,54 +32,82 @@ bash whetstone/scripts/link.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ```
 
-最後在 Claude Code 執行 `/setup-whetstone`，寫入輸出風格與危險指令的 deny 規則。之後在 repo 裡 `git pull` 就會更新所有 skill。
+方法二，用 Claude Code 的 plugin 安裝，指令帶前綴，例如 `/whetstone:align`：
+
+```
+/plugin marketplace add tedliou/whetstone
+/plugin install whetstone@whetstone
+```
 
 ## 主流程
 
 ```
-/grill -> /to-spec -> /to-tickets -> /implement -> /pr -> 你在 GitHub merge
+/align -> /specify -> /implement -> /deliver -> 你在 GitHub merge
 ```
-
-每一步結束時會問要不要接著做下一步，回「好」就繼續。也可以隨時單獨呼叫任何一步。
 
 | 步驟 | 結果 |
 |---|---|
-| grill | 問清楚需求；需要時更新 GLOSSARY.md 與 docs/adr/（先不 commit） |
-| to-spec | 建立 spec issue |
-| to-tickets | 建立 sub-issue（ticket）與 blocked by 關係，標出 checkpoint |
-| implement | 認領 ticket、開分支、實作、逐張 commit |
-| pr | 跑 review，問過你之後 push 並開 PR，本文寫 `Closes #n` |
+| align | 用提問把需求問清楚，最後列出決定表 |
+| specify | 寫出一或多份 spec，一次問完拆分方式與執行決定，每份開成一個 draft PR（不必切換分支） |
+| implement | 切到 spec 的分支，依序實作每張票，每張票一個 commit 並 push |
+| deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
-PR merge 進預設分支時，GitHub 會自動關閉 spec 與所有 ticket。
+執行決定（base 與分支、跑哪些 spec、是否自動轉 ready）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
+
+### 一份 spec
+
+```
+specify -> draft PR -> implement (這個 session) -> deliver -> ready
+```
+
+### 多份 spec
+
+`/implement 12 13 14`（PR 編號）會為每份互不相依的 spec 開一個子代理，各自在自己的 worktree 裡實作，全部通過後轉成 ready。主 session 只負責派工和彙整結果。有相依的 spec 要等前一份 merge 後才開工。
+
+```
+implement 12 13 14
+  ├─ 子代理 #12 (worktree) -> 實作 -> deliver -> ready
+  ├─ 子代理 #13 (worktree) -> 實作 -> deliver -> ready
+  └─ #14 依賴 #12：等 #12 merge 後再執行 /implement 14
+```
+
+也可以自己開 worktree，或用 `claude agents` 派出背景 session，各自執行 `/implement <PR 編號>`。進度記在 git：每張票一個帶 `Refs: T<n>` 的 commit。
 
 ## Skill 清單
 
-Claude 也能自動呼叫的：
+你可以用 `/名稱` 呼叫，Claude 也會在合適時自動呼叫：
 
 | Skill | 用途 |
 |---|---|
-| [grill](skills/grill/SKILL.md) | 逐題追問計畫或想法，直到雙方理解一致 |
-| [to-spec](skills/to-spec/SKILL.md) | 把討論結果寫成 spec issue |
-| [to-tickets](skills/to-tickets/SKILL.md) | 把 spec 拆成可以獨立交付的 ticket |
-| [implement](skills/implement/SKILL.md) | 實作一張 ticket 或整份 spec |
-| [pr](skills/pr/SKILL.md) | review 後開 PR |
-| [review](skills/review/SKILL.md) | 依規範與 spec 檢查一段變更 |
+| [align](skills/align/SKILL.md) | 用提問把計畫問清楚，先方向後細節 |
+| [specify](skills/specify/SKILL.md) | 把結論寫成一或多份 spec 與票，各開成 draft PR |
+| [implement](skills/implement/SKILL.md) | 在 spec 的分支上依序實作每張票，先寫測試；多份 spec 時平行派給子代理 |
+| [deliver](skills/deliver/SKILL.md) | 跑檢查與 inspect，更新 PR，CI 通過後轉成 ready |
+| [inspect](skills/inspect/SKILL.md) | 用內建 `/code-review` 查程式碼、用子代理對照 spec，兩個軸分開回報 |
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |
-| [tdd](skills/tdd/SKILL.md) | 先寫測試再實作，綠燈後重構 |
-| [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md) | 難解 bug 與效能退化的診斷流程 |
-| [domain-modeling](skills/domain-modeling/SKILL.md) | 整理術語，維護 GLOSSARY.md 與 ADR |
-| [codebase-design](skills/codebase-design/SKILL.md) | 設計深模組與 seam 的共用詞彙 |
-| [writing-for-agents](skills/writing-for-agents/SKILL.md) | 撰寫 skill、CLAUDE.md 這類給 agent 讀的文件 |
+| [define](skills/define/SKILL.md) | 維護 GLOSSARY.md 與 ADR |
+| [architect](skills/architect/SKILL.md) | 依主流設計原則提出架構微調方案；`/architect overhaul` 規劃技術線或架構大改；deliver 完成後自動檢查改到的區域 |
+| [gate](skills/gate/SKILL.md) | 檢查專案的 GitHub Actions 與合併設定，讓 PR 的 CI 又快又穩；CI 太慢或沒有時 deliver 自動呼叫 |
 
-只有你能呼叫的：
+## 無人值守
 
-| Skill | 用途 |
-|---|---|
-| [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) | 找出可以加深的模組，提出架構改善 |
-| [handoff](skills/handoff/SKILL.md) | 把目前進度整理成交接文件，給下一個 session |
-| [retro](skills/retro/SKILL.md) | 回顧這次 session，找出 skill 或流程可以改的地方 |
-| [setup-whetstone](skills/setup-whetstone/SKILL.md) | 新電腦設定一次 |
+你只核准方向（spec），其餘自動，merge 由你。
+
+```
+/implement all ─► 依相依順序做完所有已核准的 spec PR（平行）
+   每張票：TDD、快檢查（含設計檢查）、commit、push
+   修不好 ─► 找根因 ─► 還是不行 ─► BLOCKED，換下一份
+deliver ─► ready ─► architect 檢查改到的區域、必要時 gate
+              └─► 發現問題就開 proposal 標籤的 spec PR，等你拿掉標籤才會被做
+```
+
+- 設計決定能自動驗證的，都在 CI 加檢查（fitness function），之後的 agent 違反就會紅燈，專案不會慢慢走樣。
+- 開工前先跑一次快檢查，分支本來就壞的話直接回報，不在不是自己造成的錯誤上打轉。
+- 套件與 API 的用法以專案所用版本的官方文件為準，網址與版本寫進 spec。
+- 可以把 `/implement all` 設成 Claude Code 的排程任務定時執行。
+
+PR 轉成 ready 之後，想讓 Claude 繼續處理 review 留言，可以用 Claude Code 內建的 `/steward`。
 
 ## 授權
 
-MIT。保留 Matt Pocock 的原始版權，見 [LICENSE](LICENSE)。
+MIT。保留 Matt Pocock 的原始著作權聲明，見 [LICENSE](LICENSE)。

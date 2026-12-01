@@ -1,14 +1,16 @@
 # whetstone
 
-Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in.
+Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in and never write to memory. A spec lives in its draft PR; progress lives in git commits.
 
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules and scripts used by more than one skill. `workflow.md` is the single source for branch, commit, and issue-closing rules. `github.md` covers `gh` usage. `scripts/` holds `context`, `tickets`, and `land`, each as `.sh` and `.ps1`, plus `tickets.graphql`.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
-- `evals/`: trigger and outcome tests.
+- `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against a sandbox repo (default `tedliou/whetstone-sandbox`, private; pass another `owner/repo` as the second argument), opening real PRs there.
+- `CHANGELOG.md`: release notes, Keep a Changelog format, one section per version tag.
+- `evals/`: trigger tests in the `claude plugin eval` format. Run them with `claude plugin eval .` after changing a description.
 
 ## Keeping lists in sync
 
@@ -17,7 +19,7 @@ A skill exists when its folder has a `SKILL.md`. Every such skill must appear in
 - `.claude-plugin/plugin.json` `skills`
 - the skill tables in `README.md` and `README.en.md`, linked to its `SKILL.md`
 
-`scripts/check.sh` fails when these drift. Run `claude plugin validate . --strict` after touching a manifest.
+`scripts/check.sh` fails when these drift. Run `claude plugin validate .` after touching a manifest. `--strict` also fails on warnings this repo accepts on purpose: CLAUDE.md is for working on the repo, not plugin context, and there is no icon.
 
 ## Vocabulary
 
@@ -25,11 +27,12 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 
 | Term | Meaning |
 |---|---|
-| spec | Parent GitHub issue describing one feature. (spec) |
-| ticket | Sub-issue of a spec; one independently shippable slice. (票) |
-| frontier | Open tickets with no open blockers and no assignee. (可開工的票) |
-| checkpoint | A ticket marked for review as soon as it is done, instead of at PR time. (checkpoint) |
+| spec | One feature, written as the title and body of a draft PR. (spec) |
+| ticket | One independently shippable part of a spec; a row in its Tickets table. (票) |
 | seam | The interface a test drives; where behaviour is observed. (seam) |
+| base | The branch PRs target. (base) |
+| slug | A spec's kebab-case name; names its branch. (slug) |
+| size | What a test needs to run: small, medium, or large. (size) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
@@ -37,16 +40,23 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
-- `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message. Templates say "translate headings to the output language".
+- Fix the root cause, never the symptom. When a run fails or a rule needs a patch, find which design choice let it happen and change that, even if it means removing a file, a script, or a step.
+- A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
+
+- Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.
+- `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message.
+- Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.
 - Keep the `SKILL.md` body under 5,000 tokens. After compaction only the first 5,000 tokens of a skill survive, so put the rules that must hold first and examples last.
 - One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
-- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (grill, to-spec, to-tickets, implement, pr) must say they trigger only with an issue number or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters.
-- User-only skills set `disable-model-invocation: true` and an `argument-hint`.
+- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 2,000 characters, a small share of Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
+- Skill names are single verbs (align, specify, deliver), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
+- A skill only the user may start sets `disable-model-invocation: true` and an `argument-hint`. Today every skill is model-invocable.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.
-- Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md, never in reference files or the shell, so every SKILL.md that runs scripts carries the line ``Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` ``. `_shared/workflow.md` explains how to run them in either shell.
+- Questions to the user go through AskUserQuestion, as `_shared/workflow.md` describes.
+- Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md and its `allowed-tools`, never in reference files or the shell, so every SKILL.md that runs scripts carries the Shared scripts block with the full bash and PowerShell commands, and pre-approves them with `allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)`.
 - Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
-- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief.
+- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; so the rules for working unattended live in the dispatch brief, `skills/implement/briefs.md`.
 
 ## Scripts
 
@@ -60,11 +70,11 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 
 ## Prose style
 
-Applies to skills, READMEs, and everything skills produce (replies, issues, PRs, commits).
+Applies to skills, READMEs, and everything skills produce (replies, specs, PRs, commits).
 
 - No emoji.
 - Plain words and short complete sentences. Shorten by cutting repetition and filler, not by compressing into jargon or abbreviations.
-- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in issues and PRs.
+- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in specs and PRs.
 - Lists for parallel items; a table when items have two or more attributes to compare.
 - No bold or italic for emphasis. Headings and code formatting are fine.
 - Explain a term in one sentence the first time it appears.

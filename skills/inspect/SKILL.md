@@ -1,10 +1,11 @@
 ---
-name: review
-description: Reviews a commit range on two separate axes, repo standards and spec fit, with one subagent each. Use when asked to review a branch, PR, or commit range, and by ship.
+name: inspect
+description: Inspects a commit range on two separate axes, repo standards and spec fit, with one subagent each. Use when asked to inspect or check a branch, PR, or commit range against its spec, and by deliver.
 argument-hint: "[range or PR number] [spec slug]"
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
-# Review
+# Inspect
 
 Two independent reviews of one diff, reported side by side and never merged:
 
@@ -13,17 +14,20 @@ Two independent reviews of one diff, reported side by side and never merged:
 
 A change can pass one and fail the other, so neither report may hide the other.
 
-Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` (how to run them: [workflow.md](../_shared/workflow.md#scripts)).
+Shared scripts, output described in [scripts.md](../_shared/scripts.md):
+
+- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
+- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
 
 ## 1. Pin the range
 
 - Run `context`.
-- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number means `gh pr diff <n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
+- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number: read its base with `gh pr view <n> --json baseRefName`, run `git fetch origin <base> pull/<n>/head:refs/remotes/origin/pr/<n>`, and use `origin/<base>...origin/pr/<n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
 - Check the range resolves and the diff is not empty before spawning anything. Note `git diff --stat` and `git log --oneline` for it.
 
 ## 2. Find the spec
 
-The slug argument, else the `spec` line whose slug the branch name ends with. The spec is `<main>/.local/specs/<slug>/spec.md` with `tickets.md` beside it. If none is found, ask the user; if there is no spec, skip the Spec review and say so.
+The slug argument, else the `current` line. The spec is `<main>/.local/specs/<slug>/spec.md` with `tickets.md` beside it. With no spec, skip the Spec review and say so; for a correctness review without a spec, point the user to the built-in `/code-review`.
 
 ## 3. Find the standards
 
@@ -55,4 +59,4 @@ Standards: 2 (1 must-fix). Spec: 1 (1 must-fix).
 
 - One finding per line: location, `must-fix` or `judgement`, the rule or requirement quoted, the problem, the fix.
 - Keep the headings, `must-fix`, and `judgement` as written. Do not rerank or merge across the two axes. "No findings" is a valid result.
-- Called by the user: end by asking which findings to fix. Called by ship: return the report and let ship act.
+- Called by the user: end by asking which findings to fix. Called by deliver: return the report and let deliver act.

@@ -28,6 +28,11 @@ Smell baseline (name: sign -> fix):
 - Speculative Generality: hooks or parameters nothing needs yet -> delete.
 - Middle Man: function that only forwards -> call the target directly.
 
+Severity:
+- must-fix: breaks a written rule, a requirement, or a design decision, or changes
+  observable behaviour in a way nobody asked for.
+- judgement: a smell, or a choice reasonable people could make differently.
+
 Output only finding lines, one per line, then nothing else:
 <file>:<line> <must-fix|judgement> <rule quoted or smell name>: <problem>. Fix: <fix>.
 If there are none, output: none
@@ -49,6 +54,11 @@ Report:
 4. Cases in the spec's Testing section with no matching test in the diff.
 Quote the requirement, decision, or case for each finding. Read the code around
 the diff when you need to confirm behaviour; do not run tests.
+
+Severity:
+- must-fix: breaks a written rule, a requirement, or a design decision, or changes
+  observable behaviour in a way nobody asked for.
+- judgement: a smell, or a choice reasonable people could make differently.
 
 Output only finding lines, one per line, then nothing else:
 <file>:<line> <must-fix|judgement> <ID> "<quoted text>": <problem>. Fix: <fix>.

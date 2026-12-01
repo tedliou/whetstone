@@ -1,9 +1,9 @@
 ---
-tags: [trigger, ship]
+tags: [trigger, deliver]
 runs: 1
 max_turns: 3
 timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-Summarize the comments on PR #55 for me.
+csv-export 的票都做完了，幫我開 PR 並轉成 ready。

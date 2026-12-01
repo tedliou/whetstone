@@ -6,26 +6,20 @@ The single source for files, decisions, branches, commits, PRs, questions, and o
 
 | Word | Meaning |
 |---|---|
-| spec | One feature, written down in `spec.md`; it becomes one branch and one PR. |
-| ticket | One independently shippable part of a spec: a row in `tickets.md`, with an ID such as `T1`. |
+| spec | One feature, written as the title and body of a draft PR, with its branch. |
+| ticket | One independently shippable part of a spec: a row in its Tickets table, with an ID such as `T1`. |
 | seam | The interface a test drives; where behaviour is observed. |
 | base | The branch PRs target, such as `main` or `dev`. |
-| slug | A spec's kebab-case name. It names the spec folder and the branch. |
+| slug | A spec's kebab-case name. It names the branch. |
 | size | What a test needs to run. small: one process, no network, disk, or sleep. medium: this machine only, with a stand-in or container the test starts itself. large: anything beyond, such as deployed services or a browser against a real stack. |
 
 Use these words and no synonyms (not slice, task, story, PRD). In Traditional Chinese output, ticket is 票; spec, seam, base, slug, and size stay in English.
 
-## Files
+## Specs live in draft PRs
 
-```
-<main worktree>/.local/          not versioned: /.local/ is in .git/info/exclude
-  specs/<slug>/spec.md           written by specify
-  specs/<slug>/tickets.md        written by specify
-  architecture/<slug>.md         written by architect
-```
-
-- Every worktree, including a subagent's, reads the main worktree's `.local/`. Skills in the main session write there; a subagent in a worktree cannot, so in unattended mode nothing does. Progress lives in git, not in these files. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
-- `spec.md` is the single source for a feature. When a decision changes, edit `spec.md`; the PR body is rebuilt from it.
+- A spec is a draft PR. Its title is the spec's `#` heading, a Conventional Commits subject because a squash merge uses it. Its body is the rest of the spec, tickets included. Specify opens it; nothing about a spec is kept on disk, so every worktree, subagent, machine, and cloud session reads the same copy.
+- The `pr` script is the only way skills touch PRs: `open`, `view`, `edit`, `notes`, `ready` ([scripts.md](scripts.md#pr)). Never call `gh pr` or write a PR body by hand.
+- When a decision changes, `pr view` the spec, change it, and `pr edit` it. deliver's notes go after the spec with `pr notes` and survive edits.
 - Templates are in [templates/](templates/). Keep every heading, table header, frontmatter key, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
 
 ## Repo facts
@@ -45,34 +39,32 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 
 ## Run decisions
 
-Three decisions cover a whole run from implement to a ready PR. Ask them once, together with the last question of specify; implement asks only those not settled in this conversation.
+Three decisions cover a whole run from implement to a ready PR. Ask them once, together with the split, before specify opens the PRs; implement asks only those not settled in this conversation.
 
 | Decision | Options |
 |---|---|
-| Specs to run now | Which slugs. Several independent specs run in parallel, one subagent each. |
-| Base and branch | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
+| Base and branches | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
+| Specs to run now | Which PRs implement takes next. Several independent specs run in parallel, one subagent each. |
 | Ready | Mark the PR ready on its own once the ready rule below holds (default), or stop at draft. |
 
 ## Branches
 
-- One spec gets one branch and one PR into base. Create it with `git fetch origin <base>` then `git switch --no-track -c <branch> origin/<base>`.
-- A spec whose Depends on lists another spec starts only after that spec's PR is merged, so every PR targets base directly.
+- One spec gets one branch and one PR into base. `pr open` creates both, with an empty first commit, so no checkout is needed. To work on it: `git fetch origin <branch>` then `git switch <branch>`.
+- A spec whose Depends on lists another spec's PR starts only after that PR is merged, so every PR targets base directly.
 - Never force-push or rewrite pushed commits.
 
 ## Commits
 
 Message format: the [commit](../commit/SKILL.md) skill.
 
-- One commit per ticket, with the footer `Refs: T<n>`. A ticket is done when the spec branch has its commit; `context`'s `current` line lists those IDs. Nothing else records progress.
+- One commit per ticket, with the footer `Refs: T<n>`. A ticket is done when the spec branch has its commit; `context`'s `done` line lists those IDs. Nothing else records progress.
 - Domain changes from the spec are ticket `T0`, committed first as `docs(domain): <summary>`.
 - Stage only the paths this change touched, by name. Never `git add -A` in a tree with unrelated changes.
 - Never skip hooks or signing. If a hook fails, fix the cause.
 
 ## Pull requests
 
-- After the first ticket commit, `pr-sync` pushes the branch and opens a draft PR. After every later ticket commit, `git push`, so CI runs while work continues.
-- Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then the notes deliver passes on stdin, then `tickets.md` folded. Never write a PR body by hand; change `spec.md` or the notes and run `pr-sync`.
-- The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`.
+- After every ticket commit, `git push`, so CI runs while work continues.
 - Ready rule: every ticket is done, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
 - Merging is the user's step.
 
@@ -95,7 +87,6 @@ A subagent cannot ask the user questions. When implement or deliver runs in a su
 - Use the decisions given; never ask.
 - When something needs a decision (a scope change, a new seam, an unclear requirement, a check that [failing checks](#failing-checks) says to stop on), commit and push what is finished and stop with `BLOCKED: <the question>`.
 - Run each git command as its own plain command, from the worktree, with no `cd` or `&&` chains: worktree isolation refuses commands it cannot verify.
-- Never edit `.local/`; isolation blocks it. A spec decision that moved goes into the Review notes instead.
 - Never widen a ticket's scope to get past a problem.
 
 ## Questions

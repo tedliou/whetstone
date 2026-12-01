@@ -1,11 +1,11 @@
 # whetstone
 
-Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in and never write to memory; the only files they keep are under the project's git-excluded `.local/`.
+Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in and never write to memory. A spec lives in its draft PR; progress lives in git commits.
 
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, `pr-sync`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
 - `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against the sandbox repo `tedliou/whetstone-sandbox`, opening real PRs there.
@@ -26,11 +26,11 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 
 | Term | Meaning |
 |---|---|
-| spec | One feature, written in `.local/specs/<slug>/spec.md`. (spec) |
-| ticket | One independently shippable part of a spec; a row in `tickets.md`. (票) |
+| spec | One feature, written as the title and body of a draft PR. (spec) |
+| ticket | One independently shippable part of a spec; a row in its Tickets table. (票) |
 | seam | The interface a test drives; where behaviour is observed. (seam) |
 | base | The branch PRs target. (base) |
-| slug | A spec's kebab-case name; names its folder and branch. (slug) |
+| slug | A spec's kebab-case name; names its branch. (slug) |
 | size | What a test needs to run: small, medium, or large. (size) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
@@ -39,6 +39,7 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
+- Fix the root cause, never the symptom. When a run fails or a rule needs a patch, find which design choice let it happen and change that, even if it means removing a file, a script, or a step.
 - A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
 
 - Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.

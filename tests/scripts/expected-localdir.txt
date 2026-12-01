@@ -1,3 +1,0 @@
-dir	TMP/repo/.local/specs/csv-export	exists
-exclude	present
-exit 0

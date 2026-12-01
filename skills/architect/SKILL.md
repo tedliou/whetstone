@@ -22,7 +22,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 | tune (default) | Local friction: shallow or tangled modules, hard-to-test code | Ranked candidates | The user picks one, then align and specify |
 | overhaul (first argument `overhaul`) | Changing a stack, a platform, or the overall architecture | Options compared, an ADR, a phased roadmap | Each phase goes through align and specify on its own |
 
-Both modes write one report with [report.md](report.md): run `localdir architecture`, then write `<slug>.md` in the folder it prints. Give the user the path. Change no code.
+Both modes write one report with [report.md](report.md) to the OS temp directory (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) as `architect-<slug>.md`, outside the repo, and give the user its path. Change no code; what is decided reaches the repo through specs.
 
 ## Tune
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: context.sh
-# Prints gh, repo, branch, spec, and worktree state. Always exits 0.
+# Prints gh, repo, base, branch, and ticket state. Always exits 0.
 # Output format is documented in skills/_shared/scripts.md.
 # GitHub calls use REST only (gh api), which works where GraphQL does not.
 # Test hooks: WHETSTONE_OFFLINE=1 skips every gh call and reads merged PRs
@@ -26,19 +26,6 @@ if ! top="$(git rev-parse --show-toplevel 2>/dev/null)"; then
     exit 0
 fi
 printf 'git\tok\t%s\n' "$top"
-
-# The main worktree is the first entry; .local/ lives there.
-main="$(git worktree list --porcelain | awk '
-    NR == 1 { path = substr($0, 10) }
-    /^bare$/ { bare = 1 }
-    /^$/ { exit }
-    END { if (bare) print ""; else print path }
-')"
-if [ -n "$main" ]; then
-    printf 'main\t%s\n' "$main"
-else
-    printf 'main\tnone\tbare repository; specs need a main worktree\n'
-fi
 
 url="$(git remote get-url origin 2>/dev/null)"
 default="$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)"
@@ -86,11 +73,7 @@ else
 fi
 
 branch="$(git branch --show-current)"
-ahead="-"
-if [ -n "$base" ] && git rev-parse -q --verify "origin/$base" >/dev/null; then
-    ahead="$(git rev-list --count "origin/$base..HEAD")"
-fi
-printf 'branch\t%s\t%s\n' "${branch:-detached}" "$ahead"
+printf 'branch\t%s\n' "${branch:-detached}"
 
 status="$(git status --porcelain -uall)"
 if [ -z "$status" ]; then
@@ -99,36 +82,10 @@ else
     printf 'changes\t%s\n' "$(printf '%s\n' "$status" | wc -l | tr -d ' ')"
 fi
 
-if [ -n "$main" ] && [ -d "$main/.local/specs" ]; then
-    for d in "$main"/.local/specs/*/; do
-        [ -d "$d" ] || continue
-        name="$(basename "$d")"
-        total=0
-        [ -f "$d/tickets.md" ] && total="$(tr -d '\r' < "$d/tickets.md" | grep -cE '^\| *T[0-9]+ *\|')"
-        printf 'spec\t%s\t%s\n' "$name" "$total"
-    done
-    # The spec this branch belongs to (branch is <slug> or <prefix>/<slug>), with
-    # its tickets done: those with a "Refs: T<n>" commit on this branch.
-    for d in "$main"/.local/specs/*/; do
-        [ -d "$d" ] || continue
-        name="$(basename "$d")"
-        case "$branch" in
-            "$name"|*/"$name")
-                done_ids="-"
-                if [ "$ahead" != "-" ]; then
-                    done_ids="$(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | grep -E '^T[0-9]+$' | sort -u | tr '\n' ',' | sed 's/,$//')"
-                    [ -n "$done_ids" ] || done_ids="-"
-                fi
-                printf 'current\t%s\t%s\n' "$name" "$done_ids"
-                ;;
-        esac
-    done
+# Tickets done on this branch: those with a "Refs: T<n>" commit since origin/<base>.
+done_ids=""
+if [ -n "$base" ] && git rev-parse -q --verify "origin/$base" >/dev/null; then
+    done_ids="$(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | grep -E '^T[0-9]+$' | sort -u | tr '\n' ',' | sed 's/,$//')"
 fi
-
-git worktree list --porcelain | awk -v top="$top" '
-    /^worktree / { path = substr($0, 10); br = "-" }
-    /^branch / { br = substr($0, 8); sub("^refs/heads/", "", br) }
-    /^$/ { if (path != "" && path != top) printf "worktree\t%s\t%s\n", path, br; path = "" }
-    END { if (path != "" && path != top) printf "worktree\t%s\t%s\n", path, br }
-'
+printf 'done\t%s\n' "${done_ids:--}"
 exit 0

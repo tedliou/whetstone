@@ -24,17 +24,19 @@ command -v powershell >/dev/null 2>&1 && shells="$shells powershell"
 
 # check <label> <expected-file or ""> <script> [args...]
 # Runs the bash version, compares it to the expected file, then runs every
-# PowerShell and compares it to bash, including the exit code.
+# PowerShell and compares it to bash, including the exit code. Stdin comes
+# from $STDIN_FILE, or is empty.
 check() {
     label="$1"; expected="$2"; name="$3"; shift 3
-    bash "$scripts/$name.sh" "$@" 2>&1 | normalize > "$tmp/out.sh"
+    in="${STDIN_FILE:-/dev/null}"
+    bash "$scripts/$name.sh" "$@" < "$in" 2>&1 | normalize > "$tmp/out.sh"
     code_sh="${PIPESTATUS[0]}"
     echo "exit $code_sh" >> "$tmp/out.sh"
     if [ -n "$expected" ] && ! diff -u "$expected" "$tmp/out.sh"; then
         echo "FAIL $label: bash output differs from $(basename "$expected")"; fail=1
     fi
     for sh in $shells; do
-        "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/$name.ps1")" "$@" 2>&1 | normalize > "$tmp/out.ps"
+        "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/$name.ps1")" "$@" < "$in" 2>&1 | normalize > "$tmp/out.ps"
         echo "exit ${PIPESTATUS[0]}" >> "$tmp/out.ps"
         if ! diff -u "$tmp/out.sh" "$tmp/out.ps"; then
             echo "FAIL $label: $sh output differs from bash"; fail=1
@@ -57,51 +59,27 @@ git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 git checkout -q -b feat/csv-export
 git commit -q --allow-empty -m "feat: stream rows" -m "Refs: T1"
 echo x > notes.txt
-git worktree add -q "$tmp/repo-wt" -b feat/other
 
 export WHETSTONE_OFFLINE=1
 export WHETSTONE_FIXTURES
 WHETSTONE_FIXTURES="$(native "$here/fixtures")"
 
-# localdir: first run creates, later runs find everything in place.
-check "localdir bad arg" "" localdir 'Specs/../x'
-bash "$scripts/localdir.sh" specs/csv-export | normalize > "$tmp/first.txt"
-printf 'dir\tTMP/repo/.local/specs/csv-export\tcreated\nexclude\tadded\n' | diff -u - "$tmp/first.txt" || { echo "FAIL localdir first run"; fail=1; }
-check "localdir again" "$here/expected-localdir.txt" localdir specs/csv-export
-cd "$tmp/repo-wt" || exit 1
-check "localdir from worktree" "$here/expected-localdir.txt" localdir specs/csv-export
-cd "$repo" || exit 1
-if [ "$(grep -c '^/\.local/$' .git/info/exclude)" != 1 ]; then
-    echo "FAIL localdir: .git/info/exclude should hold /.local/ once"; cat .git/info/exclude; fail=1
-fi
-if [ -n "$(git status --porcelain -- .local)" ]; then
-    echo "FAIL localdir: .local is not ignored"; fail=1
-fi
-
-# A spec with a BOM, CRLF lines, Chinese text, and PR notes.
-spec_dir="$repo/.local/specs/csv-export"
-printf '\357\273\277\r\n# CSV \345\214\257\345\207\272\r\n\r\n## Problem\r\n\344\275\277\347\224\250\350\200\205\347\204\241\346\263\225\345\214\257\345\207\272\343\200\202\r\n\r\n' > "$spec_dir/spec.md"
-printf '| ID | Ticket | Covers | Blocked by |\n|----|----|----|----|\n| T1 | a | R1 | - |\n| T2 | b | R2 | T1 |\n' > "$spec_dir/tickets.md"
-mkdir -p "$repo/.local/specs/archive-projects"
-
 check "context" "$here/expected-context.txt" context
-check "pr-sync" "$here/expected-pr-sync.txt" pr-sync csv-export dev
-# Notes on stdin, the way deliver passes them.
-# The Chinese word is written as octal escapes because scripts are ASCII only.
-notes='\n## Verification\n- [x] npm test: \351\200\232\351\201\216\n\n'
-printf '%b' "$notes" | bash "$scripts/pr-sync.sh" csv-export dev - 2>&1 | normalize > "$tmp/notes.sh"
-diff -u "$here/expected-pr-sync-notes.txt" "$tmp/notes.sh" || { echo "FAIL pr-sync notes: bash"; fail=1; }
-for sh in $shells; do
-    printf '%b' "$notes" | "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/pr-sync.ps1")" csv-export dev - 2>&1 | normalize > "$tmp/notes.ps"
-    diff -u "$tmp/notes.sh" "$tmp/notes.ps" || { echo "FAIL pr-sync notes: $sh differs from bash"; fail=1; }
-done
-echo "ran pr-sync notes"
-check "pr-sync no base" "" pr-sync csv-export
-check "pr-sync no spec" "" pr-sync nope dev
+
+# A spec with a BOM, CRLF lines, and Chinese text. Chinese is written as octal
+# escapes because scripts are ASCII only.
+printf '\357\273\277\r\n# feat: CSV \345\214\257\345\207\272\r\n\r\n## Problem\r\nslow\r\n\r\n' > "$tmp/spec.md"
+printf '\n## Verification\n- [x] npm test: \351\200\232\351\201\216\n\n' > "$tmp/notes.md"
+STDIN_FILE="$tmp/spec.md" check "pr open" "$here/expected-pr-open.txt" pr open feat/csv-export dev
+STDIN_FILE="$tmp/spec.md" check "pr edit" "" pr edit 7
+STDIN_FILE="$tmp/notes.md" check "pr notes" "" pr notes 7
+check "pr view" "$here/expected-pr-view.txt" pr view feat/csv-export
+check "pr ready" "" pr ready 7
+check "pr bad usage" "" pr edit x
+check "pr no title" "" pr open b main
+
 WHETSTONE_FIXTURES="$(native "$here/fixtures/ci")" check "ci-wait" "$here/expected-ci-wait.txt" ci-wait 7
 check "ci-wait bad arg" "" ci-wait abc
 check "ci-facts" "" ci-facts
-cd "$tmp/repo-wt" || exit 1
-check "pr-sync from worktree" "$here/expected-pr-sync-wt.txt" pr-sync csv-export dev
 
 exit $fail

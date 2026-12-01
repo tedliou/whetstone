@@ -1,15 +1,15 @@
 ---
 name: specify
-description: Writes a settled plan as one or more specs, each a spec.md and tickets.md under .local/specs/<slug>/ in the main worktree, then settles how to run them. Use when asked to write a spec or split one into tickets, or when continuing from align.
-argument-hint: "[slug of a spec to revise]"
+description: Writes a settled plan as one or more specs, each opened as a draft PR whose title and body are the spec and its tickets, then settles how to run them. Use when asked to write a spec or split one into tickets, or when continuing from align.
+argument-hint: "[PR number or branch of a spec to revise]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
 # Specify
 
-Turn what is already settled (this conversation, the code, an existing spec) into spec folders. Do not interview again. specify touches no git state: implement creates branches and PRs.
+Turn what is already settled (this conversation, the code, an existing spec) into specs, each a draft PR. Do not interview again.
 
-Files, words, run decisions, and the question format: [workflow.md](../_shared/workflow.md).
+Specs, run decisions, and the question format: [workflow.md](../_shared/workflow.md).
 
 Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
@@ -18,16 +18,16 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
 ## Steps
 
-1. Run `context`. Stop if `git` is not `ok` or `main` is `none`.
+1. Run `context`. Stop if `gh` is not `ok`: a spec lives in a PR.
 2. Explore the code you have not seen yet. Use GLOSSARY.md terms and respect the ADRs in the area.
-3. Split the plan into specs and each spec into tickets (rules below). A slug that already has a `spec` line means the user is revising that spec: read its files and change only what moved.
+3. Split the plan into specs and each spec into tickets (rules below). To revise an existing spec, `pr view` it, change only what moved, `pr edit` it, and stop.
 4. Ask once, in one AskUserQuestion call, with your recommendation for each:
-   - the split: specs, their Depends on, and each spec's tickets as the tickets.md summary table (use option previews);
+   - the split: specs, their Depends on, and each spec's tickets table (use option previews);
    - the test seams, unless align settled them;
-   - the [run decisions](../_shared/workflow.md#run-decisions), which together form the plan for implement.
+   - the [run decisions](../_shared/workflow.md#run-decisions).
    Iterate on whatever the user changes.
-5. For each spec, run `localdir specs/<slug>`, then write `spec.md` from [templates/spec.md](../_shared/templates/spec.md) and `tickets.md` from [templates/tickets.md](../_shared/templates/tickets.md) into the folder it prints.
-6. Report the paths. If this conversation is already long, suggest `/clear` and then `/implement <slugs>`, since the files carry everything. Otherwise invoke implement with the chosen slugs.
+5. For each spec, write it from [templates/spec.md](../_shared/templates/spec.md) and run `pr open <branch> <base>` with it on stdin. Open a spec before the ones that depend on it, so their Depends on can name its PR number.
+6. Report the PR links. If this conversation is already long, suggest `/clear` and then `/implement <PR numbers>`, since the PRs carry everything. Otherwise invoke implement with the PR numbers.
 
 ## Writing a spec
 

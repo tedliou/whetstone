@@ -10,36 +10,24 @@ No arguments. Always exits 0.
 |---|---|---|
 | `gh` | `ok <login>`, `missing <fix>`, `not-logged-in <fix>` | Anything but `ok`: tell the user the fix before any GitHub step |
 | `git` | `ok <toplevel>` or `not-a-repo` | Nothing follows `not-a-repo` |
-| `main` | `<path>` or `none <why>` | The main worktree, where `.local/` lives |
 | `repo` | `<owner/name> <default-branch>`, `none <why>`, `not-github <url>` | `-` when the default branch is unknown |
 | `base` | `<branch> <source>` | Guessed PR target. Source `merged-prs`: the most common target of the merged PRs among the last 30 closed ones. `default`: no merged PRs, so the default branch. `- -`: unknown |
 | `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
-| `branch` | `<name> <ahead>` | `ahead` is commits ahead of `origin/<base>`, or `-` |
-| `changes` | `<count>` | Uncommitted paths, untracked included, `.local/` excluded |
-| `spec` | `<slug> <tickets>` | One per folder in `.local/specs/` |
-| `current` | `<slug> <done IDs>` | The spec whose slug the branch name is, alone or after a `prefix/`, and the comma-separated ticket IDs that have a `Refs: T<n>` commit on the branch, or `-` |
-| `worktree` | `<path> <branch>` | One per other worktree |
+| `branch` | `<name>` | `detached` when HEAD is detached |
+| `changes` | `<count>` | Uncommitted paths, untracked included |
+| `done` | `<IDs>` or `-` | Comma-separated tickets with a `Refs: T<n>` commit on this branch since `origin/<base>` |
 
-## localdir <path>
+## pr
 
-`<path>` is lowercase kebab-case segments joined by `/`, such as `specs/csv-export`. Creates `<main>/.local/<path>` and adds `/.local/` to `.git/info/exclude` when missing.
+The one way skills read and write pull requests. Every subcommand prints a PR line, `pr <number> <state> <base> <head> <url>`, with state `draft`, `open`, `merged`, or `closed`. Errors print `error <how to fix>` and exit 1.
 
-```
-dir      <absolute path>  created|exists
-exclude  added|present
-```
-
-Exits 1 with an `error <how to fix>` line on a bad path or outside a non-bare repo.
-
-## pr-sync <slug> [base] [-]
-
-Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then, with `-` as the third argument, the notes read from stdin after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
-
-```
-pr  created|updated  <url>
-```
-
-Exits 1 with an `error <how to fix>` line when the spec is missing, HEAD is detached, or git or gh fails.
+| Subcommand | Stdin | Does |
+|---|---|---|
+| `open <branch> <base>` | the spec, starting with its `# ` title | Adds an empty commit on `origin/<base>`, pushes it as `<branch>` (no checkout), opens a draft PR with the spec as title and body |
+| `view <branch or number>` | | Prints the PR line, then the spec: `# <title>` and the body up to the notes. `pr none` when there is no PR |
+| `edit <number>` | the spec | Replaces the title and spec; keeps the notes |
+| `notes <number>` | the notes | Replaces the notes, after a `<!-- whetstone:notes -->` line; keeps the spec |
+| `ready <number>` | | Marks the PR ready. Uses `gh pr ready`, and the REST route Claude Code cloud sessions offer where GitHub's GraphQL API is blocked |
 
 ## ci-wait <pr number>
 
@@ -65,4 +53,4 @@ settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
 workflow  <name>  <median seconds>  <failed>/<runs>     last 20 completed pull_request runs each
 ```
 
-All scripts call GitHub through `gh api` (REST) only, so they also work where GitHub's GraphQL API is blocked.
+All scripts call GitHub through `gh api` (REST), so they also work where GitHub's GraphQL API is blocked; `pr ready` is the one exception and falls back as described.

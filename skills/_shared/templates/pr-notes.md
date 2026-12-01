@@ -1,6 +1,6 @@
 # PR notes template
 
-Used by deliver, which passes the notes to `pr-sync <slug> <base> -` on stdin; they are not saved to a file. `pr-sync` puts them in the PR body after the spec.
+Used by deliver, which passes the notes to `pr notes <number>` on stdin. They go in the PR body after the spec.
 
 ````markdown
 ## Verification

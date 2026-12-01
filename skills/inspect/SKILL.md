@@ -1,7 +1,7 @@
 ---
 name: inspect
 description: Inspects a commit range on two separate axes, code quality through the built-in /code-review and spec fit through a subagent. Use when asked to inspect a branch, PR, or commit range against its spec, and by deliver.
-argument-hint: "[range or PR number] [spec slug]"
+argument-hint: "[range or PR number] [spec PR number]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
@@ -22,12 +22,12 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 ## 1. Pin the range
 
 - Run `context`.
-- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number: read its base with `gh api repos/{owner}/{repo}/pulls/<n> --jq .base.ref`, run `git fetch origin <base> pull/<n>/head:refs/remotes/origin/pr/<n>`, and use `origin/<base>...origin/pr/<n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
+- From the argument: a ref (`main`, a SHA, a tag) means `<ref>...HEAD`; `A..B` is used as given; a PR number: read its base from `pr view <n>`, run `git fetch origin <base> pull/<n>/head:refs/remotes/origin/pr/<n>`, and use `origin/<base>...origin/pr/<n>`. Without an argument use `origin/<base>...HEAD`, with base from `context`.
 - Check the range resolves and the diff is not empty before starting anything. Note `git log --oneline` for it.
 
 ## 2. Find the spec
 
-The slug argument, else the `current` line. The spec is `<main>/.local/specs/<slug>/spec.md` with `tickets.md` beside it. With no spec, skip the Spec review and say so.
+`pr view` the spec's PR number from the argument, else the current branch. With `pr none`, skip the Spec review and say so.
 
 ## 3. Run both reviews in parallel
 

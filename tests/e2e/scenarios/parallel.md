@@ -7,4 +7,4 @@ We already aligned on two independent features for this repo, so do not ask abou
 
 They touch different files, so they are two specs that run in parallel.
 
-Run decisions, already settled: run both specs now in parallel subagents; base main; branch names per the repo's convention; push and open a draft PR after the first ticket commit; mark each PR ready once the ready rule holds. Approve your own split. Go all the way through implement and deliver without asking me anything.
+Run decisions, already settled: run both specs now in parallel subagents; base main; branch names per the repo's convention; mark each PR ready once the ready rule holds. Approve your own split. Go all the way through implement and deliver without asking me anything.

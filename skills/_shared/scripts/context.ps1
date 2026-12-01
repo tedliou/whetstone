@@ -1,5 +1,5 @@
 # Usage: context.ps1
-# Prints gh, repo, branch, spec, and worktree state. Always exits 0.
+# Prints gh, repo, base, branch, and ticket state. Always exits 0.
 # Output format is documented in skills/_shared/scripts.md.
 # GitHub calls use REST only (gh api), which works where GraphQL does not.
 # Test hooks: WHETSTONE_OFFLINE=1 skips every gh call and reads merged PRs
@@ -48,22 +48,6 @@ if ($LASTEXITCODE -ne 0 -or -not $top) {
     exit 0
 }
 Write-Output "git`tok`t$top"
-
-# The main worktree is the first entry; .local/ lives there.
-$wt = @(git worktree list --porcelain)
-$main = $null
-$bare = $false
-foreach ($line in $wt) {
-    if ($line -eq '') { break }
-    if ($line.StartsWith('worktree ') -and -not $main) { $main = $line.Substring(9) }
-    if ($line -eq 'bare') { $bare = $true }
-}
-if ($bare) { $main = $null }
-if ($main) {
-    Write-Output "main`t$main"
-} else {
-    Write-Output "main`tnone`tbare repository; specs need a main worktree"
-}
 
 $url = git remote get-url origin 2>$null
 $default = git symbolic-ref --short -q refs/remotes/origin/HEAD 2>$null
@@ -117,59 +101,23 @@ if ($prs.Count -gt 0) {
 
 $branch = git branch --show-current
 if (-not $branch) { $branch = 'detached' }
-$ahead = '-'
-if ($base) {
-    git rev-parse -q --verify "origin/$base" 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { $ahead = git rev-list --count "origin/$base..HEAD" }
-}
-Write-Output "branch`t$branch`t$ahead"
+Write-Output "branch`t$branch"
 
 $status = @(git status --porcelain -uall)
 Write-Output "changes`t$($status.Count)"
 
-if ($main) {
-    $specs = Join-Path $main '.local/specs'
-    if (Test-Path $specs -PathType Container) {
-        $names = @(Get-ChildItem -Path $specs -Directory | ForEach-Object { $_.Name })
-        $arr = [string[]]$names
-        [Array]::Sort($arr, [StringComparer]::Ordinal)
-        foreach ($name in $arr) {
-            $t = 0
-            $file = Join-Path (Join-Path $specs $name) 'tickets.md'
-            if (Test-Path $file) {
-                foreach ($line in [System.IO.File]::ReadAllLines($file, [System.Text.Encoding]::UTF8)) {
-                    if ($line -cmatch '^\| *T[0-9]+ *\|') { $t++ }
-                }
-            }
-            Write-Output "spec`t$name`t$t"
-        }
-        # The spec this branch belongs to (branch is <slug> or <prefix>/<slug>), with
-        # its tickets done: those with a "Refs: T<n>" commit on this branch.
-        foreach ($name in $arr) {
-            if ($branch -ceq $name -or $branch.EndsWith("/$name", [StringComparison]::Ordinal)) {
-                $doneIds = '-'
-                if ($ahead -ne '-') {
-                    $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
-                    if ($ids.Count -gt 0) {
-                        $a = [string[]]$ids
-                        [Array]::Sort($a, [StringComparer]::Ordinal)
-                        $doneIds = $a -join ','
-                    }
-                }
-                Write-Output "current`t$name`t$doneIds"
-            }
+# Tickets done on this branch: those with a "Refs: T<n>" commit since origin/<base>.
+$doneIds = '-'
+if ($base) {
+    git rev-parse -q --verify "origin/$base" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
+        if ($ids.Count -gt 0) {
+            $a = [string[]]$ids
+            [Array]::Sort($a, [StringComparer]::Ordinal)
+            $doneIds = $a -join ','
         }
     }
 }
-
-$path = $null
-$br = '-'
-foreach ($line in $wt + @('')) {
-    if ($line.StartsWith('worktree ')) { $path = $line.Substring(9); $br = '-' }
-    elseif ($line.StartsWith('branch ')) { $br = $line.Substring(7) -replace '^refs/heads/', '' }
-    elseif ($line -eq '') {
-        if ($path -and $path -ne $top) { Write-Output "worktree`t$path`t$br" }
-        $path = $null
-    }
-}
+Write-Output "done`t$doneIds"
 exit 0

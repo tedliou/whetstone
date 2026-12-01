@@ -1,7 +1,7 @@
 ---
 name: implement
-description: Builds one or more specs ticket by ticket, test first, one commit per ticket, pushing to a draft PR as it goes, then hands each spec to deliver. Several independent specs run in parallel subagents. Use only when asked to implement specs by slug or when continuing from specify, not for ad hoc coding.
-argument-hint: "[spec slug ...] [unattended]"
+description: Builds one or more specs ticket by ticket on their draft PR branches, test first, one commit per ticket, then hands each to deliver. Several independent specs run in parallel subagents. Use only when asked to implement specs by PR number or when continuing from specify, not for ad hoc coding.
+argument-hint: "[spec PR number or branch ...] [unattended]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git switch *) Bash(git push)
 ---
 
@@ -18,9 +18,9 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
 ## 1. Load
 
-1. Run `context`. Stop if `git` is not `ok`.
-2. Specs: the slugs in the argument; else the `current` line; else ask, listing the `spec` lines.
-3. Read each spec's `spec.md` and `tickets.md`, rebuilding them from the branch's PR when they are missing ([how](../_shared/workflow.md#pull-requests)). A spec whose Depends on names a spec with no merged PR (`gh api "repos/{owner}/{repo}/pulls?state=closed&head={owner}:<that branch>" --jq '.[0].merged_at'` prints nothing) waits: report it and leave it out of this run.
+1. Run `context`. Stop if `git` or `gh` is not `ok`.
+2. Specs: the PR numbers or branches in the argument; else the current branch; else ask.
+3. Run `pr view` for each to read its spec. A spec whose Depends on names a PR that is not `merged` waits: report it and leave it out of this run.
 4. Settle the [run decisions](../_shared/workflow.md#run-decisions) not already settled in this conversation, in one question.
 5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 
@@ -36,8 +36,8 @@ Do no ticket work in this session; it only coordinates.
 
 ## 3. One spec: branch and resume
 
-1. If the current branch is not this spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise create the branch ([branches](../_shared/workflow.md#branches)).
-2. Done tickets are the IDs on `context`'s `current` line: those with a `Refs: T<n>` commit on the branch. Uncommitted changes on the branch belong to the next ticket; continue from them.
+1. If the current branch is not the spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise `git fetch origin <branch>` and `git switch <branch>`.
+2. Done tickets are the IDs on `context`'s `done` line. Uncommitted changes on the branch belong to the next ticket; continue from them.
 
 ## 4. Tickets
 
@@ -47,8 +47,8 @@ Repeat until every ticket is done:
 2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
 3. Run the ticket's Verify command, then the fast checks. Fix failures before committing, following [failing checks](../_shared/workflow.md#failing-checks). Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
 4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
-5. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`.
+5. `git push`, so CI runs while you continue.
 
 ## 5. Finish
 
-When every ticket is done, invoke the deliver skill with the slug (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.
+When every ticket is done, invoke the deliver skill with the PR number (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.

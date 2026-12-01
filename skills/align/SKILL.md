@@ -1,7 +1,7 @@
 ---
 name: align
 description: Clarifies a feature or change with the user through short rounds of multiple-choice questions, direction first and details later, before a spec is written. Use when asked to align on, clarify, or stress-test a plan before writing a spec.
-argument-hint: "[topic or spec slug]"
+argument-hint: "[topic, or a spec PR number]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
@@ -37,7 +37,7 @@ After each round, recompute what is now askable. Stop when nothing that would ch
 
 ## Starting point
 
-- If the argument is a spec slug, read `<main>/.local/specs/<slug>/spec.md` (the `context` script prints `main`) and align on the change the user wants.
+- If the argument is a spec's PR number, `pr view` it and align on the change the user wants.
 - Otherwise start from the conversation and the code.
 
 ## Domain language

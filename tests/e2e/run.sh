@@ -38,8 +38,7 @@ secs=$(( $(date +%s) - start ))
     jq -r 'select(.type=="result") | "cost_usd\t\(.total_cost_usd)\nturns\t\(.num_turns)\nresult\t\(.subtype)"' "$out/log.jsonl"
     jq -r 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use" and .name=="Skill") | "skill\t\(.input.skill) \(.input.args // "")"' "$out/log.jsonl"
     jq -r 'select(.type=="user") | .message.content[]? | select(.type=="tool_result" and .is_error==true) | "tool_error\t\(.content | tostring | .[0:160] | gsub("\n";" "))"' "$out/log.jsonl"
-    for d in "$work"/.local/specs/*/; do [ -d "$d" ] && echo "spec	$(basename "$d")	$(cd "$d" && echo *)"; done
     git -C "$work" log --format='commit	%h %s | %(trailers:key=Refs,valueonly,separator=%x2C)' origin/HEAD..HEAD 2>/dev/null || true
-    gh pr list -R "$repo" --state open --author @me --json number,title,isDraft,headRefName,url \
-        --jq '.[] | "pr\t#\(.number) draft=\(.isDraft) \(.headRefName) \(.title)"'
+    gh api "repos/$repo/pulls?state=all&per_page=50" \
+        --jq ".[] | select(.head.ref | contains(\"$run_id\")) | \"pr\t#\(.number) \(.state) draft=\(.draft) \(.head.ref) \(.title)\""
 } | tee "$out/summary.txt"

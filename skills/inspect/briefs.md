@@ -9,7 +9,8 @@ You are reviewing a diff for one thing: does it do what the spec asks?
 Do not judge style; another reviewer does that.
 
 Diff: run `git diff <range>` (commits: <commit list>).
-Spec: read <absolute path to spec.md> and <absolute path to tickets.md>.
+Spec, with its tickets:
+<the spec from pr view, pasted in full>
 
 Report:
 1. Requirements (R1, R2, ...) that are missing or only partly met.

@@ -1,8 +1,9 @@
-# Usage: pr-sync.ps1 <slug> [base]
+# Usage: pr-sync.ps1 <slug> [base] [-]
 # Pushes the current branch and makes its GitHub PR match the spec:
-# title = the spec's "# " heading, body = the rest of spec.md, then
-# pr-notes.md and a folded copy of tickets.md when they exist. Updates the
-# open PR for this branch, or creates a draft PR into <base> when there is none.
+# title = the spec's "# " heading, body = the rest of spec.md, then the notes
+# read from stdin when the third argument is "-", then a folded copy of
+# tickets.md. Updates the open PR for this branch, or creates a draft PR into
+# <base> when there is none.
 # Exits 1 with an error line when something is missing or a command fails.
 # Test hook: WHETSTONE_OFFLINE=1 prints what it would do and the body
 # instead of calling git push or gh.
@@ -12,9 +13,12 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $slug = ''
 $base = ''
 if ($args.Count -gt 0) { $slug = [string]$args[0] }
+$fromStdin = ''
 if ($args.Count -gt 1) { $base = [string]$args[1] }
+if ($args.Count -gt 2) { $fromStdin = [string]$args[2] }
+if ($base -eq '-') { $base = '' }
 if (-not $slug) {
-    Write-Output "error`tusage: pr-sync <slug> [base]"
+    Write-Output "error`tusage: pr-sync <slug> [base] [-]"
     exit 1
 }
 $main = $null
@@ -33,7 +37,13 @@ if (-not $main -or -not (Test-Path "$dir/spec.md" -PathType Leaf)) {
 
 # Reads a file as lines without BOM or CR, blank lines trimmed at both ends.
 function Get-Trimmed([string]$Path) {
-    $text = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
+    if ($Path -eq '-') {
+        $reader = New-Object System.IO.StreamReader([Console]::OpenStandardInput(), (New-Object System.Text.UTF8Encoding $false))
+        $text = $reader.ReadToEnd()
+        if ($text.Length -gt 0 -and [int]$text[0] -eq 0xFEFF) { $text = $text.Substring(1) }
+    } else {
+        $text = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
+    }
     $lines = @($text.Replace("`r", '') -split "`n")
     $s = 0
     while ($s -lt $lines.Count -and $lines[$s] -match '^[ \t]*$') { $s++ }
@@ -59,8 +69,8 @@ $s = 0
 while ($s -lt $rest.Count -and $rest[$s] -match '^[ \t]*$') { $s++ }
 $bodyLines = @()
 if ($s -lt $rest.Count) { $bodyLines = @($rest[$s..($rest.Count - 1)]) }
-if (Test-Path "$dir/pr-notes.md" -PathType Leaf) {
-    $notes = @(Get-Trimmed "$dir/pr-notes.md")
+if ($fromStdin -eq '-') {
+    $notes = @(Get-Trimmed '-')
     if ($notes.Count -gt 0) { $bodyLines = $bodyLines + @('', '<!-- whetstone:notes -->') + $notes }
 }
 # tickets.md goes last, folded, so pr-restore can rebuild the spec folder.

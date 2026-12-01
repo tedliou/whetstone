@@ -55,7 +55,7 @@ git update-ref refs/remotes/origin/main HEAD
 git update-ref refs/remotes/origin/dev HEAD
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 git checkout -q -b feat/csv-export
-git commit -q --allow-empty -m "feat: stream rows"
+git commit -q --allow-empty -m "feat: stream rows" -m "Refs: T1"
 echo x > notes.txt
 git worktree add -q "$tmp/repo-wt" -b feat/other
 
@@ -81,12 +81,20 @@ fi
 # A spec with a BOM, CRLF lines, Chinese text, and PR notes.
 spec_dir="$repo/.local/specs/csv-export"
 printf '\357\273\277\r\n# CSV \345\214\257\345\207\272\r\n\r\n## Problem\r\n\344\275\277\347\224\250\350\200\205\347\204\241\346\263\225\345\214\257\345\207\272\343\200\202\r\n\r\n' > "$spec_dir/spec.md"
-printf '| ID | Ticket | Covers | Blocked by | Status |\n|----|----|----|----|----|\n| T1 | a | R1 | - | done |\n| T2 | b | R2 | T1 | todo |\n' > "$spec_dir/tickets.md"
-printf '\n## Verification\n- [x] npm test: ok\n\n' > "$spec_dir/pr-notes.md"
+printf '| ID | Ticket | Covers | Blocked by |\n|----|----|----|----|\n| T1 | a | R1 | - |\n| T2 | b | R2 | T1 |\n' > "$spec_dir/tickets.md"
 mkdir -p "$repo/.local/specs/archive-projects"
 
 check "context" "$here/expected-context.txt" context
 check "pr-sync" "$here/expected-pr-sync.txt" pr-sync csv-export dev
+# Notes on stdin, the way deliver passes them.
+notes='\n## Verification\n- [x] npm test: 通過\n\n'
+printf "$notes" | bash "$scripts/pr-sync.sh" csv-export dev - 2>&1 | normalize > "$tmp/notes.sh"
+diff -u "$here/expected-pr-sync-notes.txt" "$tmp/notes.sh" || { echo "FAIL pr-sync notes: bash"; fail=1; }
+for sh in $shells; do
+    printf "$notes" | "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/pr-sync.ps1")" csv-export dev - 2>&1 | normalize > "$tmp/notes.ps"
+    diff -u "$tmp/notes.sh" "$tmp/notes.ps" || { echo "FAIL pr-sync notes: $sh differs from bash"; fail=1; }
+done
+echo "ran pr-sync notes"
 check "pr-sync no base" "" pr-sync csv-export
 check "pr-sync no spec" "" pr-sync nope dev
 WHETSTONE_FIXTURES="$(native "$here/fixtures/ci")" check "ci-wait" "$here/expected-ci-wait.txt" ci-wait 7

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Usage: pr-sync.sh <slug> [base]
+# Usage: pr-sync.sh <slug> [base] [-]
 # Pushes the current branch and makes its GitHub PR match the spec:
-# title = the spec's "# " heading, body = the rest of spec.md, then
-# pr-notes.md and a folded copy of tickets.md when they exist. Updates the
-# open PR for this branch, or creates a draft PR into <base> when there is none.
+# title = the spec's "# " heading, body = the rest of spec.md, then the notes
+# read from stdin when the third argument is "-", then a folded copy of
+# tickets.md. Updates the open PR for this branch, or creates a draft PR into
+# <base> when there is none.
 # Exits 1 with an error line when something is missing or a command fails.
 # Test hook: WHETSTONE_OFFLINE=1 prints what it would do and the body
 # instead of calling git push or gh.
@@ -12,8 +13,10 @@ export LC_ALL=C
 
 slug="${1:-}"
 base="${2:-}"
+[ "$base" = "-" ] && base=""
+from_stdin="${3:-}"
 if [ -z "$slug" ]; then
-    printf 'error\tusage: pr-sync <slug> [base]\n'
+    printf 'error\tusage: pr-sync <slug> [base] [-]\n'
     exit 1
 fi
 main="$(git worktree list --porcelain 2>/dev/null | awk '
@@ -54,8 +57,8 @@ body="$(printf '%s\n' "$spec" | awk '!t && /^# / { t = 1; next } t' | awk '
         for (i = s; i <= NR; i++) print line[i]
     }
 ')"
-if [ -f "$dir/pr-notes.md" ]; then
-    notes="$(trim "$dir/pr-notes.md")"
+if [ "$from_stdin" = "-" ]; then
+    notes="$(trim -)"
     [ -n "$notes" ] && body="$body
 
 <!-- whetstone:notes -->

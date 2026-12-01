@@ -1,6 +1,6 @@
-# pr-notes.md template
+# PR notes template
 
-Used by deliver. `pr-sync` appends this file to the PR body after the spec. Keep headings and table headers as written.
+Used by deliver, which passes the notes to `pr-sync <slug> <base> -` on stdin; they are not saved to a file. `pr-sync` puts them in the PR body after the spec. Keep headings and table headers as written.
 
 ````markdown
 ## Verification

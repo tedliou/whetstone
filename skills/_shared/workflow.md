@@ -20,12 +20,11 @@ Use these words and no synonyms (not slice, task, story, PRD). In Traditional Ch
 ```
 <main worktree>/.local/          not versioned: /.local/ is in .git/info/exclude
   specs/<slug>/spec.md           written by specify
-  specs/<slug>/tickets.md        written by specify; Status updated by implement
-  specs/<slug>/pr-notes.md       written by deliver
+  specs/<slug>/tickets.md        written by specify
   architecture/<slug>.md         written by architect
 ```
 
-- Every worktree, including a subagent's, reads and writes the main worktree's `.local/`. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
+- Every worktree, including a subagent's, reads the main worktree's `.local/`. Only specify writes there (and align or specify when revising a spec); a subagent in a worktree cannot. Progress lives in git, not in these files. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
 - `spec.md` is the single source for a feature. When a decision changes, edit `spec.md`; the PR body is rebuilt from it.
 - Templates are in [templates/](templates/). Keep every heading, table header, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
 
@@ -65,7 +64,7 @@ Four decisions cover a whole run from implement to a ready PR. Ask them once, to
 
 Message format: the [commit](../commit/SKILL.md) skill.
 
-- One commit per ticket, with the footer `Refs: T<n>`. A new session matches these footers against `tickets.md` to see what is done.
+- One commit per ticket, with the footer `Refs: T<n>`. A ticket is done when the spec branch has its commit; `context`'s `current` line lists those IDs. Nothing else records progress.
 - Domain changes from the spec are ticket `T0`, committed first as `docs(domain): <summary>`.
 - Stage only the paths this change touched, by name. Never `git add -A` in a tree with unrelated changes.
 - Never skip hooks or signing. If a hook fails, fix the cause.
@@ -73,8 +72,8 @@ Message format: the [commit](../commit/SKILL.md) skill.
 ## Pull requests
 
 - After the first ticket commit, `pr-sync` pushes the branch and opens a draft PR. After every later ticket commit, `git push`, so CI runs while work continues.
-- Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then `pr-notes.md`, then `tickets.md` folded. Never write a PR body by hand; edit those files and run `pr-sync`.
-- The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`. Then reconcile Status with git, as implement does.
+- Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then the notes deliver passes on stdin, then `tickets.md` folded. Never write a PR body by hand; change `spec.md` or the notes and run `pr-sync`.
+- The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`.
 - Ready rule: every ticket is `done`, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
 - Merging is the user's step.
 
@@ -83,7 +82,9 @@ Message format: the [commit](../commit/SKILL.md) skill.
 A subagent cannot ask the user questions. When implement or deliver runs in a subagent, the brief carries the run decisions, and:
 
 - Use the decisions given; never ask.
-- When something needs a decision (a scope change, a new seam, an unclear requirement, a check that cannot be fixed), commit and push what is finished, leave the ticket `doing`, and stop with `BLOCKED: <the question>`.
+- When something needs a decision (a scope change, a new seam, an unclear requirement, a check that cannot be fixed), commit and push what is finished and stop with `BLOCKED: <the question>`.
+- Run each git command as its own plain command, from the worktree, with no `cd` or `&&` chains: worktree isolation refuses commands it cannot verify.
+- Never edit `.local/`; isolation blocks it. A spec decision that moved goes into the Review notes instead.
 - Never widen a ticket's scope to get past a problem.
 
 ## Questions

@@ -50,8 +50,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ```
 <主目錄>/.local/
   specs/<slug>/spec.md       specify 寫
-  specs/<slug>/tickets.md    specify 寫，implement 更新狀態
-  specs/<slug>/pr-notes.md   deliver 寫，接在 PR 內容的 spec 後面
+  specs/<slug>/tickets.md    specify 寫
   architecture/<slug>.md     architect 寫
 ```
 
@@ -72,7 +71,7 @@ implement a b c
   └─ c 依賴 a：等 a merge 後再執行 /implement c
 ```
 
-也可以自己開 worktree，或用 `claude agents` 派出本機的背景 session，各自執行 `/implement <slug>`；它們都讀寫主目錄的 `.local/`。
+也可以自己開 worktree，或用 `claude agents` 派出本機的背景 session，各自執行 `/implement <slug>`；它們都讀主目錄的 `.local/`。進度記在 git：每張票一個帶 `Refs: T<n>` 的 commit。
 
 ## Skill 清單
 

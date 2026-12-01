@@ -19,8 +19,13 @@ mkdir -p "$out"
 git clone -q --depth 50 --no-single-branch "https://github.com/$repo" "$work"
 cd "$work"
 
+# A per-run suffix keeps branches and PRs from earlier runs out of the way.
+run_id="e2e$(date +%m%d%H%M)"
+prompt="$(cat "$prompt_file")
+
+Test run $run_id: end every spec slug with -$run_id."
 start=$(date +%s)
-claude -p "$(cat "$prompt_file")" \
+claude -p "$prompt" \
     --plugin-dir "$root" \
     --permission-mode acceptEdits \
     --allowedTools "Bash Read Edit Write Glob Grep Skill Agent TodoWrite SendMessage Monitor" \

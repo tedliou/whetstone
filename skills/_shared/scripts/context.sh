@@ -103,21 +103,24 @@ if [ -n "$main" ] && [ -d "$main/.local/specs" ]; then
     for d in "$main"/.local/specs/*/; do
         [ -d "$d" ] || continue
         name="$(basename "$d")"
-        done_total="0/0"
-        if [ -f "$d/tickets.md" ]; then
-            done_total="$(tr -d '\r' < "$d/tickets.md" | awk '
-                /^\| *T[0-9]+ *\|/ { t++; if ($0 ~ /\| *done *\| *$/) d++ }
-                END { printf "%d/%d", d, t }
-            ')"
-        fi
-        printf 'spec\t%s\t%s\n' "$name" "$done_total"
+        total=0
+        [ -f "$d/tickets.md" ] && total="$(tr -d '\r' < "$d/tickets.md" | grep -cE '^\| *T[0-9]+ *\|')"
+        printf 'spec\t%s\t%s\n' "$name" "$total"
     done
-    # The spec this branch belongs to: branch is <slug> or <prefix>/<slug>.
+    # The spec this branch belongs to (branch is <slug> or <prefix>/<slug>), with
+    # its tickets done: those with a "Refs: T<n>" commit on this branch.
     for d in "$main"/.local/specs/*/; do
         [ -d "$d" ] || continue
         name="$(basename "$d")"
         case "$branch" in
-            "$name"|*/"$name") printf 'current\t%s\n' "$name" ;;
+            "$name"|*/"$name")
+                done_ids="-"
+                if [ "$ahead" != "-" ]; then
+                    done_ids="$(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | grep -E '^T[0-9]+$' | sort -u | tr '\n' ',' | sed 's/,$//')"
+                    [ -n "$done_ids" ] || done_ids="-"
+                fi
+                printf 'current\t%s\t%s\n' "$name" "$done_ids"
+                ;;
         esac
     done
 fi

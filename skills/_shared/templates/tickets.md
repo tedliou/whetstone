@@ -1,17 +1,17 @@
 # tickets.md template
 
-Used by specify; implement moves Status from `todo` to `doing` to `done`. Keep headings, table headers, and the `Scope`, `Files`, `Verify` labels as written. Status is always the last column, because the `context` script counts it there.
+Used by specify, and not edited after implement starts: a ticket is done when the branch has a commit with its `Refs: T<n>` footer. Keep headings, table headers, and the `Scope`, `Files`, `Verify` labels as written.
 
 Add the `T0` row only when the spec has Domain changes; it applies them and needs no section of its own.
 
 ````markdown
 # Tickets
 
-| ID | Ticket | Covers | Blocked by | Status |
-|---|---|---|---|---|
-| T0 | Apply Domain changes | - | - | todo |
-| T1 | <short title> | R1 | T0 | todo |
-| T2 | <short title> | R2 | T1 | todo |
+| ID | Ticket | Covers | Blocked by |
+|---|---|---|---|
+| T0 | Apply Domain changes | - | - |
+| T1 | <short title> | R1 | T0 |
+| T2 | <short title> | R2 | T1 |
 
 ## T1 <short title>
 - Scope:

@@ -16,8 +16,8 @@ No arguments. Always exits 0.
 | `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
 | `branch` | `<name> <ahead>` | `ahead` is commits ahead of `origin/<base>`, or `-` |
 | `changes` | `<count>` | Uncommitted paths, untracked included, `.local/` excluded |
-| `spec` | `<slug> <done>/<total>` | One per folder in `.local/specs/`; counts are tickets |
-| `current` | `<slug>` | The spec whose slug the branch name is, alone or after a `prefix/` |
+| `spec` | `<slug> <tickets>` | One per folder in `.local/specs/` |
+| `current` | `<slug> <done IDs>` | The spec whose slug the branch name is, alone or after a `prefix/`, and the comma-separated ticket IDs that have a `Refs: T<n>` commit on the branch, or `-` |
 | `worktree` | `<path> <branch>` | One per other worktree |
 
 ## localdir <path>
@@ -31,9 +31,9 @@ exclude  added|present
 
 Exits 1 with an `error <how to fix>` line on a bad path or outside a non-bare repo.
 
-## pr-sync <slug> [base]
+## pr-sync <slug> [base] [-]
 
-Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then `pr-notes.md` after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line, each when present. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
+Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then, with `-` as the third argument, the notes read from stdin after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line. Pass `-` as the base to keep an existing PR's base. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
 
 ```
 pr  created|updated  <url>

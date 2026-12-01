@@ -18,18 +18,18 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
 1. Run `context`. Stop if `gh` is not `ok` or the branch is the base.
 2. The spec: the argument, else the `current` line. With no spec, stop and say so: deliver needs a spec, because the PR body is built from it.
-3. Read `spec.md` and `tickets.md`. If some tickets are not `done`, ask whether to deliver anyway (unattended: report `DRAFT` and stop). If there are uncommitted changes, list them and ask (unattended: report `BLOCKED`).
+3. Read `spec.md` and `tickets.md`. If `context`'s `current` line does not list every ticket as done, ask whether to deliver anyway (unattended: report `DRAFT` and stop). If there are uncommitted changes, list them and ask (unattended: report `BLOCKED`).
 4. Base: the open PR's base (`gh api "repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>" --jq '.[0].base.ref'`), else the run decision, else [repo facts](../_shared/workflow.md#repo-facts).
 5. Run the full checks once. Fix failures in new commits with the [commit](../commit/SKILL.md) skill. Large tests that need an environment this machine lacks are left to CI; list them in Verification.
 6. Invoke the [inspect](../inspect/SKILL.md) skill on `origin/<base>...HEAD` with the slug. Confirm each must-fix against the code before fixing it, since a reviewer can be wrong; fix the real ones in new commits and run the full checks again. Keep judgement findings, and must-fix findings you rejected with the reason, for Review notes.
-7. If the spec changed while building (a decision moved), update `spec.md` now, so the PR body matches what was built.
+7. If a decision moved while building, update `spec.md` so the PR body matches what was built (unattended: record it in Review notes instead).
 8. Run `pr-sync <slug> <base>`. It pushes and creates or updates the PR.
-9. Start `ci-wait <pr number>` as a background command, so the session is woken when it ends, and write `pr-notes.md` beside the spec from [templates/pr-notes.md](../_shared/templates/pr-notes.md) while it runs. Verification lists only commands run in this session, with their results.
+9. Start `ci-wait <pr number>` as a background command, so the session is woken when it ends, and draft the PR notes from [templates/pr-notes.md](../_shared/templates/pr-notes.md) while it runs. Verification lists only commands run in this session, with their results.
 10. Act on its line:
     - `ci pass`: record the time in Verification. Over about 10 minutes, add a Review note: "CI took N minutes; run /gate".
     - `ci fail`: read the failing log (`gh run view <id> --log-failed`) and reproduce the failure locally. If it reproduces or the diff touches it, fix it in a new commit, push, and go back to step 9. If not, rerun once (`gh run rerun <id> --failed`); a pass on rerun is a flaky test, named in Review notes; a second failure stops with the cause. Stop after two fix rounds.
     - `ci none`: the repo has no CI; say so in Verification and rely on the local checks.
     - `ci conflict`: merge `origin/<base>` into the branch, run the full checks, push, and go back to step 9.
     - `ci timeout`: stop and report the checks still running.
-11. Run `pr-sync` again, so the PR body carries the final notes. If the ready rule holds and the run decision is to mark ready (ask, when it is not settled and you are not unattended), `gh pr ready <url>`.
+11. Run `pr-sync <slug> <base> -` with the notes on stdin, so the PR body carries them. If the ready rule holds and the run decision is to mark ready (ask, when it is not settled and you are not unattended), `gh pr ready <url>`.
 12. Report the PR URL and whether it is ready, with `git diff --stat origin/<base>...HEAD` totals. Unattended: reply with the line the brief asks for. Merging is the user's step.

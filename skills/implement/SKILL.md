@@ -37,22 +37,18 @@ Do no ticket work in this session; it only coordinates.
 ## 3. One spec: branch and resume
 
 1. If the current branch is not this spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise create the branch ([branches](../_shared/workflow.md#branches)).
-2. Reconcile `tickets.md` with git. List the ticket commits with `git log --format="%h %(trailers:key=Refs,valueonly)" origin/<base>..HEAD`, then:
-   - a ticket with a commit is `done`;
-   - a `done` ticket with no commit goes back to `todo`;
-   - a `doing` ticket with uncommitted changes continues from them.
+2. Done tickets are the IDs on `context`'s `current` line: those with a `Refs: T<n>` commit on the branch. Uncommitted changes on the branch belong to the next ticket; continue from them.
 
 ## 4. Tickets
 
-Repeat until no ticket is `todo` or `doing`:
+Repeat until every ticket is done:
 
-1. Take the `doing` ticket, else the first `todo` ticket whose Blocked by are all `done`. If every open ticket is blocked, report the cycle and stop. Set it to `doing`.
+1. Take the first ticket that is not done and whose Blocked by are all done. If every open ticket is blocked, report the cycle and stop.
 2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
 3. Run the ticket's Verify command, then the fast checks. Fix failures before committing. The full checks run once, in deliver.
-4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`.
-5. Set the ticket to `done`.
-6. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`. Skip when the run decision keeps the branch local.
+4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
+5. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`. Skip when the run decision keeps the branch local.
 
 ## 5. Finish
 
-When every ticket is `done`, invoke the deliver skill with the slug (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.
+When every ticket is done, invoke the deliver skill with the slug (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.

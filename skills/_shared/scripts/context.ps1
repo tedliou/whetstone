@@ -135,22 +135,28 @@ if ($main) {
         [Array]::Sort($arr, [StringComparer]::Ordinal)
         foreach ($name in $arr) {
             $t = 0
-            $d = 0
             $file = Join-Path (Join-Path $specs $name) 'tickets.md'
             if (Test-Path $file) {
                 foreach ($line in [System.IO.File]::ReadAllLines($file, [System.Text.Encoding]::UTF8)) {
-                    if ($line -cmatch '^\| *T[0-9]+ *\|') {
-                        $t++
-                        if ($line -cmatch '\| *done *\| *$') { $d++ }
-                    }
+                    if ($line -cmatch '^\| *T[0-9]+ *\|') { $t++ }
                 }
             }
-            Write-Output "spec`t$name`t$d/$t"
+            Write-Output "spec`t$name`t$t"
         }
-        # The spec this branch belongs to: branch is <slug> or <prefix>/<slug>.
+        # The spec this branch belongs to (branch is <slug> or <prefix>/<slug>), with
+        # its tickets done: those with a "Refs: T<n>" commit on this branch.
         foreach ($name in $arr) {
             if ($branch -ceq $name -or $branch.EndsWith("/$name", [StringComparison]::Ordinal)) {
-                Write-Output "current`t$name"
+                $doneIds = '-'
+                if ($ahead -ne '-') {
+                    $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
+                    if ($ids.Count -gt 0) {
+                        $a = [string[]]$ids
+                        [Array]::Sort($a, [StringComparer]::Ordinal)
+                        $doneIds = $a -join ','
+                    }
+                }
+                Write-Output "current`t$name`t$doneIds"
             }
         }
     }

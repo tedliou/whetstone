@@ -50,8 +50,7 @@ The run decisions (base, branch, draft PR, mark ready) are settled once at the e
 ```
 <main worktree>/.local/
   specs/<slug>/spec.md       written by specify
-  specs/<slug>/tickets.md    written by specify, status updated by implement
-  specs/<slug>/pr-notes.md   written by deliver, appended to the PR body after the spec
+  specs/<slug>/tickets.md    written by specify
   architecture/<slug>.md     written by architect
 ```
 
@@ -72,7 +71,7 @@ implement a b c
   └─ c depends on a: run /implement c after a is merged
 ```
 
-You can also open worktrees yourself, or dispatch local background sessions with `claude agents`, each running `/implement <slug>`; they all read and write the main worktree's `.local/`.
+You can also open worktrees yourself, or dispatch local background sessions with `claude agents`, each running `/implement <slug>`; they all read the main worktree's `.local/`. Progress lives in git: one commit per ticket with a `Refs: T<n>` footer.
 
 ## Skills
 

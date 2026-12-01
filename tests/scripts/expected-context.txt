@@ -8,8 +8,8 @@ prefix	fix/	1/4
 prefix	release/	1/4
 branch	feat/csv-export	1
 changes	1
-spec	archive-projects	0/0
-spec	csv-export	1/2
-current	csv-export
+spec	archive-projects	0
+spec	csv-export	2
+current	csv-export	T1
 worktree	TMP/repo-wt	feat/other
 exit 0

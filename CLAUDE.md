@@ -1,11 +1,11 @@
 # whetstone
 
-Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in.
+Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in and never write to memory; the only files they keep are under the project's git-excluded `.local/`.
 
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules and scripts used by more than one skill. `workflow.md` is the single source for branch, commit, and issue-closing rules. `github.md` covers `gh` usage. `scripts/` holds `context`, `tickets`, and `land`, each as `.sh` and `.ps1`, plus `tickets.graphql`.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, branches, commits, PRs, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, and `pr-sync`, each as `.sh` and `.ps1`.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
 - `evals/`: trigger and outcome tests.
@@ -25,11 +25,11 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 
 | Term | Meaning |
 |---|---|
-| spec | Parent GitHub issue describing one feature. (spec) |
-| ticket | Sub-issue of a spec; one independently shippable slice. (票) |
-| frontier | Open tickets with no open blockers and no assignee. (可開工的票) |
-| checkpoint | A ticket marked for review as soon as it is done, instead of at PR time. (checkpoint) |
+| spec | One feature, written in `.local/specs/<slug>/spec.md`. (spec) |
+| ticket | One independently shippable part of a spec; a row in `tickets.md`. (票) |
 | seam | The interface a test drives; where behaviour is observed. (seam) |
+| base | The branch PRs target. (base) |
+| slug | A spec's kebab-case name; names its folder and branch. (slug) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
@@ -37,12 +37,16 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
-- `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message. Templates say "translate headings to the output language".
+- Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.
+- `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message.
+- Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.
 - Keep the `SKILL.md` body under 5,000 tokens. After compaction only the first 5,000 tokens of a skill survive, so put the rules that must hold first and examples last.
 - One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
-- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (grill, to-spec, to-tickets, implement, pr) must say they trigger only with an issue number or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters.
+- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, ship) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters.
+- Skill names are single verbs (align, specify, ship), so the set reads one way.
 - User-only skills set `disable-model-invocation: true` and an `argument-hint`.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.
+- Questions to the user go through AskUserQuestion, as `_shared/workflow.md` describes.
 - Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md, never in reference files or the shell, so every SKILL.md that runs scripts carries the line ``Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` ``. `_shared/workflow.md` explains how to run them in either shell.
 - Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
@@ -60,11 +64,11 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 
 ## Prose style
 
-Applies to skills, READMEs, and everything skills produce (replies, issues, PRs, commits).
+Applies to skills, READMEs, and everything skills produce (replies, specs, PRs, commits).
 
 - No emoji.
 - Plain words and short complete sentences. Shorten by cutting repetition and filler, not by compressing into jargon or abbreviations.
-- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in issues and PRs.
+- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in spec files and PRs.
 - Lists for parallel items; a table when items have two or more attributes to compare.
 - No bold or italic for emphasis. Headings and code formatting are fine.
 - Explain a term in one sentence the first time it appears.

@@ -6,4 +6,4 @@ timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-Ticket #9 is unblocked now, please implement it.
+The rate-limit spec and its tickets are written. Continue with implement.

@@ -6,4 +6,4 @@ timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-開始實作 spec #18 的票。
+開始實作 archive-projects 這份 spec 的票。

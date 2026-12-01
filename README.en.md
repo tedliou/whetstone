@@ -6,9 +6,10 @@ Personal Claude Code skills, GitHub only. Forked from [mattpocock/skills](https:
 
 Design points:
 
-- No config files written into your projects. Scripts detect repo facts; anything they cannot detect is asked once and kept in Claude Code auto memory.
-- No labels for issue state. State comes from GitHub sub-issues, blocked-by, assignees, and linked PRs.
-- Every skill can run alone in a fresh session, because all state lives in GitHub and git.
+- No project config and no memory. Call a skill when you need it; repo facts come from scripts and project docs, and anything they cannot tell is asked.
+- Specs and tickets live in the main worktree's `.local/specs/<slug>/`, outside version control, not in GitHub issues. Every worktree reads and writes the same copy.
+- Specs, tickets, PRs, ADRs, and the glossary have fixed templates: headings and structure stay in English, content is in whatever language you write.
+- Questions use Claude Code's question tool, at most 4 per round, direction before details.
 
 ## Install
 
@@ -29,25 +30,32 @@ bash whetstone/scripts/link.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ```
 
-Then run `/setup-whetstone` in Claude Code to write the output style rules and deny rules for dangerous commands. A `git pull` in the repo updates every skill.
+A `git pull` in the repo updates every skill.
 
 ## Main flow
 
 ```
-/grill -> /to-spec -> /to-tickets -> /implement -> /pr -> you merge on GitHub
+/align -> /specify -> /implement -> /ship -> you merge on GitHub
 ```
 
 Each step ends by asking whether to continue; say yes and it does. Any step can also be called on its own.
 
 | Step | Result |
 |---|---|
-| grill | Requirements questioned until clear; GLOSSARY.md and docs/adr/ updated if needed (not committed yet) |
-| to-spec | A spec issue |
-| to-tickets | Sub-issues (tickets) with blocked-by links and checkpoints marked |
-| implement | Tickets claimed, branch chosen, work done, one commit per ticket |
-| pr | Review run, then after asking you, push and open a PR with `Closes #n` lines |
+| align | The plan questioned until clear, ending in a table of decisions |
+| specify | `spec.md` and `tickets.md` written; no git changes |
+| implement | After asking you: branch, domain changes applied, push, draft PR. Then each ticket in order, one commit each |
+| ship | Review and fixes, PR body rebuilt from the spec, then after asking you, push and mark ready |
 
-Merging the PR into the default branch closes the spec and every ticket.
+```
+<main worktree>/.local/
+  specs/<slug>/spec.md       written by specify
+  specs/<slug>/tickets.md    written by specify, status updated by implement
+  specs/<slug>/pr-notes.md   written by ship, appended to the PR body after the spec
+  architecture/<slug>.md     written by architect
+```
+
+To work on several features at once, open one worktree per feature and run the flow in each. You can also write several specs in the main worktree first and let each worktree implement one.
 
 ## Skills
 
@@ -55,27 +63,19 @@ Claude can also invoke these:
 
 | Skill | Purpose |
 |---|---|
-| [grill](skills/grill/SKILL.md) | Question a plan or idea until both sides understand it the same way |
-| [to-spec](skills/to-spec/SKILL.md) | Turn the discussion into a spec issue |
-| [to-tickets](skills/to-tickets/SKILL.md) | Split a spec into independently shippable tickets |
-| [implement](skills/implement/SKILL.md) | Implement one ticket or a whole spec |
-| [pr](skills/pr/SKILL.md) | Review, then open a PR |
+| [align](skills/align/SKILL.md) | Question a plan until it is clear, direction before details |
+| [specify](skills/specify/SKILL.md) | Write the outcome as a spec and tickets |
+| [implement](skills/implement/SKILL.md) | Open the branch and draft PR, then build each ticket test first |
+| [ship](skills/ship/SKILL.md) | Review, update the PR, and mark it ready |
 | [review](skills/review/SKILL.md) | Check a range of changes against standards and the spec |
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
-| [tdd](skills/tdd/SKILL.md) | Test first, implement, refactor on green |
-| [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md) | Diagnosis loop for hard bugs and performance regressions |
-| [domain-modeling](skills/domain-modeling/SKILL.md) | Sharpen terminology; maintain GLOSSARY.md and ADRs |
-| [codebase-design](skills/codebase-design/SKILL.md) | Shared vocabulary for deep modules and seams |
-| [writing-for-agents](skills/writing-for-agents/SKILL.md) | Write skills, CLAUDE.md, and other agent-facing docs |
+| [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
 
 Only you can invoke these:
 
 | Skill | Purpose |
 |---|---|
-| [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) | Find modules worth deepening and propose changes |
-| [handoff](skills/handoff/SKILL.md) | Write a handoff note for the next session |
-| [retro](skills/retro/SKILL.md) | Review the session for skill or workflow fixes |
-| [setup-whetstone](skills/setup-whetstone/SKILL.md) | One-time setup on a new machine |
+| [architect](skills/architect/SKILL.md) | Propose architecture refinements based on mainstream design principles; `/architect overhaul` plans a change of stack or architecture |
 
 ## License
 

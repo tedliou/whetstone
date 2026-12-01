@@ -8,26 +8,19 @@ whetstone is a fork of [mattpocock/skills](https://github.com/mattpocock/skills)
 
 | whetstone | Upstream | Change |
 |---|---|---|
-| grill | grill-me, grill-with-docs, grilling | Merged into one |
-| to-spec | to-spec | Rewritten |
-| to-tickets | to-tickets | Rewritten to use sub-issues and blocked-by |
-| implement | implement, implement-spec | Merged into one |
-| pr | pr | Rewritten |
+| align | grill-me, grill-with-docs, grilling | Merged and renamed; asks through the question tool, direction before details |
+| specify | to-spec, to-tickets | Merged and renamed; writes local files instead of GitHub issues |
+| implement | implement, implement-spec, tdd | Merged; tickets in order, test first, one commit each |
+| ship | pr | Renamed and rewritten; the PR body is the spec |
 | review | code-review | Renamed and rewritten |
 | commit | none | New |
-| tdd | tdd | Rewritten; refactor on green added |
-| diagnosing-bugs | diagnosing-bugs | Rewritten |
-| domain-modeling | domain-modeling | Rewritten |
-| codebase-design | codebase-design | Rewritten |
-| writing-for-agents | writing-for-agents | Rewritten |
-| improve-codebase-architecture | improve-codebase-architecture | Rewritten |
-| handoff | handoff | Rewritten |
-| retro | retro | Rewritten |
-| setup-whetstone | setup-matt-pocock-skills | Rewritten; no longer writes project files |
+| define | domain-modeling | Renamed and rewritten; glossary table and MADR-based ADRs |
+| architect | improve-codebase-architecture, codebase-design | Merged and renamed; tune and overhaul modes |
 
 ## Not carried over
 
 - Skills: ask-matt, wayfinder, teach, to-questionnaire, wizard, triage, prototype, research, wait-what, and everything under misc, in-progress, and deprecated.
+- Skills kept in 0.1.0 and dropped in 0.2.0: diagnosing-bugs, writing-for-agents, handoff, retro, setup-whetstone.
 - GitLab and local-file issue trackers.
 - Triage labels and the `docs/agents/` config files.
 - Other agent harness config (`agents/openai.yaml`), the docs site, changesets, and release tooling.

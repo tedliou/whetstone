@@ -1,33 +1,41 @@
 #!/usr/bin/env bash
 # Runs the _shared scripts offline against a throwaway git repo and checks
-# that the .sh and .ps1 versions print the same thing.
-# The bash fixture path needs jq. PowerShell versions run when pwsh or
+# that the .sh and .ps1 versions print the same thing, and that the output
+# matches the expected-*.txt files. PowerShell versions run when pwsh or
 # powershell is on PATH. Exits 1 on any difference.
-# SKIP_BASH=1 compares PowerShell against the expected files only, for
-# machines without jq.
 set -u
 here="$(cd "$(dirname "$0")" && pwd -P)"
 scripts="$(cd "$here/../../skills/_shared/scripts" && pwd -P)"
 fail=0
-tmp="$(mktemp -d)"
+tmp="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$tmp"' EXIT
 
 native() {
     if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi
 }
+# Replaces the temp dir, in any spelling git may print it, with TMP.
+mixed="$tmp"
+command -v cygpath >/dev/null 2>&1 && mixed="$(cygpath -m "$tmp")"
+normalize() { tr -d '\r' | sed -e "s#$mixed#TMP#g" -e "s#$tmp#TMP#g"; }
+
 shells=""
 command -v pwsh >/dev/null 2>&1 && shells="$shells pwsh"
 command -v powershell >/dev/null 2>&1 && shells="$shells powershell"
 
-# check <label> <expected-file> <script> [args...]
+# check <label> <expected-file or ""> <script> [args...]
+# Runs the bash version, compares it to the expected file, then runs every
+# PowerShell and compares it to bash, including the exit code.
 check() {
     label="$1"; expected="$2"; name="$3"; shift 3
-    if [ -n "${SKIP_BASH:-}" ] && [ -n "$expected" ]; then cp "$expected" "$tmp/out.sh"; else bash "$scripts/$name.sh" "$@" > "$tmp/out.sh" 2>&1; fi
+    bash "$scripts/$name.sh" "$@" 2>&1 | normalize > "$tmp/out.sh"
+    code_sh="${PIPESTATUS[0]}"
+    echo "exit $code_sh" >> "$tmp/out.sh"
     if [ -n "$expected" ] && ! diff -u "$expected" "$tmp/out.sh"; then
         echo "FAIL $label: bash output differs from $(basename "$expected")"; fail=1
     fi
     for sh in $shells; do
-        "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/$name.ps1")" "$@" 2>&1 | tr -d '\r' > "$tmp/out.ps"
+        "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/$name.ps1")" "$@" 2>&1 | normalize > "$tmp/out.ps"
+        echo "exit ${PIPESTATUS[0]}" >> "$tmp/out.ps"
         if ! diff -u "$tmp/out.sh" "$tmp/out.ps"; then
             echo "FAIL $label: $sh output differs from bash"; fail=1
         fi
@@ -44,41 +52,44 @@ git config commit.gpgsign false
 git commit -q --allow-empty -m init
 git remote add origin git@github.com:octo/demo.git
 git update-ref refs/remotes/origin/main HEAD
+git update-ref refs/remotes/origin/dev HEAD
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
-git checkout -q -b 1-greeting
-git commit -q --allow-empty -m "feat: parse flags" -m "Refs #2"
-mkdir -p docs/adr
-echo x > GLOSSARY.md
-echo x > docs/adr/0001-flags.md
+git checkout -q -b feat/csv-export
+git commit -q --allow-empty -m "feat: stream rows"
 echo x > notes.txt
-git worktree add -q "$tmp/repo-t4" -b 1-t4
+git worktree add -q "$tmp/repo-wt" -b feat/other
 
 export WHETSTONE_OFFLINE=1
 export WHETSTONE_FIXTURES
 WHETSTONE_FIXTURES="$(native "$here/fixtures")"
 
-check "context" "" context
-check "tickets 1" "$here/expected-tickets-1.txt" tickets 1
-check "tickets #3" "$here/expected-tickets-1.txt" tickets '#3'
-check "tickets 9" "$here/expected-tickets-9.txt" tickets 9
-check "tickets bad arg" "" tickets abc
-
-# land: a ticket worktree with one commit, spec branch moved on meanwhile.
-(cd "$tmp/repo-t4" && echo t4 > t4.txt && git add t4.txt && git commit -q -m "feat: t4" -m "Refs #4")
-git commit -q --allow-empty -m "feat: other"
-bash "$scripts/land.sh" 1-t4 > "$tmp/land.txt"
-if ! grep -q '^landed	1-t4	1-greeting' "$tmp/land.txt" || [ -d "$tmp/repo-t4" ] || [ "$(git rev-list --merges --count HEAD)" != 0 ]; then
-    echo "FAIL land.sh"; cat "$tmp/land.txt"; fail=1
+# localdir: first run creates, later runs find everything in place.
+check "localdir bad arg" "" localdir 'Specs/../x'
+bash "$scripts/localdir.sh" specs/csv-export | normalize > "$tmp/first.txt"
+printf 'dir\tTMP/repo/.local/specs/csv-export\tcreated\nexclude\tadded\n' | diff -u - "$tmp/first.txt" || { echo "FAIL localdir first run"; fail=1; }
+check "localdir again" "$here/expected-localdir.txt" localdir specs/csv-export
+cd "$tmp/repo-wt" || exit 1
+check "localdir from worktree" "$here/expected-localdir.txt" localdir specs/csv-export
+cd "$repo" || exit 1
+if [ "$(grep -c '^/\.local/$' .git/info/exclude)" != 1 ]; then
+    echo "FAIL localdir: .git/info/exclude should hold /.local/ once"; cat .git/info/exclude; fail=1
 fi
-for sh in $shells; do
-    git worktree add -q "$tmp/repo-t5" -b "1-t5-$sh"
-    (cd "$tmp/repo-t5" && echo "$sh" > "t5-$sh.txt" && git add "t5-$sh.txt" && git commit -q -m "feat: t5")
-    git commit -q --allow-empty -m "feat: more"
-    "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/land.ps1")" "1-t5-$sh" | tr -d '\r' > "$tmp/land.txt"
-    if ! grep -q "^landed	1-t5-$sh	1-greeting" "$tmp/land.txt" || [ -d "$tmp/repo-t5" ] || [ "$(git rev-list --merges --count HEAD)" != 0 ]; then
-        echo "FAIL land.ps1 under $sh"; cat "$tmp/land.txt"; fail=1
-    fi
-done
-echo "ran land"
+if [ -n "$(git status --porcelain -- .local)" ]; then
+    echo "FAIL localdir: .local is not ignored"; fail=1
+fi
+
+# A spec with a BOM, CRLF lines, Chinese text, and PR notes.
+spec_dir="$repo/.local/specs/csv-export"
+printf '\357\273\277\r\n# CSV \345\214\257\345\207\272\r\n\r\n## Problem\r\n\344\275\277\347\224\250\350\200\205\347\204\241\346\263\225\345\214\257\345\207\272\343\200\202\r\n\r\n' > "$spec_dir/spec.md"
+printf '| ID | Ticket | Covers | Blocked by | Status |\n|----|----|----|----|----|\n| T1 | a | R1 | - | done |\n| T2 | b | R2 | T1 | todo |\n' > "$spec_dir/tickets.md"
+printf '\n## Verification\n- [x] npm test: ok\n\n' > "$spec_dir/pr-notes.md"
+mkdir -p "$repo/.local/specs/archive-projects"
+
+check "context" "$here/expected-context.txt" context
+check "pr-sync" "$here/expected-pr-sync.txt" pr-sync csv-export dev
+check "pr-sync no base" "" pr-sync csv-export
+check "pr-sync no spec" "" pr-sync nope dev
+cd "$tmp/repo-wt" || exit 1
+check "pr-sync from worktree" "$here/expected-pr-sync-wt.txt" pr-sync csv-export dev
 
 exit $fail

@@ -1,0 +1,41 @@
+# Script reference
+
+Run from inside the repo or any of its worktrees. Output is one record per line, fields separated by a tab. How to run a script: [workflow.md](workflow.md#scripts).
+
+## context
+
+No arguments. Always exits 0.
+
+| Line | Fields | Notes |
+|---|---|---|
+| `gh` | `ok <login>`, `missing <fix>`, `not-logged-in <fix>` | Anything but `ok`: tell the user the fix before any GitHub step |
+| `git` | `ok <toplevel>` or `not-a-repo` | Nothing follows `not-a-repo` |
+| `main` | `<path>` or `none <why>` | The main worktree, where `.local/` lives |
+| `repo` | `<owner/name> <default-branch>`, `none <why>`, `not-github <url>` | `-` when the default branch is unknown |
+| `base` | `<branch> <source>` | Guessed PR target. Source `merged-prs`: the most common target of the last 30 merged PRs. `default`: no merged PRs, so the default branch. `- -`: unknown |
+| `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
+| `branch` | `<name> <ahead>` | `ahead` is commits ahead of `origin/<base>`, or `-` |
+| `changes` | `<count>` | Uncommitted paths, untracked included, `.local/` excluded |
+| `spec` | `<slug> <done>/<total>` | One per folder in `.local/specs/`; counts are tickets |
+| `worktree` | `<path> <branch>` | One per other worktree |
+
+## localdir <path>
+
+`<path>` is lowercase kebab-case segments joined by `/`, such as `specs/csv-export`. Creates `<main>/.local/<path>` and adds `/.local/` to `.git/info/exclude` when missing.
+
+```
+dir      <absolute path>  created|exists
+exclude  added|present
+```
+
+Exits 1 with an `error <how to fix>` line on a bad path or outside a non-bare repo.
+
+## pr-sync <slug> [base]
+
+Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`, body from the rest of `spec.md` followed by `pr-notes.md` when present. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
+
+```
+pr  created|updated  <url>
+```
+
+Exits 1 with an `error <how to fix>` line when the spec is missing, HEAD is detached, or git or gh fails.

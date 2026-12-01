@@ -1,83 +1,96 @@
 # Workflow rules
 
-The single source for how whetstone skills use branches, commits, and issues. Skills link here instead of restating these rules.
+The single source for files, branches, commits, PRs, questions, and output style in whetstone skills. Skills link here instead of restating these rules.
 
 ## Words
 
-- spec: a GitHub issue describing one feature. Its tickets are its sub-issues.
-- ticket: a sub-issue of a spec, small enough to finish and verify on its own.
-- frontier: open tickets with no open blocker and no assignee. Work comes from here.
-- checkpoint: a ticket reviewed as soon as it is done, instead of once at PR time.
-- seam: the interface a test drives, where behaviour is observed.
+| Word | Meaning |
+|---|---|
+| spec | One feature, written down in `spec.md`. |
+| ticket | One independently shippable part of a spec: a row in `tickets.md`, with an ID such as `T1`. |
+| seam | The interface a test drives; where behaviour is observed. |
+| base | The branch PRs target, such as `main` or `dev`. |
+| slug | A spec's kebab-case name. It names the spec folder and the branch. |
 
-Use these words and no synonyms (not slice, task, story, PRD).
+Use these words and no synonyms (not slice, task, story, PRD). In Traditional Chinese output, ticket is 票; spec, seam, base, and slug stay in English.
+
+## Files
+
+```
+<main worktree>/.local/          not versioned: /.local/ is in .git/info/exclude
+  specs/<slug>/spec.md           written by specify
+  specs/<slug>/tickets.md        written by specify; Status updated by implement
+  specs/<slug>/pr-notes.md       written by ship
+  architecture/<slug>.md         written by architect
+```
+
+- Every worktree reads and writes the main worktree's `.local/`, so a spec is visible from all of them. The `context` script prints the main worktree path; the `localdir` script creates a folder there and sets up the exclude.
+- `spec.md` is the single source for a feature. When a decision changes, edit `spec.md`; the PR body is rebuilt from it.
+- Templates are in [templates/](templates/). Keep every heading, table header, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
 
 ## Scripts
 
-Each skill that uses scripts states their folder, with the path already filled in. Run them with whichever shell tool you have; both versions print the same output. Write the full path out: variables like `${CLAUDE_SKILL_DIR}` are not set in the shell.
+Each skill that uses scripts states their folder with the path already filled in. Run them with whichever shell tool you have; both versions print the same output. Write the full path out: variables like `${CLAUDE_SKILL_DIR}` are not set in the shell.
 
 ```
 bash "<scripts>/<name>.sh" <args>
 powershell -NoProfile -ExecutionPolicy Bypass -File "<scripts>/<name>.ps1" <args>
 ```
 
-Output formats and `gh` commands are in [github.md](github.md).
-
-Skip a script run or issue read when this conversation already holds its current result, for example an issue you just created or `context` output from a previous step with no branch change since.
+Arguments and output: [scripts.md](scripts.md). Skip a run when this conversation already holds its current result.
 
 ## Repo facts
 
-Get each fact in this order and stop at the first hit:
+whetstone writes no config files into projects and nothing to memory. Find each fact in this order and stop at the first hit:
 
-1. `context` script output (repo, default branch, current branch, open worktrees).
-2. The project's CLAUDE.md (for example its Commands section) or your auto memory for this project.
-3. Ask the user once, offering your best guess.
+1. The project's CLAUDE.md, CONTRIBUTING.md, and similar docs.
+2. The `context` script, package manifests, Makefile, and CI config.
+3. Ask the user, offering your best guess.
 
-After asking, save the answer to auto memory so the next session does not ask. Never write config files into the project.
-
-Facts that usually need step 2 or 3: the commands that build, test, lint, and type-check. Every implementation step runs them before committing. A check the project does not have is skipped, not asked about; ask only when no test command can be found.
+| Fact | How |
+|---|---|
+| base | Docs, else `context`'s `base` line. Confirm it inside the question that pushes; do not ask about it separately. |
+| branch name | `<prefix><slug>`. The prefix comes from docs, else from `context`'s `prefix` lines for this kind of change (`feat/`, `fix/`), else none. |
+| check commands | The build, test, lint, and type-check commands. Skip a check the project does not have; ask only when no test command can be found. |
 
 ## Branches
 
-- A spec gets one branch, `<spec#>-<slug>`, cut from the default branch. All its tickets land there and it becomes one PR.
-- A ticket with no spec gets `<ticket#>-<slug>`.
-- When a ticket needs its own worktree, use branch `<spec#>-t<ticket#>` at `../<repo>-t<ticket#>`, and land it with the `land` script: it rebases onto the spec branch, fast-forwards, and removes the worktree and branch. Never create merge commits.
-- If you stop with worktrees still open, list them in your final report.
+- One spec gets one branch and one PR into base. Cut it from `origin/<base>` after `git fetch origin <base>`.
+- Never force-push or rewrite pushed commits.
+- To work on several specs at once, the user creates one worktree per spec before starting. Skills do not create worktrees.
 
 ## Commits
 
-- Conventional Commits: `type(scope): summary`, imperative, under 72 characters.
-- Keep any attribution lines the user or the harness asks for, in commits and PR bodies.
-- One commit per ticket, ending with the git trailer `Refs: #<ticket>`. This is how later sessions know a ticket is done but not merged.
-- Stage only the files this change touched, by path. Never `git add -A` in a tree with unrelated changes.
+- Conventional Commits: `type(scope): summary`, imperative, under 72 characters. Type and scope stay in English; summary and body follow the user's language.
+- One commit per ticket.
+- The spec's Domain changes go in first, alone, as `docs(domain): <summary>`. When there are none and a PR is being opened, make an empty commit `chore: start <slug>` instead, because GitHub cannot open a PR with no commits.
+- Stage only the paths this change touched, by name. Never `git add -A` in a tree with unrelated changes.
 - Never skip hooks or signing. If a hook fails, fix the cause.
-- GLOSSARY.md and docs/adr/ changes from grilling stay uncommitted until a branch is chosen, then go in first as `docs(domain): <summary>` with `Refs: #<spec>`, containing only those files.
+- Pass the message on stdin (`git commit -F -`). Keep any attribution lines the user or the harness asks for.
 
-## Issues
+## Pull requests
 
-| State | How it shows |
-|---|---|
-| ready | open, no open blocker, no assignee |
-| mine / taken | assigned to me / to someone else |
-| done | `Refs: #n` commit on this branch, issue still open |
-| in-review | linked to an open PR |
-| closed / not-planned | closed as completed / as not planned |
+- implement opens a draft PR, and ship updates it and marks it ready. Each asks first, and both go through the `pr-sync` script.
+- Title: the spec's `#` heading. Body: the rest of `spec.md`, then `pr-notes.md`. Never write a PR body by hand; edit those files and run `pr-sync`.
+- Merging is the user's step.
 
-- Claim a ticket before working on it: `gh issue edit <n> --add-assignee @me`. A ticket assigned to someone else is theirs; ask before taking it.
-- Do not close tickets or specs by hand. The PR body has one `Closes #n` line per ticket and one for the spec; merging into the default branch closes them all.
-- Close as not planned only when the user decides to drop the work.
-- No labels are needed for any of this.
+## Questions
 
-## Scope
+Facts are your job; decisions are the user's. Look facts up in the code, docs, or tools; never ask the user something you could find out.
 
-A ticket's Scope and Non-Goals are its limits. If the work needs more, stop. A subagent reports `TICKET SCOPE CHANGE REQUIRED: <reason>` and does nothing further; the main session asks the user.
+Ask with the AskUserQuestion tool when you have it:
 
-## Moving between steps
+- At most 4 questions per call, each about one decision.
+- The dialog can hide earlier messages, so each question carries its own context in one sentence.
+- 2 to 4 options. Put the recommended one first and end its label with "(Recommended)".
+- A header of at most 12 characters.
+- Use option previews to compare drafts, templates, or code shapes.
 
-The main flow is grill, to-spec, to-tickets, implement, pr. Each step ends by asking whether to continue with the next one; on yes, invoke it. Every step can also start cold in a new session, because its inputs live in GitHub and git.
+Without the tool, ask the same way in plain text: numbered questions, each with its options and a `Recommended:` line.
 
-GLOSSARY.md and ADR edits made while grilling are uncommitted, so a different session or worktree cannot see them. to-spec lists them in the spec body. If implement cannot find them, it tells the user where they are expected instead of guessing.
+## Output style
 
-## Output
-
-Replies, issue bodies, PR bodies, and commit messages follow the user's language setting (their CLAUDE.md), or the language of their messages when none is set. Translate template headings too. Follow the style rules in `~/.claude/rules/whetstone.md` when present.
+- Replies follow the user's language setting (their CLAUDE.md), else the language of their messages.
+- Prefer tables, lists, and diagrams to paragraphs: a table when items have two or more attributes, a list for parallel items, Mermaid in spec and PR files, plain-text diagrams in the terminal.
+- Plain words and short complete sentences. Explain a term in one sentence the first time it appears.
+- No emoji. No bold or italic for emphasis. No em-dashes.

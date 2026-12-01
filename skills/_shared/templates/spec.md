@@ -24,9 +24,9 @@ The title is a Conventional Commits subject, because it becomes the PR title and
 - <something deliberately not done>
 
 ## Design
-| Decision | Reason |
-|---|---|
-| <decision> | <why, and its cost> |
+| Decision | Reason | Check |
+|---|---|---|
+| <decision> | <why, and its cost; docs URL and version when it rests on a library> | <the test, lint rule, or CI step that keeps it true; or "none: <why>"> |
 
 <A Mermaid diagram when a flow or structure is easier to see than to read.>
 

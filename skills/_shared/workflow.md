@@ -20,7 +20,12 @@ Use these words and no synonyms (not slice, task, story, PRD). In Traditional Ch
 - A spec is a draft PR. Its title is the spec's `#` heading, a Conventional Commits subject because a squash merge uses it. Its body is the rest of the spec, tickets included. Specify opens it; nothing about a spec is kept on disk, so every worktree, subagent, machine, and cloud session reads the same copy.
 - The `pr` script is the only way skills touch PRs: `open`, `view`, `edit`, `notes`, `ready` ([scripts.md](scripts.md#pr)). Never call `gh pr` or write a PR body by hand.
 - When a decision changes, `pr view` the spec, change it, and `pr edit` it. deliver's notes go after the spec with `pr notes` and survive edits.
+- A spec PR is approved when the user agreed to it in specify. A spec opened by a skill on its own (architect or gate after deliver) carries the `proposal` label instead: nothing builds it until the user removes the label. `pr queue` lists the approved ones; `/implement all` builds them.
 - Templates are in [templates/](templates/). Keep every heading, table header, frontmatter key, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
+
+## Design checks
+
+A design decision that is only written down drifts: the next agent or person does not see it. So every decision that a machine can check gets a check that runs with the fast checks, an architectural fitness function: a test, a lint or dependency rule, or a CI step. Examples: "the domain layer does not import the database client" as a dependency rule; "money is never a float" as a lint rule or type test. The ticket that implements the decision adds its check. A decision no tool can check says why in its Check field.
 
 ## Repo facts
 
@@ -36,6 +41,7 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 | branch name | `<prefix><slug>`. The prefix comes from docs, else from a `context` `prefix` line that names this kind of change (`feat/` for a feature, `fix/` for a fix), else none. A prefix for another kind of work, such as `test/`, does not apply. |
 | fast checks | Build, lint, type-check, and the small tests. Look for the project's own split: scripts such as `test:unit`, Make targets, test markers or tags, separate CI jobs. With no split, fast checks are the full checks; say so instead of inventing one. |
 | full checks | Everything the project's PR CI runs. Skip a check the project does not have; ask only when no test command can be found. |
+| library, tool, or API behaviour | The official docs for the version the project uses (from its lockfile or manifest), not memory. Put the URL and version in the Design reason that rests on it. |
 
 ## Run decisions
 

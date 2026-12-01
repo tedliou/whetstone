@@ -60,6 +60,6 @@ for n in $skills; do
     body=$(awk 'NR==1{next} f{print} /^---$/{f=1}' "$f" | wc -c)
     [ "$body" -le 20000 ] || problem "too-long	$f	$body chars"
 done
-[ "$desc_total" -le 1700 ] || problem "descriptions-too-long	$desc_total chars (limit 1700)"
+[ "$desc_total" -le 2000 ] || problem "descriptions-too-long	$desc_total chars (limit 2000)"
 
 exit $fail

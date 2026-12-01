@@ -23,7 +23,8 @@ The one way skills read and write pull requests. Every subcommand prints a PR li
 
 | Subcommand | Stdin | Does |
 |---|---|---|
-| `open <branch> <base>` | the spec, starting with its `# ` title | Adds an empty commit on `origin/<base>`, pushes it as `<branch>` (no checkout), opens a draft PR with the spec as title and body |
+| `open <branch> <base> [proposal]` | the spec, starting with its `# ` title | Adds an empty commit on `origin/<base>`, pushes it as `<branch>` (no checkout), opens a draft PR with the spec as title and body. `proposal` adds the label that keeps it out of the queue until the user removes it |
+| `queue` | | One PR line per approved spec: open drafts with a `## Tickets` section and no `proposal` label, oldest first |
 | `view <branch or number>` | | Prints the PR line, then the spec: `# <title>` and the body up to the notes. `pr none` when there is no PR |
 | `edit <number>` | the spec | Replaces the title and spec; keeps the notes |
 | `notes <number>` | the notes | Replaces the notes, after a `<!-- whetstone:notes -->` line; keeps the spec |

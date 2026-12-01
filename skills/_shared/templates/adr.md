@@ -24,6 +24,9 @@ Chosen option: "<option>", because <reason>.
 ### Consequences
 - Good, because <what improves>
 - Bad, because <what it costs>
+
+### Confirmation
+<The check that keeps this decision true, a test, lint rule, or CI step, and where it runs; or "Manual review: <why no tool can check it>".>
 ````
 
 `status` is one of `proposed`, `accepted`, `deprecated`, `superseded by ADR-<NNNN>`.

@@ -81,12 +81,25 @@ Claude 也能自動呼叫的：
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |
 | [define](skills/define/SKILL.md) | 維護 GLOSSARY.md 與 ADR |
 
-只有你能呼叫的：
+| [architect](skills/architect/SKILL.md) | 依主流設計原則提出架構微調方案；`/architect overhaul` 規劃技術線或架構大改；deliver 完成後自動檢查改到的區域 |
+| [gate](skills/gate/SKILL.md) | 檢查專案的 GitHub Actions 與合併設定，讓 PR 的 CI 又快又穩；CI 太慢或沒有時 deliver 自動呼叫 |
 
-| Skill | 用途 |
-|---|---|
-| [architect](skills/architect/SKILL.md) | 依主流設計原則提出架構微調方案；`/architect overhaul` 規劃技術線或架構大改 |
-| [gate](skills/gate/SKILL.md) | 檢查專案的 GitHub Actions 與合併設定，讓 PR 的 CI 又快又穩，修正交給 specify |
+## 無人值守
+
+你只核准方向（spec），其餘自動，merge 由你。
+
+```
+/implement all ─► 依相依順序做完所有已核准的 spec PR（平行）
+   每張票：TDD、快檢查（含設計檢查）、commit、push
+   修不好 ─► 找根因 ─► 還是不行 ─► BLOCKED，換下一份
+deliver ─► ready ─► architect 檢查改到的區域、必要時 gate
+              └─► 發現問題就開 proposal 標籤的 spec PR，等你拿掉標籤才會被做
+```
+
+- 設計決定能自動驗證的，都在 CI 加檢查（fitness function），之後的 agent 違反就會紅燈，專案不會慢慢走樣。
+- 開工前先跑一次快檢查，分支本來就壞的話直接回報，不在不是自己造成的錯誤上打轉。
+- 套件與 API 的用法以專案所用版本的官方文件為準，網址與版本寫進 spec。
+- 可以把 `/implement all` 設成 Claude Code 的排程任務定時執行。
 
 PR 轉成 ready 之後，想讓 Claude 繼續處理 review 留言，可以用 Claude Code 內建的 `/steward`。
 

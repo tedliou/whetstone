@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Finishes a spec branch, running checks and inspect, fixing must-fix findings, rebuilding the PR body from the spec, and marking the PR ready once CI passes. Use for a branch with a spec when asked to deliver it or make its PR ready, or when continuing from implement.
+description: Finishes a spec PR: full checks, inspect, must-fix fixes, CI wait, ready, then an architecture step-back. Use when asked to deliver a spec or make its PR ready, or when continuing from implement.
 argument-hint: "[spec PR number] [unattended]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git push) Bash(gh run view *) Bash(gh run rerun *)
 ---
@@ -26,10 +26,11 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 8. `git push`.
 9. Start `ci-wait <pr number>` as a background command, so the session is woken when it ends, and draft the PR notes from [templates/pr-notes.md](../_shared/templates/pr-notes.md) while it runs. Verification lists only commands run in this session, with their results.
 10. Act on its line:
-    - `ci pass`: record the time in Verification. Over about 10 minutes, add a Review note: "CI took N minutes; run /gate".
+    - `ci pass`: record the time in Verification.
     - `ci fail`: read the failing log (`gh run view <id> --log-failed`) and reproduce the failure locally. If it reproduces or the diff touches it, fix it under [failing checks](../_shared/workflow.md#failing-checks), push, and go back to step 9. If not, rerun once (`gh run rerun <id> --failed`); a pass on rerun is a flaky test, named in Review notes; a second failure stops with the cause.
-    - `ci none`: the repo has no CI; say so in Verification, rely on the local checks, and add a Review note: "No CI; run /gate".
+    - `ci none`: the repo has no CI; say so in Verification and rely on the local checks.
     - `ci conflict`: merge `origin/<base>` into the branch, run the full checks, push, and go back to step 9.
     - `ci timeout`: stop and report the checks still running.
 11. Run `pr notes <number>` with the notes on stdin. If the ready rule holds and the run decision is to mark ready (ask, when it is not settled and you are not unattended), `pr ready <number>`.
-12. Report the PR URL and whether it is ready, with `git diff --stat origin/<base>...HEAD` totals. Unattended: reply with the line the brief asks for. Merging is the user's step.
+12. Step back. Invoke the [architect](../architect/SKILL.md) skill with `proposal` and the files this PR changed (`git diff --name-only origin/<base>...HEAD`). When CI took over about 10 minutes or there is none, also invoke the [gate](../gate/SKILL.md) skill with `proposal`. Both open what they find as proposal specs and change nothing else.
+13. Report the PR URL and whether it is ready, with `git diff --stat origin/<base>...HEAD` totals. Unattended: reply with the line the brief asks for. Merging is the user's step.

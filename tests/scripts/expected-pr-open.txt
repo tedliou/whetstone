@@ -1,4 +1,4 @@
-would	open	feat/csv-export	dev	feat: CSV 匯出
+would	open	feat/csv-export	dev	-	feat: CSV 匯出
 body
 ## Problem
 slow

@@ -26,6 +26,8 @@ Each row: what passes, and the source. Sources are GitHub's Actions and reposito
 | required check | the `ci` job from the tier table runs unless the run was cancelled (`if: ${{ !cancelled() }}`, `needs` on the others), so a run superseded by a newer push is not reported red; no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
 | tiers | checks run where the tier table puts them, and the project has a command that runs only the small tests | DORA CI: about 10 minutes at most |
 | matrix | the PR gate runs one OS and version unless the product itself is cross-platform | Workflow syntax |
+| parallel | over about 10 minutes, the gate's checks run as parallel jobs (lint, type-check, tests) and the test job is split with the runner's own sharding (for example `--shard`), joined by the `ci` job | Workflow syntax (jobs run in parallel by default) |
+| design checks | the project's design checks (dependency rules, architecture tests) run in the PR gate | Thoughtworks Tech Radar, architectural fitness function |
 | flaky | no test retried until green; a job that failed and then passed on rerun is named | DORA test automation |
 | queue | `merge_group` present if and only if the base requires a merge queue | Managing a merge queue |
 | settings | delete head branches on merge; squash commit title is the PR title; auto-merge allowed only when required checks exist | Repository settings docs |

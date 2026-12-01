@@ -81,12 +81,25 @@ Claude can also invoke these:
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
 | [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
 
-Only you can invoke these:
+| [architect](skills/architect/SKILL.md) | Propose architecture refinements based on mainstream design principles; `/architect overhaul` plans a change of stack or architecture; runs on the changed area after deliver |
+| [gate](skills/gate/SKILL.md) | Audit the project's GitHub Actions and merge settings so the PR gate is fast and stable; deliver calls it when CI is slow or missing |
 
-| Skill | Purpose |
-|---|---|
-| [architect](skills/architect/SKILL.md) | Propose architecture refinements based on mainstream design principles; `/architect overhaul` plans a change of stack or architecture |
-| [gate](skills/gate/SKILL.md) | Audit the project's GitHub Actions and merge settings so the PR gate is fast and stable; fixes go through specify |
+## Unattended
+
+You approve the direction (specs); the rest runs on its own, and you merge.
+
+```
+/implement all ─► builds every approved spec PR in dependency order, in parallel
+   each ticket: TDD, fast checks (design checks included), commit, push
+   a fix that will not converge ─► root cause ─► still stuck ─► BLOCKED, next spec
+deliver ─► ready ─► architect on the changed area, gate when needed
+              └─► findings open as spec PRs labelled proposal, built only after you remove the label
+```
+
+- Every design decision a tool can check gets a check in CI (an architectural fitness function), so later agents cannot quietly break it.
+- Before starting, the fast checks run once; a branch that was already broken is reported, not fixed inside the spec.
+- Library and API usage follows the official docs for the version in use, with URL and version in the spec.
+- `/implement all` can run as a Claude Code scheduled task.
 
 Once a PR is ready, Claude Code's built-in `/steward` can keep handling review comments.
 

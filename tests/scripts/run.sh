@@ -75,6 +75,9 @@ STDIN_FILE="$tmp/spec.md" check "pr edit" "" pr edit 7
 STDIN_FILE="$tmp/notes.md" check "pr notes" "" pr notes 7
 check "pr view" "$here/expected-pr-view.txt" pr view feat/csv-export
 check "pr ready" "" pr ready 7
+check "pr queue" "" pr queue
+STDIN_FILE="$tmp/spec.md" check "pr open proposal" "" pr open feat/x dev proposal
+STDIN_FILE="$tmp/spec.md" check "pr open bad label" "" pr open feat/x dev other
 check "pr bad usage" "" pr edit x
 check "pr no title" "" pr open b main
 

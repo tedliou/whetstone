@@ -1,7 +1,7 @@
 ---
 name: implement
-description: Builds one or more specs ticket by ticket on their draft PR branches, test first, one commit per ticket, then hands each to deliver. Several independent specs run in parallel subagents. Use only when asked to implement specs by PR number or when continuing from specify, not for ad hoc coding.
-argument-hint: "[spec PR number or branch ...] [unattended]"
+description: Builds spec PRs ticket by ticket, test first, one commit per ticket, in parallel subagents when there are several, then hands each to deliver. Use only to implement specs by PR number or all, or after specify; not for ad hoc coding.
+argument-hint: "[spec PR number ... | all] [unattended]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git switch *) Bash(git push)
 ---
 
@@ -19,7 +19,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 ## 1. Load
 
 1. Run `context`. Stop if `git` or `gh` is not `ok`.
-2. Specs: the PR numbers or branches in the argument; else the current branch; else ask.
+2. Specs: the PR numbers or branches in the argument; with `all`, the PRs `pr queue` lists; else the current branch; else ask.
 3. Run `pr view` for each to read its spec. A spec whose Depends on names a PR that is not `merged` waits: report it and leave it out of this run.
 4. Settle the [run decisions](../_shared/workflow.md#run-decisions) not already settled in this conversation, in one question.
 5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
@@ -38,6 +38,7 @@ Do no ticket work in this session; it only coordinates.
 
 1. If the current branch is not the spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise `git fetch origin <branch>` and `git switch <branch>`.
 2. Done tickets are the IDs on `context`'s `done` line. Uncommitted changes on the branch belong to the next ticket; continue from them.
+3. Before the first ticket of this run, run the fast checks on the branch as it is. A failure there existed before your work: report it, or stop as BLOCKED when unattended, instead of fixing it inside this spec.
 
 ## 4. Tickets
 

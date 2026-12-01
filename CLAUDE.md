@@ -47,7 +47,7 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 - Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.
 - Keep the `SKILL.md` body under 5,000 tokens. After compaction only the first 5,000 tokens of a skill survive, so put the rules that must hold first and examples last.
 - One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
-- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters, far below Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
+- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 2,000 characters, a small share of Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
 - Skill names are single verbs (align, specify, deliver), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
 - User-only skills set `disable-model-invocation: true` and an `argument-hint`.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.

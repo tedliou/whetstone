@@ -1,8 +1,7 @@
 ---
 name: gate
-description: Audits a project's GitHub Actions and merge settings against a checklist so the PR gate is fast and stable, maps test sizes to triggers, and hands the chosen fixes to specify.
-argument-hint: "[workflow file, or a concern such as slow or flaky]"
-disable-model-invocation: true
+description: Audits a project's GitHub Actions and merge settings against a checklist so the PR gate is fast and stable, and hands fixes to specify. Use when asked about CI speed, flakiness, or setup, and by deliver when CI is slow or missing.
+argument-hint: "[proposal] [workflow file, or a concern such as slow or flaky]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
@@ -25,6 +24,8 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 4. Go through the checklist rows. Give each row `pass`, `fail`, or `n/a`, with evidence: a file and line, or a `ci-facts` line.
 5. Report (format below). With no workflows at all, say so and propose the target shape from checklist.md.
 6. Ask which findings to fix, in one question. Invoke specify with the chosen ones as one spec titled `ci: <summary>`. Print settings findings as `gh` commands for the user to run; do not run them.
+
+With `proposal` in the argument (deliver calling), skip the question in step 6: every `fail` row a workflow change can fix goes to specify with `proposal`, and the settings commands go in that spec's Design for the user.
 
 ## The spec gate hands to specify
 

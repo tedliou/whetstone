@@ -87,11 +87,12 @@ mkdir -p "$repo/.local/specs/archive-projects"
 check "context" "$here/expected-context.txt" context
 check "pr-sync" "$here/expected-pr-sync.txt" pr-sync csv-export dev
 # Notes on stdin, the way deliver passes them.
-notes='\n## Verification\n- [x] npm test: 通過\n\n'
-printf "$notes" | bash "$scripts/pr-sync.sh" csv-export dev - 2>&1 | normalize > "$tmp/notes.sh"
+# The Chinese word is written as octal escapes because scripts are ASCII only.
+notes='\n## Verification\n- [x] npm test: \351\200\232\351\201\216\n\n'
+printf '%b' "$notes" | bash "$scripts/pr-sync.sh" csv-export dev - 2>&1 | normalize > "$tmp/notes.sh"
 diff -u "$here/expected-pr-sync-notes.txt" "$tmp/notes.sh" || { echo "FAIL pr-sync notes: bash"; fail=1; }
 for sh in $shells; do
-    printf "$notes" | "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/pr-sync.ps1")" csv-export dev - 2>&1 | normalize > "$tmp/notes.ps"
+    printf '%b' "$notes" | "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/pr-sync.ps1")" csv-export dev - 2>&1 | normalize > "$tmp/notes.ps"
     diff -u "$tmp/notes.sh" "$tmp/notes.ps" || { echo "FAIL pr-sync notes: $sh differs from bash"; fail=1; }
 done
 echo "ran pr-sync notes"

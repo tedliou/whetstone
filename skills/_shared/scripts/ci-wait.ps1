@@ -1,4 +1,4 @@
-# Usage: ci-wait.ps1 <pr-number> [timeout-minutes]
+# Usage: ci-wait.ps1 <pr-number>
 # Waits until every check run on the PR's head commit has finished, then
 # prints one result line. Uses REST only (gh api). Always exits 0 with:
 #   ci pass <seconds>
@@ -14,9 +14,8 @@
 $pr = ''
 $limit = 30
 if ($args.Count -gt 0) { $pr = [string]$args[0] }
-if ($args.Count -gt 1) { $limit = [int]$args[1] }
 if ($pr -notmatch '^[0-9]+$') {
-    Write-Output "error`tusage: ci-wait <pr-number> [timeout-minutes]"
+    Write-Output "error`tusage: ci-wait <pr-number>"
     exit 1
 }
 $start = Get-Date

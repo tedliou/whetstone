@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ci-wait.sh <pr-number> [timeout-minutes]
+# Usage: ci-wait.sh <pr-number>
 # Waits until every check run on the PR's head commit has finished, then
 # prints one result line. Uses REST only (gh api). Always exits 0 with:
 #   ci pass <seconds>
@@ -12,9 +12,9 @@
 # once instead of polling.
 set -u
 pr="${1:-}"
-limit="${2:-30}"
+limit=30
 case "$pr" in
-    ''|*[!0-9]*) printf 'error\tusage: ci-wait <pr-number> [timeout-minutes]\n'; exit 1 ;;
+    ''|*[!0-9]*) printf 'error\tusage: ci-wait <pr-number>\n'; exit 1 ;;
 esac
 start=$(date +%s)
 offline="${WHETSTONE_OFFLINE:-}"

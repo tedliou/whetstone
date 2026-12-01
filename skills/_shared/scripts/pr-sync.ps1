@@ -16,7 +16,6 @@ if ($args.Count -gt 0) { $slug = [string]$args[0] }
 $fromStdin = ''
 if ($args.Count -gt 1) { $base = [string]$args[1] }
 if ($args.Count -gt 2) { $fromStdin = [string]$args[2] }
-if ($base -eq '-') { $base = '' }
 if (-not $slug) {
     Write-Output "error`tusage: pr-sync <slug> [base] [-]"
     exit 1

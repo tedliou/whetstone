@@ -38,6 +38,8 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
+- A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
+
 - Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.
 - `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message.
 - Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.

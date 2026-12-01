@@ -33,7 +33,7 @@ Exits 1 with an `error <how to fix>` line on a bad path or outside a non-bare re
 
 ## pr-sync <slug> [base] [-]
 
-Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then, with `-` as the third argument, the notes read from stdin after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line. Pass `-` as the base to keep an existing PR's base. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
+Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then, with `-` as the third argument, the notes read from stdin after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
 
 ```
 pr  created|updated  <url>
@@ -41,9 +41,9 @@ pr  created|updated  <url>
 
 Exits 1 with an `error <how to fix>` line when the spec is missing, HEAD is detached, or git or gh fails.
 
-## ci-wait <pr number> [timeout minutes]
+## ci-wait <pr number>
 
-Waits until every check run on the PR's head commit has finished (default limit 30 minutes), then prints its result and exits 0. Run it as a background command.
+Waits until every check run on the PR's head commit has finished (at most 30 minutes), then prints its result and exits 0. Run it as a background command.
 
 ```
 ci  pass      <seconds>

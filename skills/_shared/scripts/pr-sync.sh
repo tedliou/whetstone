@@ -13,7 +13,6 @@ export LC_ALL=C
 
 slug="${1:-}"
 base="${2:-}"
-[ "$base" = "-" ] && base=""
 from_stdin="${3:-}"
 if [ -z "$slug" ]; then
     printf 'error\tusage: pr-sync <slug> [base] [-]\n'

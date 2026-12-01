@@ -1,8 +1,8 @@
 # Usage: pr-sync.ps1 <slug> [base]
 # Pushes the current branch and makes its GitHub PR match the spec:
 # title = the spec's "# " heading, body = the rest of spec.md, then
-# pr-notes.md when it exists. Updates the open PR for this branch, or
-# creates a draft PR into <base> when there is none.
+# pr-notes.md and a folded copy of tickets.md when they exist. Updates the
+# open PR for this branch, or creates a draft PR into <base> when there is none.
 # Exits 1 with an error line when something is missing or a command fails.
 # Test hook: WHETSTONE_OFFLINE=1 prints what it would do and the body
 # instead of calling git push or gh.
@@ -61,7 +61,14 @@ $bodyLines = @()
 if ($s -lt $rest.Count) { $bodyLines = @($rest[$s..($rest.Count - 1)]) }
 if (Test-Path "$dir/pr-notes.md" -PathType Leaf) {
     $notes = @(Get-Trimmed "$dir/pr-notes.md")
-    if ($notes.Count -gt 0) { $bodyLines = $bodyLines + @('') + $notes }
+    if ($notes.Count -gt 0) { $bodyLines = $bodyLines + @('', '<!-- whetstone:notes -->') + $notes }
+}
+# tickets.md goes last, folded, so pr-restore can rebuild the spec folder.
+if (Test-Path "$dir/tickets.md" -PathType Leaf) {
+    $tickets = @(Get-Trimmed "$dir/tickets.md")
+    if ($tickets.Count -gt 0) {
+        $bodyLines = $bodyLines + @('', '<!-- whetstone:tickets -->', '<details>', '<summary>Tickets</summary>', '') + $tickets + @('', '</details>')
+    }
 }
 $body = ($bodyLines -join "`n") + "`n"
 

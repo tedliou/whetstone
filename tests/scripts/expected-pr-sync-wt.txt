@@ -4,6 +4,18 @@ body
 ## Problem
 使用者無法匯出。
 
+<!-- whetstone:notes -->
 ## Verification
 - [x] npm test: ok
+
+<!-- whetstone:tickets -->
+<details>
+<summary>Tickets</summary>
+
+| ID | Ticket | Covers | Blocked by | Status |
+|----|----|----|----|----|
+| T1 | a | R1 | - | done |
+| T2 | b | R2 | T1 | todo |
+
+</details>
 exit 0

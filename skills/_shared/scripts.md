@@ -33,7 +33,7 @@ Exits 1 with an `error <how to fix>` line on a bad path or outside a non-bare re
 
 ## pr-sync <slug> [base]
 
-Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`, body from the rest of `spec.md` followed by `pr-notes.md` when present. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
+Pushes the current branch, then updates its open PR from `.local/specs/<slug>/`: title from the `#` heading of `spec.md`; body from the rest of `spec.md`, then `pr-notes.md` after a `<!-- whetstone:notes -->` line, then `tickets.md` folded in a `<details>` block after a `<!-- whetstone:tickets -->` line, each when present. With no open PR, it creates a draft PR into `<base>`; without `<base>` that is an error. It never marks the PR ready.
 
 ```
 pr  created|updated  <url>

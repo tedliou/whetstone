@@ -71,7 +71,8 @@ Message format: the [commit](../commit/SKILL.md) skill.
 ## Pull requests
 
 - After the first ticket commit, `pr-sync` pushes the branch and opens a draft PR. After every later ticket commit, `git push`, so CI runs while work continues.
-- Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then `pr-notes.md`. Never write a PR body by hand; edit those files and run `pr-sync`.
+- Title: the spec's `#` heading, a Conventional Commits subject, because a squash merge uses it. Body: the rest of `spec.md`, then `pr-notes.md`, then `tickets.md` folded. Never write a PR body by hand; edit those files and run `pr-sync`.
+- The PR is the only copy outside this machine. When `.local/specs/<slug>/` is missing but the branch has a PR (another machine, a cloud session), rebuild the folder from it: `# <title>` plus the body up to the first `<!-- whetstone:` line is `spec.md`; the content of the Tickets block is `tickets.md`. Then reconcile Status with git, as implement does.
 - Ready rule: every ticket is `done`, the full local checks pass, inspect leaves no unresolved must-fix, and CI passes (`gh pr checks <url> --watch --fail-fast`). When gh reports no checks, the repo has no CI; say so in Verification and rely on the local checks.
 - Merging is the user's step.
 

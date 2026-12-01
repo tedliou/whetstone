@@ -1,0 +1,40 @@
+# Changelog
+
+格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
+
+## [0.2.0] - 2026-12-01
+
+整套重新設計：spec 改存在 draft PR，技能從 16 個精簡為 9 個，並支援無人值守開發。與 0.1.0 不相容。
+
+### Added
+
+- 主流程 align → specify → implement → deliver。specify 把每份 spec 開成 draft PR，PR 的標題與內容就是 spec 與票；不必切換分支。
+- `/implement all`：依相依順序做完所有已核准的 spec PR；多份 spec 時每份一個 worktree 子代理平行實作，子代理不提問，需要決定時回報 BLOCKED。
+- gate：依檢查表稽核 GitHub Actions 與合併設定（concurrency、逾時、權限、釘 SHA、Dependabot、測試分層、平行 job、設計檢查）。
+- 設計檢查（architectural fitness function）：能自動驗證的設計決定都在快檢查裡加一個檢查；spec 的 Design 表有 Check 欄，ADR 有 Confirmation 段落。跨 spec 的決定只記一次 ADR。
+- deliver 轉 ready 後，architect 自動檢查改到的區域，CI 太慢或沒有時 gate 也會執行；發現的問題開成帶 `proposal` 標籤的 spec PR，拿掉標籤才算核准。
+- 修不好就停下來（failing checks）：同一個失敗修兩次還不過，就撤掉無效修改、重現、量測、找根因，經同意再修。
+- 測試分成 small、medium、large；每張票只跑快檢查，完整檢查在 deliver 跑一次。
+- 腳本 `pr`（open、view、edit、notes、ready、queue）、`ci-wait`、`ci-facts`，各有 bash 與 PowerShell 版本；GitHub 呼叫只用 REST，雲端 session 也能用。
+- `tests/e2e/run.sh`：用 headless Claude Code 對 sandbox repo 跑完整流程。
+
+### Changed
+
+- grill 改名 align，改用提問工具，每輪最多 4 題，先定方向再問細節。
+- to-spec 與 to-tickets 合併為 specify；pr 改名 deliver；review 改名 inspect，程式碼軸改用內建 `/code-review`；domain-modeling 改名 define，術語表改成表格，ADR 改用 MADR。
+- improve-codebase-architecture 改名 architect，分為 tune、overhaul、proposal 三種模式，報告寫到暫存目錄。
+- 進度只記在 git：每張票一個帶 `Refs: T<n>` 的 commit。
+- 模板的標題與結構固定用英文，內容用使用者的語言。
+
+### Removed
+
+- GitHub issue 與 sub-issue 的 spec 與票，以及 `tickets`、`land` 腳本。
+- to-tickets、tdd（併入 implement）、codebase-design、writing-for-agents、diagnosing-bugs、handoff、retro、setup-whetstone。
+- 寫入 auto memory 與專案設定檔的行為。
+
+## [0.1.0] - 2026-10-30
+
+第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
+
+[0.2.0]: https://github.com/tedliou/whetstone/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/tedliou/whetstone/releases/tag/v0.1.0

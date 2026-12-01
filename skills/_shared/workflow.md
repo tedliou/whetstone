@@ -76,12 +76,24 @@ Message format: the [commit](../commit/SKILL.md) skill.
 - Ready rule: every ticket is done, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
 - Merging is the user's step.
 
+## Failing checks
+
+The first fix for a failing check can go straight from the error message. Change course when a second fix for the same failure still fails, or when a fix makes another check fail: the cause is not known yet, and each further guess adds a patch that hides it.
+
+1. Stop fixing. Take out the fixes that did not work: restore uncommitted ones, revert committed ones in a new commit.
+2. Reproduce. Write the failure as one failing test at an agreed seam, at the smallest size that shows it. A failure that cannot be reproduced cannot be shown to be fixed.
+3. Measure. Print the expected and actual values where they part, with temporary logging, removed before the commit.
+4. Zoom out. Read the modules involved and the spec's Design, and name the root cause. A failure that keeps coming back usually starts at a module boundary or a Design decision, not at the line that raised the error.
+5. Propose. Show the user the reproduction, the measured values, the root cause, and the fix; change code after they agree.
+
+Unattended: do steps 1 to 4. When the fix stays inside the ticket's Scope and moves no Design decision or seam, make it once and put the root cause in the commit body. Otherwise, or when that fix also fails, stop as BLOCKED with the root cause and the proposed fix as the question.
+
 ## Unattended mode
 
 A subagent cannot ask the user questions. When implement or deliver runs in a subagent, the brief carries the run decisions, and:
 
 - Use the decisions given; never ask.
-- When something needs a decision (a scope change, a new seam, an unclear requirement, a check that cannot be fixed), commit and push what is finished and stop with `BLOCKED: <the question>`.
+- When something needs a decision (a scope change, a new seam, an unclear requirement, a check that [failing checks](#failing-checks) says to stop on), commit and push what is finished and stop with `BLOCKED: <the question>`.
 - Run each git command as its own plain command, from the worktree, with no `cd` or `&&` chains: worktree isolation refuses commands it cannot verify.
 - Never edit `.local/`; isolation blocks it. A spec decision that moved goes into the Review notes instead.
 - Never widen a ticket's scope to get past a problem.

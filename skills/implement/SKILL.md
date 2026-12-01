@@ -45,7 +45,7 @@ Repeat until every ticket is done:
 
 1. Take the first ticket that is not done and whose Blocked by are all done. If every open ticket is blocked, report the cycle and stop.
 2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
-3. Run the ticket's Verify command, then the fast checks. Fix failures before committing. Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
+3. Run the ticket's Verify command, then the fast checks. Fix failures before committing, following [failing checks](../_shared/workflow.md#failing-checks). Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
 4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
 5. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`.
 

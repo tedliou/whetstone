@@ -53,6 +53,12 @@ for n in $skills; do
     [ "$name" = "$n" ] || problem "name-mismatch	$f	$name"
     desc=$(printf '%s\n' "$front" | sed -n 's/^description: *//p')
     [ -n "$desc" ] || problem "no-description	$f"
+    # An unquoted YAML value may not contain ": " or " #"; Claude Code then drops the
+    # whole frontmatter and the skill loses its description.
+    case "$desc" in
+        \"*|\'*) ;;
+        *": "*|*" #"*) problem "description-breaks-yaml	$f	quote it or drop the colon" ;;
+    esac
     if ! printf '%s\n' "$front" | grep -q '^disable-model-invocation: *true'; then
         desc_total=$((desc_total + ${#desc}))
     fi

@@ -9,7 +9,7 @@ You run in your own git worktree.
 Invoke the implement skill with the argument "<number> unattended", then follow it to the end;
 it invokes the deliver skill when every ticket is done.
 
-The user already made these run decisions. Use them; do not ask.
+Use these decisions and repo facts; do not ask.
 - Ready: <mark ready once the ready rule holds | stop at draft>
 - Fast checks: <commands>
 - Full checks: <commands>

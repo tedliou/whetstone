@@ -2,7 +2,6 @@
 name: architect
 description: Proposes architecture improvements grounded in mainstream design principles; tune finds deepening and decoupling refactors, overhaul plans a stack or architecture change. Use when asked to review or improve architecture, and by deliver after each spec.
 argument-hint: "[overhaul | proposal <files>] [area, module, pain point, or goal]"
-allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
 # Architect
@@ -11,18 +10,13 @@ Find where the design fights the people changing it, and propose fixes grounded 
 
 The question format is in [workflow.md](../_shared/workflow.md#questions).
 
-Shared scripts, output described in [scripts.md](../_shared/scripts.md):
-
-- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
-- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
-
 | Mode | When | Output | Next step |
 |---|---|---|---|
 | tune (default) | Local friction: shallow or tangled modules, hard-to-test code | Ranked candidates | The user picks one, then align and specify |
 | overhaul (first argument `overhaul`) | Changing a stack, a platform, or the overall architecture | Options compared, an ADR, a phased roadmap | Each phase goes through align and specify on its own |
 | proposal (first argument `proposal`, then files) | deliver stepping back after a spec, nobody asked | Tune, limited to those files and their direct neighbours | Strong candidates go to specify with `proposal`; nothing is asked |
 
-Both modes write one report with [report.md](report.md) to the OS temp directory (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) as `architect-<slug>.md`, outside the repo, and give the user its path. Change no code; what is decided reaches the repo through specs.
+Every mode writes one report with [report.md](report.md) to the OS temp directory (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) as `architect-<area>.md`, with the area in kebab case, outside the repo, and give the user its path. Change no code; what is decided reaches the repo through specs.
 
 ## Tune
 

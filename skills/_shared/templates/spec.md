@@ -1,4 +1,4 @@
-# spec.md template
+# Spec template
 
 Used by specify, which opens the spec as a draft PR with `pr open`. Leave out Depends on, Non-goals, and Domain changes when they would be empty. Tickets are not edited after implement starts: a ticket is done when the branch has a commit with its `Refs: T<n>` footer.
 

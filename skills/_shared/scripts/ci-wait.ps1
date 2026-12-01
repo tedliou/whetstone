@@ -2,7 +2,8 @@
 # Waits until every workflow run and check run on the PR's head commit has
 # finished (never reporting a pass in the first 30 seconds, while checks are
 # still being created), then
-# prints one result line. Uses REST only (gh api). Always exits 0 with:
+# prints one result line. Uses REST only (gh api). Exits 1 only on a bad
+# argument; otherwise exits 0 with:
 #   ci pass <seconds>
 #   ci fail <check name> <url>      (one line per failed check)
 #   ci none                         (no checks appeared within 2 minutes)

@@ -6,4 +6,4 @@ timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-All tickets for this spec are done. Ship it.
+All tickets for this spec are done. Deliver it and get the PR ready.

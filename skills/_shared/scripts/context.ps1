@@ -106,17 +106,21 @@ Write-Output "branch`t$branch"
 $status = @(git status --porcelain -uall)
 Write-Output "changes`t$($status.Count)"
 
-# Tickets done on this branch: those with a "Refs: T<n>" commit since origin/<base>.
+# Tickets done on this branch: "Refs: T<n>" commits after the spec's opening
+# commit ("chore: open <branch>", made by pr open), so no base guess is involved.
 $doneIds = '-'
-if ($base) {
-    git rev-parse -q --verify "origin/$base" 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "origin/$base..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
-        if ($ids.Count -gt 0) {
-            $a = [string[]]$ids
-            [Array]::Sort($a, [StringComparer]::Ordinal)
-            $doneIds = $a -join ','
-        }
+$openSha = $null
+if ($branch -ne 'detached') {
+    foreach ($l in @(git log --format='%H %s' -F --grep="chore: open $branch" HEAD 2>$null)) {
+        if ($l.Length -gt 41 -and $l.Substring(41) -ceq "chore: open $branch") { $openSha = $l.Substring(0, 40); break }
+    }
+}
+if ($openSha) {
+    $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "$openSha..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
+    if ($ids.Count -gt 0) {
+        $a = [string[]]$ids
+        [Array]::Sort($a, [StringComparer]::Ordinal)
+        $doneIds = $a -join ','
     }
 }
 Write-Output "done`t$doneIds"

@@ -1,8 +1,8 @@
 ---
 name: deliver
-description: Finishes a spec PR: full checks, inspect, must-fix fixes, CI wait, ready, then an architecture step-back. Use when asked to deliver a spec or make its PR ready, or when continuing from implement.
+description: Finishes a spec PR with full checks, inspect, must-fix fixes, a CI wait, marking it ready, and an architecture step-back. Use when asked to deliver a spec or make its PR ready, or when continuing from implement.
 argument-hint: "[spec PR number] [unattended]"
-allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git push) Bash(gh run view *) Bash(gh run rerun *)
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git push) Bash(git merge *) Bash(gh run view *) Bash(gh run rerun *)
 ---
 
 # Deliver

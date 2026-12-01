@@ -14,14 +14,15 @@ Design points:
 
 ## Install
 
-Once per machine:
+You need Claude Code, git, and the GitHub CLI logged in (`gh auth login`).
+
+Option 1, link into `~/.claude/skills`. Commands are short (`/align`) and `git pull` updates them:
 
 ```bash
-gh auth login
-git clone git@github.com:tedliou/whetstone.git
+git clone https://github.com/tedliou/whetstone.git
 ```
 
-Link the skills into `~/.claude/skills`. macOS and Linux get symlinks; Windows gets junctions (no admin rights needed):
+macOS and Linux get symlinks; Windows gets junctions (no admin rights needed), using the PowerShell script rather than Git Bash. A personal skill with the same name is skipped:
 
 ```bash
 bash whetstone/scripts/link.sh
@@ -31,7 +32,12 @@ bash whetstone/scripts/link.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ```
 
-A `git pull` in the repo updates every skill.
+Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/whetstone:align`:
+
+```
+/plugin marketplace add tedliou/whetstone
+/plugin install whetstone@whetstone
+```
 
 ## Main flow
 
@@ -46,7 +52,7 @@ A `git pull` in the repo updates every skill.
 | implement | The spec's branch checked out, each ticket built in order, one commit each, pushed |
 | deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
 
-The run decisions (which specs, base and branch, mark ready) are settled once at the end of specify. implement then runs straight through deliver without stopping to ask.
+The run decisions (base and branches, which specs, mark ready) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
 
 ### One spec
 
@@ -69,7 +75,7 @@ You can also open worktrees yourself, or dispatch local background sessions with
 
 ## Skills
 
-Claude can also invoke these:
+Start any of them with `/name`; Claude also invokes them when they fit:
 
 | Skill | Purpose |
 |---|---|
@@ -77,10 +83,9 @@ Claude can also invoke these:
 | [specify](skills/specify/SKILL.md) | Write the outcome as one or more specs with tickets, each a draft PR |
 | [implement](skills/implement/SKILL.md) | Build each ticket test first on the spec's branch; several specs run in parallel subagents |
 | [deliver](skills/deliver/SKILL.md) | Run checks and inspect, update the PR, mark it ready once CI passes |
-| [inspect](skills/inspect/SKILL.md) | Check a range of changes with the built-in `/code-review` and against the spec, reported separately |
+| [inspect](skills/inspect/SKILL.md) | Check a range of changes with the built-in `/code-review`, and against the spec with a subagent, reported separately |
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
 | [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
-
 | [architect](skills/architect/SKILL.md) | Propose architecture refinements based on mainstream design principles; `/architect overhaul` plans a change of stack or architecture; runs on the changed area after deliver |
 | [gate](skills/gate/SKILL.md) | Audit the project's GitHub Actions and merge settings so the PR gate is fast and stable; deliver calls it when CI is slow or missing |
 

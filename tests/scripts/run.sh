@@ -57,6 +57,7 @@ git update-ref refs/remotes/origin/main HEAD
 git update-ref refs/remotes/origin/dev HEAD
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 git checkout -q -b feat/csv-export
+git commit -q --allow-empty -m "chore: open feat/csv-export"
 git commit -q --allow-empty -m "feat: stream rows" -m "Refs: T1"
 echo x > notes.txt
 

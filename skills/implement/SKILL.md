@@ -9,7 +9,7 @@ allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fet
 
 Build specs one ticket at a time, one commit per ticket. Progress lives in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
-Files, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask.
+Specs, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask.
 
 Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
@@ -21,7 +21,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 1. Run `context`. Stop if `git` or `gh` is not `ok`.
 2. Specs: the PR numbers or branches in the argument; with `all`, the PRs `pr queue` lists; else the current branch; else ask.
 3. Run `pr view` for each to read its spec. A spec whose Depends on names a PR that is not `merged` waits: report it and leave it out of this run.
-4. Settle the [run decisions](../_shared/workflow.md#run-decisions) not already settled in this conversation, in one question.
+4. Use the [run decisions](../_shared/workflow.md#run-decisions) settled in this conversation, else their defaults; do not ask.
 5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 
 Then go to section 2 for several specs, or section 3 for one.

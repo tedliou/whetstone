@@ -2,7 +2,7 @@
 name: inspect
 description: Inspects a commit range on two separate axes, code quality through the built-in /code-review and spec fit through a subagent. Use when asked to inspect a branch, PR, or commit range against its spec, and by deliver.
 argument-hint: "[range or PR number] [spec PR number]"
-allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git diff *) Bash(git log *)
 ---
 
 # Inspect

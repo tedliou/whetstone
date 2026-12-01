@@ -1,6 +1,6 @@
 # Workflow rules
 
-The single source for files, decisions, branches, commits, PRs, questions, and output style in whetstone skills. Skills link here instead of restating these rules.
+The single source for specs, decisions, branches, commits, PRs, questions, and output style in whetstone skills. Skills link here instead of restating these rules.
 
 ## Words
 
@@ -18,7 +18,7 @@ Use these words and no synonyms (not slice, task, story, PRD). In Traditional Ch
 ## Specs live in draft PRs
 
 - A spec is a draft PR. Its title is the spec's `#` heading, a Conventional Commits subject because a squash merge uses it. Its body is the rest of the spec, tickets included. Specify opens it; nothing about a spec is kept on disk, so every worktree, subagent, machine, and cloud session reads the same copy.
-- The `pr` script is the only way skills touch PRs: `open`, `view`, `edit`, `notes`, `ready` ([scripts.md](scripts.md#pr)). Never call `gh pr` or write a PR body by hand.
+- The `pr` script is the only way skills touch PRs: `open`, `view`, `edit`, `notes`, `ready`, `queue` ([scripts.md](scripts.md#pr)). Never call `gh pr` or write a PR body by hand.
 - When a decision changes, `pr view` the spec, change it, and `pr edit` it. deliver's notes go after the spec with `pr notes` and survive edits.
 - A spec PR is approved when the user agreed to it in specify. A spec opened by a skill on its own (architect or gate after deliver) carries the `proposal` label instead: nothing builds it until the user removes the label. `pr queue` lists the approved ones; `/implement all` builds them.
 - Templates are in [templates/](templates/). Keep every heading, table header, frontmatter key, and fixed label exactly as written, in English. Fill the content in the language the user writes in.
@@ -47,7 +47,7 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 
 ## Run decisions
 
-Three decisions cover a whole run from implement to a ready PR. Ask them once, together with the split, before specify opens the PRs; implement asks only those not settled in this conversation.
+Three decisions cover a whole run from implement to a ready PR. Specify asks them once, together with the split, before it opens the PRs. Implement never asks them again: it uses what this conversation settled, else the defaults, so a scheduled `/implement all` runs straight through.
 
 | Decision | Options |
 |---|---|
@@ -109,6 +109,6 @@ Without the tool, ask the same way in plain text: numbered questions, each with 
 ## Output style
 
 - Replies follow the user's language setting (their CLAUDE.md), else the language of their messages.
-- Prefer tables, lists, and diagrams to paragraphs: a table when items have two or more attributes, a list for parallel items, Mermaid in spec and PR files, plain-text diagrams in the terminal.
+- Prefer tables, lists, and diagrams to paragraphs: a table when items have two or more attributes, a list for parallel items, Mermaid in specs and PRs, plain-text diagrams in the terminal.
 - Plain words and short complete sentences. Explain a term in one sentence the first time it appears.
 - No emoji. No bold or italic for emphasis. No em-dashes.

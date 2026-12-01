@@ -5,10 +5,11 @@ Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
-- `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against the sandbox repo `tedliou/whetstone-sandbox`, opening real PRs there.
+- `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against a sandbox repo (default `tedliou/whetstone-sandbox`, private; pass another `owner/repo` as the second argument), opening real PRs there.
+- `CHANGELOG.md`: release notes, Keep a Changelog format, one section per version tag.
 - `evals/`: trigger tests in the `claude plugin eval` format. Run them with `claude plugin eval .` after changing a description.
 
 ## Keeping lists in sync
@@ -18,7 +19,7 @@ A skill exists when its folder has a `SKILL.md`. Every such skill must appear in
 - `.claude-plugin/plugin.json` `skills`
 - the skill tables in `README.md` and `README.en.md`, linked to its `SKILL.md`
 
-`scripts/check.sh` fails when these drift. Run `claude plugin validate . --strict` after touching a manifest.
+`scripts/check.sh` fails when these drift. Run `claude plugin validate .` after touching a manifest. `--strict` also fails on warnings this repo accepts on purpose: CLAUDE.md is for working on the repo, not plugin context, and there is no icon.
 
 ## Vocabulary
 
@@ -49,13 +50,13 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 - One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
 - `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 2,000 characters, a small share of Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
 - Skill names are single verbs (align, specify, deliver), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
-- User-only skills set `disable-model-invocation: true` and an `argument-hint`.
+- A skill only the user may start sets `disable-model-invocation: true` and an `argument-hint`. Today every skill is model-invocable.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.
 - Questions to the user go through AskUserQuestion, as `_shared/workflow.md` describes.
 - Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md and its `allowed-tools`, never in reference files or the shell, so every SKILL.md that runs scripts carries the Shared scripts block with the full bash and PowerShell commands, and pre-approves them with `allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)`.
 - Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
-- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; skills it runs follow the unattended rules in `_shared/workflow.md`.
+- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; so the rules for working unattended live in the dispatch brief, `skills/implement/briefs.md`.
 
 ## Scripts
 
@@ -73,7 +74,7 @@ Applies to skills, READMEs, and everything skills produce (replies, specs, PRs, 
 
 - No emoji.
 - Plain words and short complete sentences. Shorten by cutting repetition and filler, not by compressing into jargon or abbreviations.
-- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in spec files and PRs.
+- Prefer a diagram to a long paragraph: plain-text diagrams in the terminal, Mermaid in specs and PRs.
 - Lists for parallel items; a table when items have two or more attributes to compare.
 - No bold or italic for emphasis. Headings and code formatting are fine.
 - Explain a term in one sentence the first time it appears.

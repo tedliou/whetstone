@@ -6,4 +6,4 @@ timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-Review this branch and get its PR ready to merge.
+Finish this spec branch: run the checks and get its PR ready to merge.

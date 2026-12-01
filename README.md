@@ -14,14 +14,15 @@
 
 ## 安裝
 
-每台電腦做一次：
+需要 Claude Code、git，以及已登入的 GitHub CLI（`gh auth login`）。
+
+方法一，連結到 `~/.claude/skills`，指令是 `/align` 這類短名稱，`git pull` 就能更新：
 
 ```bash
-gh auth login
-git clone git@github.com:tedliou/whetstone.git
+git clone https://github.com/tedliou/whetstone.git
 ```
 
-接著把 skill 連到 `~/.claude/skills`。macOS 與 Linux 用 symlink，Windows 用 junction（不需要系統管理員權限）：
+macOS 與 Linux 用 symlink；Windows 用 junction（不需要系統管理員權限），請用 PowerShell 版，不要用 Git Bash。已存在同名的個人 skill 會被跳過：
 
 ```bash
 bash whetstone/scripts/link.sh
@@ -31,7 +32,12 @@ bash whetstone/scripts/link.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ```
 
-之後在 repo 裡 `git pull` 就會更新所有 skill。
+方法二，用 Claude Code 的 plugin 安裝，指令帶前綴，例如 `/whetstone:align`：
+
+```
+/plugin marketplace add tedliou/whetstone
+/plugin install whetstone@whetstone
+```
 
 ## 主流程
 
@@ -46,7 +52,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | implement | 切到 spec 的分支，依序實作每張票，每張票一個 commit 並 push |
 | deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
-執行決定（跑哪些 spec、base 與分支、是否自動轉 ready）在 specify 結束時一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
+執行決定（base 與分支、跑哪些 spec、是否自動轉 ready）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
 ### 一份 spec
 
@@ -69,18 +75,17 @@ implement 12 13 14
 
 ## Skill 清單
 
-Claude 也能自動呼叫的：
+你可以用 `/名稱` 呼叫，Claude 也會在合適時自動呼叫：
 
 | Skill | 用途 |
 |---|---|
 | [align](skills/align/SKILL.md) | 用提問把計畫問清楚，先方向後細節 |
 | [specify](skills/specify/SKILL.md) | 把結論寫成一或多份 spec 與票，各開成 draft PR |
-| [implement](skills/implement/SKILL.md) | 在 spec 的分支上依序實作每張票；多份 spec 時平行派給子代理 |
+| [implement](skills/implement/SKILL.md) | 在 spec 的分支上依序實作每張票，先寫測試；多份 spec 時平行派給子代理 |
 | [deliver](skills/deliver/SKILL.md) | 跑檢查與 inspect，更新 PR，CI 通過後轉成 ready |
 | [inspect](skills/inspect/SKILL.md) | 用內建 `/code-review` 查程式碼、用子代理對照 spec，兩個軸分開回報 |
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |
 | [define](skills/define/SKILL.md) | 維護 GLOSSARY.md 與 ADR |
-
 | [architect](skills/architect/SKILL.md) | 依主流設計原則提出架構微調方案；`/architect overhaul` 規劃技術線或架構大改；deliver 完成後自動檢查改到的區域 |
 | [gate](skills/gate/SKILL.md) | 檢查專案的 GitHub Actions 與合併設定，讓 PR 的 CI 又快又穩；CI 太慢或沒有時 deliver 自動呼叫 |
 

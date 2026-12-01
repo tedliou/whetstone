@@ -15,11 +15,11 @@ No arguments. Always exits 0.
 | `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
 | `branch` | `<name>` | `detached` when HEAD is detached |
 | `changes` | `<count>` | Uncommitted paths, untracked included |
-| `done` | `<IDs>` or `-` | Comma-separated tickets with a `Refs: T<n>` commit on this branch since `origin/<base>` |
+| `done` | `<IDs>` or `-` | Comma-separated tickets with a `Refs: T<n>` commit after the branch's opening commit (`chore: open <branch>`, made by `pr open`) |
 
 ## pr
 
-The one way skills read and write pull requests. Every subcommand prints a PR line, `pr <number> <state> <base> <head> <url>`, with state `draft`, `open`, `merged`, or `closed`. Errors print `error <how to fix>` and exit 1.
+The one way skills read and write pull requests. Results are PR lines, `pr <number> <state> <base> <head> <url>`, with state `draft`, `open`, `merged`, or `closed`. Errors print `error <how to fix>` and exit 1.
 
 | Subcommand | Stdin | Does |
 |---|---|---|
@@ -32,7 +32,7 @@ The one way skills read and write pull requests. Every subcommand prints a PR li
 
 ## ci-wait <pr number>
 
-Waits until every workflow run and check run on the PR's head commit has finished (at most 30 minutes, and never a pass in the first 30 seconds, while checks are still being created), then prints its result and exits 0. Run it as a background command.
+Waits until every workflow run and check run on the PR's head commit has finished (at most 30 minutes, and never a pass in the first 30 seconds, while checks are still being created), then prints its result and exits 0 (1 only for a bad argument). Run it as a background command.
 
 ```
 ci  pass      <seconds>

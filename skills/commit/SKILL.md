@@ -33,6 +33,6 @@ Refs: T2
 | scope | The module or area; optional. |
 | summary | Imperative, no trailing period, under 72 characters. |
 | body | Wrapped at 72. Skip it for small, obvious changes. |
-| footers | `Refs: T<n>` for a ticket commit. Keep any attribution lines the user or the harness asks for. |
+| footers | `Refs: T<n>` for a ticket commit, then any attribution lines the user or the harness asks for, all in one final block with no blank line inside it. Git reads only the last paragraph as trailers, so a blank line before the attribution lines hides `Refs`. |
 
 Type, scope, and footer keys stay in English; summary and body follow the user's language.

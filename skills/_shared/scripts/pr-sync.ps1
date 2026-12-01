@@ -90,8 +90,12 @@ if ($env:WHETSTONE_OFFLINE) {
     exit 0
 }
 
-$url = gh pr view $branch --json url,state --jq 'select(.state == "OPEN") | .url' 2>$null
-if (-not $url -and -not $base) {
+# REST only (gh api), so it also works where GitHub's GraphQL API is not reachable.
+$open = gh api "repos/{owner}/{repo}/pulls?state=open&head={owner}:$branch" --jq '.[0] | select(.) | [.number, .html_url] | @tsv' 2>$null
+$num = $null
+$url = $null
+if ($open) { $parts = ([string]$open).Split("`t"); $num = $parts[0]; $url = $parts[1] }
+if (-not $open -and -not $base) {
     Write-Output "error`tno open PR for $branch; pass the base branch to create one"
     exit 1
 }
@@ -100,20 +104,19 @@ if ($LASTEXITCODE -ne 0) {
     Write-Output "error`tgit push failed: $(($out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim())"
     exit 1
 }
-if ($url) {
-    $out = $body | gh pr edit $url --title $title --body-file - 2>&1
+if ($open) {
+    $out = $body | gh api -X PATCH "repos/{owner}/{repo}/pulls/$num" -f "title=$title" -F 'body=@-' --jq .html_url 2>&1
     if ($LASTEXITCODE -ne 0) {
-        Write-Output "error`tgh pr edit failed: $(($out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim())"
+        Write-Output "error`tupdating the PR failed: $(($out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim())"
         exit 1
     }
     Write-Output "pr`tupdated`t$url"
 } else {
-    $out = $body | gh pr create --draft --base $base --head $branch --title $title --body-file - 2>&1
+    $out = $body | gh api "repos/{owner}/{repo}/pulls" -f "title=$title" -f "head=$branch" -f "base=$base" -F draft=true -F 'body=@-' --jq .html_url 2>&1
     if ($LASTEXITCODE -ne 0) {
-        Write-Output "error`tgh pr create failed: $(($out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim())"
+        Write-Output "error`tcreating the PR failed: $(($out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim())"
         exit 1
     }
-    $created = @($out | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^https://' }) | Select-Object -Last 1
-    Write-Output "pr`tcreated`t$created"
+    Write-Output "pr`tcreated`t$(($out | Out-String).Trim())"
 }
 exit 0

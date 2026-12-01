@@ -1,6 +1,7 @@
 # Usage: context.ps1
 # Prints gh, repo, branch, spec, and worktree state. Always exits 0.
 # Output format is documented in skills/_shared/scripts.md.
+# GitHub calls use REST only (gh api), which works where GraphQL does not.
 # Test hooks: WHETSTONE_OFFLINE=1 skips every gh call and reads merged PRs
 # from $env:WHETSTONE_FIXTURES/merged-prs.tsv (base<TAB>head per line).
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -68,7 +69,7 @@ $url = git remote get-url origin 2>$null
 $default = git symbolic-ref --short -q refs/remotes/origin/HEAD 2>$null
 if ($default) { $default = $default -replace '^origin/', '' }
 if (-not $default -and $ghOk) {
-    $default = gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>$null
+    $default = gh api "repos/{owner}/{repo}" --jq .default_branch 2>$null
 }
 if (-not $url) {
     Write-Output "repo`tnone`tno origin remote"
@@ -89,7 +90,7 @@ if ($offline) {
         $prs = @([System.IO.File]::ReadAllLines($f, [System.Text.Encoding]::UTF8) | Where-Object { $_ -ne '' })
     }
 } elseif ($ghOk) {
-    $prs = @(gh pr list --state merged --limit 30 --json baseRefName,headRefName --jq '.[] | "\(.baseRefName)\t\(.headRefName)"' 2>$null | Where-Object { $_ -ne '' })
+    $prs = @(gh api "repos/{owner}/{repo}/pulls?state=closed&per_page=30" --jq '.[] | select(.merged_at) | [.base.ref, .head.ref] | @tsv' 2>$null | Where-Object { $_ -ne '' })
 }
 $base = $null
 if ($prs.Count -gt 0) {

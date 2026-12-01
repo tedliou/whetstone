@@ -92,8 +92,11 @@ if [ -n "${WHETSTONE_OFFLINE:-}" ]; then
     exit 0
 fi
 
-url="$(gh pr view "$branch" --json url,state --jq 'select(.state == "OPEN") | .url' 2>/dev/null)"
-if [ -z "$url" ] && [ -z "$base" ]; then
+# REST only (gh api), so it also works where GitHub's GraphQL API is not reachable.
+open="$(gh api "repos/{owner}/{repo}/pulls?state=open&head={owner}:$branch" --jq '.[0] | select(.) | [.number, .html_url] | @tsv' 2>/dev/null)"
+num="$(printf '%s' "$open" | cut -f 1)"
+url="$(printf '%s' "$open" | cut -f 2)"
+if [ -z "$open" ] && [ -z "$base" ]; then
     printf 'error\tno open PR for %s; pass the base branch to create one\n' "$branch"
     exit 1
 fi
@@ -101,17 +104,17 @@ if ! out="$(git push -q -u origin "$branch" 2>&1)"; then
     printf 'error\tgit push failed: %s\n' "$(printf '%s' "$out" | tr '\n' ' ')"
     exit 1
 fi
-if [ -n "$url" ]; then
-    if ! out="$(printf '%s\n' "$body" | gh pr edit "$url" --title "$title" --body-file - 2>&1)"; then
-        printf 'error\tgh pr edit failed: %s\n' "$(printf '%s' "$out" | tr '\n' ' ')"
+if [ -n "$open" ]; then
+    if ! out="$(printf '%s\n' "$body" | gh api -X PATCH "repos/{owner}/{repo}/pulls/$num" -f title="$title" -F body=@- --jq .html_url 2>&1)"; then
+        printf 'error\tupdating the PR failed: %s\n' "$(printf '%s' "$out" | tr '\n' ' ')"
         exit 1
     fi
     printf 'pr\tupdated\t%s\n' "$url"
 else
-    if ! out="$(printf '%s\n' "$body" | gh pr create --draft --base "$base" --head "$branch" --title "$title" --body-file - 2>&1)"; then
-        printf 'error\tgh pr create failed: %s\n' "$(printf '%s' "$out" | tr '\n' ' ')"
+    if ! out="$(printf '%s\n' "$body" | gh api "repos/{owner}/{repo}/pulls" -f title="$title" -f head="$branch" -f base="$base" -F draft=true -F body=@- --jq .html_url 2>&1)"; then
+        printf 'error\tcreating the PR failed: %s\n' "$(printf '%s' "$out" | tr '\n' ' ')"
         exit 1
     fi
-    printf 'pr\tcreated\t%s\n' "$(printf '%s\n' "$out" | grep -E '^https://' | tail -n 1)"
+    printf 'pr\tcreated\t%s\n' "$out"
 fi
 exit 0

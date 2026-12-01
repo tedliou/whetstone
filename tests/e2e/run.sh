@@ -16,7 +16,7 @@ out="$here/out/$scenario"
 work="${TMPDIR:-/tmp}/whetstone-e2e-$scenario"
 rm -rf "$out" "$work"
 mkdir -p "$out"
-git clone -q --depth 50 "https://github.com/$repo" "$work"
+git clone -q --depth 50 --no-single-branch "https://github.com/$repo" "$work"
 cd "$work"
 
 start=$(date +%s)

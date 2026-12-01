@@ -12,7 +12,7 @@ No arguments. Always exits 0.
 | `git` | `ok <toplevel>` or `not-a-repo` | Nothing follows `not-a-repo` |
 | `main` | `<path>` or `none <why>` | The main worktree, where `.local/` lives |
 | `repo` | `<owner/name> <default-branch>`, `none <why>`, `not-github <url>` | `-` when the default branch is unknown |
-| `base` | `<branch> <source>` | Guessed PR target. Source `merged-prs`: the most common target of the last 30 merged PRs. `default`: no merged PRs, so the default branch. `- -`: unknown |
+| `base` | `<branch> <source>` | Guessed PR target. Source `merged-prs`: the most common target of the merged PRs among the last 30 closed ones. `default`: no merged PRs, so the default branch. `- -`: unknown |
 | `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
 | `branch` | `<name> <ahead>` | `ahead` is commits ahead of `origin/<base>`, or `-` |
 | `changes` | `<count>` | Uncommitted paths, untracked included, `.local/` excluded |

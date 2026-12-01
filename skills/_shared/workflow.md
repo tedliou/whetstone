@@ -27,6 +27,8 @@ Use these words and no synonyms (not slice, task, story, PRD). In Traditional Ch
 
 A design decision that is only written down drifts: the next agent or person does not see it. So every decision that a machine can check gets a check that runs with the fast checks, an architectural fitness function: a test, a lint or dependency rule, or a CI step. Examples: "the domain layer does not import the database client" as a dependency rule; "money is never a float" as a lint rule or type test. The ticket that implements the decision adds its check. A decision no tool can check says why in its Check field.
 
+A decision that reaches beyond one spec, such as a rule for a whole layer or the project, is recorded once: as an ADR in the first spec's Domain changes, with one check that covers its whole scope (a test over every file it governs, not one file). Other specs name that ADR in their Design instead of repeating the decision, so it cannot be lost or checked only in part.
+
 ## Repo facts
 
 whetstone writes no config files into projects and nothing to memory. Find each fact in this order and stop at the first hit:
@@ -88,12 +90,7 @@ Unattended: do steps 1 to 4. When the fix stays inside the ticket's Scope and mo
 
 ## Unattended mode
 
-A subagent cannot ask the user questions. When implement or deliver runs in a subagent, the brief carries the run decisions, and:
-
-- Use the decisions given; never ask.
-- When something needs a decision (a scope change, a new seam, an unclear requirement, a check that [failing checks](#failing-checks) says to stop on), commit and push what is finished and stop with `BLOCKED: <the question>`.
-- Write files with the Edit and Write tools, never with shell redirection, and run each command as its own plain command from the worktree, with no `cd`, `&&`, or pipes into files: worktree isolation refuses commands it cannot verify.
-- Never widen a ticket's scope to get past a problem.
+A subagent cannot ask the user questions, and it sees only its brief. So the rules for working unattended live in the dispatch brief, [implement/briefs.md](../implement/briefs.md), which every subagent receives in full. With `unattended` in their argument, implement and deliver follow that brief and never ask.
 
 ## Questions
 

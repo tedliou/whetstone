@@ -9,7 +9,7 @@ allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fet
 
 Build specs one ticket at a time, one commit per ticket. Progress lives in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
-Files, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow its unattended rules and never ask.
+Files, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask.
 
 Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 

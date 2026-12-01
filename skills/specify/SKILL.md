@@ -35,6 +35,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 - One Requirement per user-visible behaviour. Each has an Acceptance a person or a test can check. Edge and failure cases go in Testing, not as extra Requirements.
 - Design holds only decisions that constrain implementation: module boundaries, interfaces, schema and API contracts, existing behaviour that must stay. Mention a rejected alternative only inside the reason of the decision that beat it.
 - No file paths or code; they go stale. A short type shape or a Mermaid diagram is fine when prose would be less exact.
+- Testing: give each seam the smallest size that can prove its cases. Use a medium or large seam only for what a small one cannot observe, such as a real query or a full user path.
 - Do not restate rules the project's CLAUDE.md already sets.
 - Domain changes: the full text of every glossary row and ADR collected during align, following the [define](../define/SKILL.md) rules. When several specs add ADRs, give each a different number.
 

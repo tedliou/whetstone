@@ -6,9 +6,20 @@ Work in small cycles: one failing test, the least code that passes it, a tidy-up
 
 1. Red: write one test at an agreed seam. Run it and see it fail for the expected reason.
 2. Green: write only enough code to pass it. No speculative features.
-3. Refactor: with the tests green, tidy the code this cycle wrote or touched (names, duplication, the shape the tests reveal). Run the tests after each change. Smells in code you did not touch belong to review.
+3. Refactor: with the tests green, tidy the code this cycle wrote or touched (names, duplication, the shape the tests reveal). Run the tests after each change. Smells in code you did not touch belong to inspect.
 
 A seam is agreed when the spec's Testing section names it or the user confirmed it. Use GLOSSARY.md terms in test names, and respect the ADRs in the area.
+
+## Test size
+
+Sizes are defined in [workflow.md](../_shared/workflow.md#words). Small tests keep the loop and the PR fast; larger ones are slower and flakier, so use them only where a small test cannot observe the behaviour.
+
+- Write each test at the size the spec's Testing section gives its seam, and never larger.
+- A medium test starts and stops its own dependency (a stand-in or a throwaway container) and shares no state with other tests.
+- Never sleep. Poll for the state change with a timeout.
+- When a medium or large test finds a bug, add a small test that catches it.
+- Mark medium and large tests the way the project already does (directory, file suffix, marker, tag), so its fast command leaves them out. With no convention, ask once; unattended, put them in a separate directory and report it.
+- Dependencies by kind: in-process logic is tested small; a dependency with a local stand-in can be small or medium; remote and external services sit behind a port with a fake, so the test stays small.
 
 ## A good test
 
@@ -50,15 +61,6 @@ test("user can check out with a valid cart", async () => {
   const result = await checkout(cartWith(product), card);
   expect(result.status).toBe("confirmed");
 });
-```
-
-```typescript
-// Bad: recomputes the answer the way the code does
-const expected = items.reduce((sum, i) => sum + i.price, 0);
-expect(calculateTotal(items)).toBe(expected);
-
-// Good
-expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
 ```
 
 To make a boundary mockable, pass the external client in instead of building it inside, and prefer one function per external operation (`getUser`, `createOrder`) over one generic `fetch(endpoint, options)`, so each mock returns one shape.

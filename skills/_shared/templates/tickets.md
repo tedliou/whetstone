@@ -17,5 +17,5 @@ Add the `T0` row only when the spec has Domain changes; it applies them and need
 - Scope:
   - [ ] <situation> -> <observable result>
 - Files: <directories or files expected to change>
-- Verify: <command that runs only this ticket's tests, or ->
+- Verify: <command that runs only this ticket's tests, small and medium, or ->
 ````

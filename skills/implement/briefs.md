@@ -14,7 +14,8 @@ The user already made these run decisions. Use them; do not ask.
 - Branch: <branch>
 - Draft PR: <push and open a draft PR | keep the branch local>
 - Ready: <mark ready once the ready rule holds | stop at draft>
-- Check commands: <build, test, lint, type-check commands>
+- Fast checks: <commands>
+- Full checks: <commands>
 
 You cannot ask the user questions. When something needs a decision, commit and push
 what is finished and stop, as the skills' unattended rules say.

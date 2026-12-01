@@ -84,7 +84,7 @@ Claude 也能自動呼叫的：
 | [specify](skills/specify/SKILL.md) | 把結論寫成一或多份 spec 與票 |
 | [implement](skills/implement/SKILL.md) | 依序實作每張票並開 draft PR；多份 spec 時平行派給子代理 |
 | [deliver](skills/deliver/SKILL.md) | 跑檢查與 inspect，更新 PR，CI 通過後轉成 ready |
-| [inspect](skills/inspect/SKILL.md) | 依規範與 spec 兩個軸檢查一段變更 |
+| [inspect](skills/inspect/SKILL.md) | 用內建 `/code-review` 查程式碼、用子代理對照 spec，兩個軸分開回報 |
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |
 | [define](skills/define/SKILL.md) | 維護 GLOSSARY.md 與 ADR |
 

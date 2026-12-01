@@ -84,7 +84,7 @@ Claude can also invoke these:
 | [specify](skills/specify/SKILL.md) | Write the outcome as one or more specs with tickets |
 | [implement](skills/implement/SKILL.md) | Build each ticket test first and open a draft PR; several specs run in parallel subagents |
 | [deliver](skills/deliver/SKILL.md) | Run checks and inspect, update the PR, mark it ready once CI passes |
-| [inspect](skills/inspect/SKILL.md) | Check a range of changes against standards and the spec |
+| [inspect](skills/inspect/SKILL.md) | Check a range of changes with the built-in `/code-review` and against the spec, reported separately |
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
 | [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
 

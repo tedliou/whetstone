@@ -12,7 +12,7 @@ whetstone 是 [mattpocock/skills](https://github.com/mattpocock/skills) 的 fork
 | specify | to-spec、to-tickets | 合併並改名，改寫本地檔案，不再開 GitHub issue |
 | implement | implement、implement-spec、tdd | 合併，依序做票、先寫測試、每張票一個 commit |
 | deliver | pr | 改名並改寫，PR 內容就是 spec，CI 通過後自動轉 ready |
-| inspect | code-review | 改名並改寫 |
+| inspect | code-review | 改名並改寫，程式碼軸改用內建 /code-review，只保留 spec 軸 |
 | commit | 無 | 新寫 |
 | define | domain-modeling | 改名並改寫，術語表改成表格，ADR 改用 MADR 精簡版 |
 | architect | improve-codebase-architecture、codebase-design | 合併並改名，分成微調與大改兩種模式 |

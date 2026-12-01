@@ -11,8 +11,8 @@ whetstone is a fork of [mattpocock/skills](https://github.com/mattpocock/skills)
 | align | grill-me, grill-with-docs, grilling | Merged and renamed; asks through the question tool, direction before details |
 | specify | to-spec, to-tickets | Merged and renamed; writes local files instead of GitHub issues |
 | implement | implement, implement-spec, tdd | Merged; tickets in order, test first, one commit each |
-| ship | pr | Renamed and rewritten; the PR body is the spec |
-| review | code-review | Renamed and rewritten |
+| deliver | pr | Renamed and rewritten; the PR body is the spec, marked ready once CI passes |
+| inspect | code-review | Renamed and rewritten |
 | commit | none | New |
 | define | domain-modeling | Renamed and rewritten; glossary table and MADR-based ADRs |
 | architect | improve-codebase-architecture, codebase-design | Merged and renamed; tune and overhaul modes |

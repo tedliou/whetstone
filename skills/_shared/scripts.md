@@ -1,6 +1,6 @@
 # Script reference
 
-Run from inside the repo or any of its worktrees. Output is one record per line, fields separated by a tab. How to run a script: [workflow.md](workflow.md#scripts).
+Run from inside the repo or any of its worktrees, with the command in the skill's Shared scripts line. Write the path out in full: `${CLAUDE_SKILL_DIR}` is substituted in SKILL.md, not in the shell. Output is one record per line, fields separated by a tab.
 
 ## context
 
@@ -17,6 +17,7 @@ No arguments. Always exits 0.
 | `branch` | `<name> <ahead>` | `ahead` is commits ahead of `origin/<base>`, or `-` |
 | `changes` | `<count>` | Uncommitted paths, untracked included, `.local/` excluded |
 | `spec` | `<slug> <done>/<total>` | One per folder in `.local/specs/`; counts are tickets |
+| `current` | `<slug>` | The spec whose slug the branch name is, alone or after a `prefix/` |
 | `worktree` | `<path> <branch>` | One per other worktree |
 
 ## localdir <path>

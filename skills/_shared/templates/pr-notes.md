@@ -1,10 +1,11 @@
 # pr-notes.md template
 
-Used by ship. `pr-sync` appends this file to the PR body after the spec. Keep headings and table headers as written.
+Used by deliver. `pr-sync` appends this file to the PR body after the spec. Keep headings and table headers as written.
 
 ````markdown
 ## Verification
 - [x] `<command actually run>`: <result>
+- [x] CI: <passed, or "no CI in this repo">
 <before and after evidence when the change is visible>
 
 ## Review notes

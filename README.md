@@ -35,27 +35,44 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 ## 主流程
 
 ```
-/align -> /specify -> /implement -> /ship -> 你在 GitHub merge
+/align -> /specify -> /implement -> /deliver -> 你在 GitHub merge
 ```
-
-每一步結束時會問要不要接著做下一步，回「好」就繼續。也可以隨時單獨呼叫任何一步。
 
 | 步驟 | 結果 |
 |---|---|
 | align | 用提問把需求問清楚，最後列出決定表 |
-| specify | 寫出 `spec.md` 與 `tickets.md`，不碰 git |
-| implement | 問過你之後開分支、套用術語變更、push 並開 draft PR，再依序實作每張票，每張票一個 commit |
-| ship | review 並修正，用 spec 重建 PR 內容，問過你之後 push 並轉成 ready |
+| specify | 寫出一或多份 spec（`spec.md` 與 `tickets.md`），一次問完拆分方式與執行決定，不碰 git |
+| implement | 開分支，依序實作每張票，每張票一個 commit 並 push；第一張票完成後開 draft PR |
+| deliver | 跑檢查與 inspect 並修正，用 spec 重建 PR 內容，CI 通過後轉成 ready |
+
+執行決定（base、分支、是否開 draft PR、是否自動轉 ready）在 specify 結束時一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
 ```
 <主目錄>/.local/
   specs/<slug>/spec.md       specify 寫
   specs/<slug>/tickets.md    specify 寫，implement 更新狀態
-  specs/<slug>/pr-notes.md   ship 寫，接在 PR 內容的 spec 後面
+  specs/<slug>/pr-notes.md   deliver 寫，接在 PR 內容的 spec 後面
   architecture/<slug>.md     architect 寫
 ```
 
-要同時做幾個需求時，先為每個需求開一個 worktree，在各自的 worktree 裡走完主流程。spec 也可以先在主目錄寫好幾份，再讓每個 worktree 各自 implement。
+### 一份 spec
+
+```
+specify -> implement (這個 session) -> draft PR -> deliver -> ready
+```
+
+### 多份 spec
+
+`/implement a b c` 會為每份互不相依的 spec 開一個子代理，各自在自己的 worktree 裡實作並開 PR，全部通過後轉成 ready。主 session 只負責派工和彙整結果。有相依的 spec 要等前一份 merge 後才開工。
+
+```
+implement a b c
+  ├─ 子代理 a (worktree) -> draft PR -> deliver -> ready
+  ├─ 子代理 b (worktree) -> draft PR -> deliver -> ready
+  └─ c 依賴 a：等 a merge 後再執行 /implement c
+```
+
+也可以自己開 worktree，或用 `claude agents` 派出本機的背景 session，各自執行 `/implement <slug>`；它們都讀寫主目錄的 `.local/`。
 
 ## Skill 清單
 
@@ -64,10 +81,10 @@ Claude 也能自動呼叫的：
 | Skill | 用途 |
 |---|---|
 | [align](skills/align/SKILL.md) | 用提問把計畫問清楚，先方向後細節 |
-| [specify](skills/specify/SKILL.md) | 把結論寫成 spec 與票 |
-| [implement](skills/implement/SKILL.md) | 開分支與 draft PR，先寫測試，依序實作每張票 |
-| [ship](skills/ship/SKILL.md) | review 後更新 PR 並轉成 ready |
-| [review](skills/review/SKILL.md) | 依規範與 spec 兩個軸檢查一段變更 |
+| [specify](skills/specify/SKILL.md) | 把結論寫成一或多份 spec 與票 |
+| [implement](skills/implement/SKILL.md) | 依序實作每張票並開 draft PR；多份 spec 時平行派給子代理 |
+| [deliver](skills/deliver/SKILL.md) | 跑檢查與 inspect，更新 PR，CI 通過後轉成 ready |
+| [inspect](skills/inspect/SKILL.md) | 依規範與 spec 兩個軸檢查一段變更 |
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |
 | [define](skills/define/SKILL.md) | 維護 GLOSSARY.md 與 ADR |
 

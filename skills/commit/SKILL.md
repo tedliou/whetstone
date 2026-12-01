@@ -1,12 +1,13 @@
 ---
 name: commit
-description: Commits only the files a change touched, with a Conventional Commits message passed on stdin. Use when asked to commit, and by implement and ship.
+description: Commits only the files a change touched, with a Conventional Commits message passed on stdin. Use when asked to commit, and by implement and deliver.
 argument-hint: "[what the change is about]"
+allowed-tools: Bash(git status *) Bash(git diff *) Bash(git add *) Bash(git commit *)
 ---
 
 # Commit
 
-Commit rules are in [workflow.md](../_shared/workflow.md#commits). This skill applies them.
+The single home of the commit message format. When to commit and what goes in each commit: [workflow.md](../_shared/workflow.md#commits).
 
 ## Steps
 
@@ -22,6 +23,8 @@ Commit rules are in [workflow.md](../_shared/workflow.md#commits). This skill ap
 type(scope): summary
 
 Why the change was needed, when the diff does not make it obvious.
+
+Refs: T2
 ```
 
 | Part | Rule |
@@ -30,5 +33,6 @@ Why the change was needed, when the diff does not make it obvious.
 | scope | The module or area; optional. |
 | summary | Imperative, no trailing period, under 72 characters. |
 | body | Wrapped at 72. Skip it for small, obvious changes. |
+| footers | `Refs: T<n>` for a ticket commit. Keep any attribution lines the user or the harness asks for. |
 
-Type, scope, and footers stay in English; summary and body follow the user's language.
+Type, scope, and footer keys stay in English; summary and body follow the user's language.

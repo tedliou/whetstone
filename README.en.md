@@ -35,27 +35,44 @@ A `git pull` in the repo updates every skill.
 ## Main flow
 
 ```
-/align -> /specify -> /implement -> /ship -> you merge on GitHub
+/align -> /specify -> /implement -> /deliver -> you merge on GitHub
 ```
-
-Each step ends by asking whether to continue; say yes and it does. Any step can also be called on its own.
 
 | Step | Result |
 |---|---|
 | align | The plan questioned until clear, ending in a table of decisions |
-| specify | `spec.md` and `tickets.md` written; no git changes |
-| implement | After asking you: branch, domain changes applied, push, draft PR. Then each ticket in order, one commit each |
-| ship | Review and fixes, PR body rebuilt from the spec, then after asking you, push and mark ready |
+| specify | One or more specs (`spec.md` and `tickets.md`) written, the split and run decisions settled in one question; no git changes |
+| implement | Branch created, each ticket built in order, one commit each, pushed; draft PR opened after the first ticket |
+| deliver | Checks and inspect run and fixed, PR body rebuilt from the spec, PR marked ready once CI passes |
+
+The run decisions (base, branch, draft PR, mark ready) are settled once at the end of specify. implement then runs straight through deliver without stopping to ask.
 
 ```
 <main worktree>/.local/
   specs/<slug>/spec.md       written by specify
   specs/<slug>/tickets.md    written by specify, status updated by implement
-  specs/<slug>/pr-notes.md   written by ship, appended to the PR body after the spec
+  specs/<slug>/pr-notes.md   written by deliver, appended to the PR body after the spec
   architecture/<slug>.md     written by architect
 ```
 
-To work on several features at once, open one worktree per feature and run the flow in each. You can also write several specs in the main worktree first and let each worktree implement one.
+### One spec
+
+```
+specify -> implement (this session) -> draft PR -> deliver -> ready
+```
+
+### Several specs
+
+`/implement a b c` starts one subagent per independent spec, each in its own worktree, which builds it, opens its PR, and marks it ready once everything passes. The main session only dispatches and collects results. A spec that depends on another starts after that one is merged.
+
+```
+implement a b c
+  ├─ subagent a (worktree) -> draft PR -> deliver -> ready
+  ├─ subagent b (worktree) -> draft PR -> deliver -> ready
+  └─ c depends on a: run /implement c after a is merged
+```
+
+You can also open worktrees yourself, or dispatch local background sessions with `claude agents`, each running `/implement <slug>`; they all read and write the main worktree's `.local/`.
 
 ## Skills
 
@@ -64,10 +81,10 @@ Claude can also invoke these:
 | Skill | Purpose |
 |---|---|
 | [align](skills/align/SKILL.md) | Question a plan until it is clear, direction before details |
-| [specify](skills/specify/SKILL.md) | Write the outcome as a spec and tickets |
-| [implement](skills/implement/SKILL.md) | Open the branch and draft PR, then build each ticket test first |
-| [ship](skills/ship/SKILL.md) | Review, update the PR, and mark it ready |
-| [review](skills/review/SKILL.md) | Check a range of changes against standards and the spec |
+| [specify](skills/specify/SKILL.md) | Write the outcome as one or more specs with tickets |
+| [implement](skills/implement/SKILL.md) | Build each ticket test first and open a draft PR; several specs run in parallel subagents |
+| [deliver](skills/deliver/SKILL.md) | Run checks and inspect, update the PR, mark it ready once CI passes |
+| [inspect](skills/inspect/SKILL.md) | Check a range of changes against standards and the spec |
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
 | [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
 

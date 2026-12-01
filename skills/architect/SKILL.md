@@ -3,13 +3,19 @@ name: architect
 description: Proposes architecture improvements grounded in mainstream design principles. Default mode finds small deepening and decoupling refactors; overhaul mode plans a large change of stack or architecture as an ADR and a phased roadmap.
 argument-hint: "[overhaul] [area, module, pain point, or goal]"
 disable-model-invocation: true
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
 # Architect
 
 Find where the design fights the people changing it, and propose fixes grounded in the principles in [principles.md](principles.md). Use its terms exactly, and name domain concepts as GLOSSARY.md does. Treat accepted ADRs as settled unless the friction is strong enough to reopen one, and mark that conflict when you do.
 
-The question format is in [workflow.md](../_shared/workflow.md#questions). Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` (how to run them: [workflow.md](../_shared/workflow.md#scripts)).
+The question format is in [workflow.md](../_shared/workflow.md#questions).
+
+Shared scripts, output described in [scripts.md](../_shared/scripts.md):
+
+- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
+- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
 
 | Mode | When | Output | Next step |
 |---|---|---|---|

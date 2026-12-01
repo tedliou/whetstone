@@ -1,6 +1,6 @@
 # GLOSSARY.md template
 
-Used by define, and by specify for the Domain changes section. Keep headings and table headers as written.
+Used by define, and by specify for the Domain changes section. Keep headings and table headers as written. Rules for terms and sections: the [define](../../define/SKILL.md) skill.
 
 ````markdown
 # Glossary
@@ -11,5 +11,3 @@ Used by define, and by specify for the Domain changes section. Keep headings and
 |---|---|---|---|
 | <term> | <its identifier in code, or -> | <what it is, in one or two sentences> | <words not to use for it, or -> |
 ````
-
-When one term means different things in different parts of the business, split the table under one `## <Context name>` heading per part. Otherwise keep a single table.

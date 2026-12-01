@@ -21,7 +21,7 @@ The ADR folder is the one the project already uses: `docs/adr`, `docs/decisions`
 |---|---|
 | The user directly | Edit the files in the working tree. Leave them uncommitted unless the user asks to commit. |
 | align or specify | Do not edit files. Produce the rows and the full ADR text for the spec's Domain changes. |
-| implement | Write the spec's Domain changes into the files on the spec branch. |
+| implement (ticket T0) | Write the spec's Domain changes into the files on the spec branch. |
 
 ## Glossary rules
 
@@ -43,7 +43,7 @@ Write an ADR only when all three hold:
 Typical cases: architectural shape, how two parts of the system talk, technology with lock-in, who owns which data, a deliberate departure from the obvious approach, a constraint the code does not show, and a rejected option someone is likely to propose again.
 
 - One decision per ADR.
-- Number it one above the highest file in the folder, starting at `0001`.
+- Number it one above the highest file in the folder, starting at `0001`. When implement applies an ADR whose number base has taken since, it uses the next free number and updates `spec.md` to match.
 - An `accepted` ADR is never edited. To change a decision, write a new ADR and set the old one's status to `superseded by ADR-<NNNN>`; that status line is the only edit an old ADR gets.
 
 ## Older formats

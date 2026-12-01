@@ -10,5 +10,6 @@ branch	feat/csv-export	1
 changes	1
 spec	archive-projects	0/0
 spec	csv-export	1/2
+current	csv-export
 worktree	TMP/repo-wt	feat/other
 exit 0

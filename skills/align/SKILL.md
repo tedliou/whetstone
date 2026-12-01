@@ -1,7 +1,8 @@
 ---
 name: align
-description: Clarifies a feature or change with the user through short rounds of multiple-choice questions, direction first and details later, before a spec is written. Use when asked to align on, clarify, or stress-test a plan, or when continuing into specify.
+description: Clarifies a feature or change with the user through short rounds of multiple-choice questions, direction first and details later, before a spec is written. Use when asked to align on, clarify, or stress-test a plan before writing a spec.
 argument-hint: "[topic or spec slug]"
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
 ---
 
 # Align
@@ -10,7 +11,10 @@ Ask the user questions until you both understand the plan the same way and it ca
 
 Question format and the "facts are yours, decisions are theirs" rule are in [workflow.md](../_shared/workflow.md#questions). Use the AskUserQuestion tool whenever you have it.
 
-Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` (how to run them: [workflow.md](../_shared/workflow.md#scripts)).
+Shared scripts, output described in [scripts.md](../_shared/scripts.md):
+
+- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
+- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
 
 ## What to ask
 
@@ -29,7 +33,7 @@ Each round:
 - One decision per question. Put background in one sentence, not a paragraph. If a question needs more than that to make sense, the direction above it is not settled yet.
 - When a fact is missing, look it up (read code, or send an Explore subagent) and ask the questions that do not depend on it meanwhile.
 
-After each round, recompute what is now askable. Stop when nothing that would change the spec is open, and confirm that with the user.
+After each round, recompute what is now askable. Stop when nothing that would change the spec is open.
 
 ## Starting point
 
@@ -50,4 +54,4 @@ Show the decisions as one table:
 | Decision | Choice | Why |
 |---|---|---|
 
-List any terms and ADRs collected. Then ask whether to continue with specify. On yes, invoke it.
+List any terms and ADRs collected. Then ask one question: is anything still open, or continue with specify? On continue, invoke it.

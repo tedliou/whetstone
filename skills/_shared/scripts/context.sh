@@ -111,6 +111,14 @@ if [ -n "$main" ] && [ -d "$main/.local/specs" ]; then
         fi
         printf 'spec\t%s\t%s\n' "$name" "$done_total"
     done
+    # The spec this branch belongs to: branch is <slug> or <prefix>/<slug>.
+    for d in "$main"/.local/specs/*/; do
+        [ -d "$d" ] || continue
+        name="$(basename "$d")"
+        case "$branch" in
+            "$name"|*/"$name") printf 'current\t%s\n' "$name" ;;
+        esac
+    done
 fi
 
 git worktree list --porcelain | awk -v top="$top" '

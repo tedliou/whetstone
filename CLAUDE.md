@@ -5,7 +5,7 @@ Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, branches, commits, PRs, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, and `pr-sync`, each as `.sh` and `.ps1`.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for files, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec, tickets, PR notes, ADR, and glossary templates. `scripts/` holds `context`, `localdir`, and `pr-sync`, each as `.sh` and `.ps1`.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
 - `evals/`: trigger and outcome tests.
@@ -42,15 +42,15 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 - Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.
 - Keep the `SKILL.md` body under 5,000 tokens. After compaction only the first 5,000 tokens of a skill survive, so put the rules that must hold first and examples last.
 - One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
-- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, ship) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters.
-- Skill names are single verbs (align, specify, ship), so the set reads one way.
+- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 1,700 characters, far below Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
+- Skill names are single verbs (align, specify, deliver), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
 - User-only skills set `disable-model-invocation: true` and an `argument-hint`.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.
 - Questions to the user go through AskUserQuestion, as `_shared/workflow.md` describes.
-- Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md, never in reference files or the shell, so every SKILL.md that runs scripts carries the line ``Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` ``. `_shared/workflow.md` explains how to run them in either shell.
+- Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md and its `allowed-tools`, never in reference files or the shell, so every SKILL.md that runs scripts carries the Shared scripts block with the full bash and PowerShell commands, and pre-approves them with `allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)`.
 - Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
-- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief.
+- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; skills it runs follow the unattended rules in `_shared/workflow.md`.
 
 ## Scripts
 

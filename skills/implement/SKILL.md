@@ -1,57 +1,58 @@
 ---
 name: implement
-description: Implements a spec's tickets in order on the spec branch, test first, one commit per ticket, after opening the branch and a draft PR. Use only when asked to implement a spec by slug or when continuing from specify, not for ad hoc coding.
-argument-hint: "[spec slug]"
+description: Builds one or more specs ticket by ticket, test first, one commit per ticket, pushing to a draft PR as it goes, then hands each spec to deliver. Several independent specs run in parallel subagents. Use only when asked to implement specs by slug or when continuing from specify, not for ad hoc coding.
+argument-hint: "[spec slug ...] [unattended]"
+allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git switch *) Bash(git push)
 ---
 
 # Implement
 
-Build one spec's tickets on its branch, one at a time, one commit per ticket. Progress lives in `tickets.md`, so running this again later picks up where it stopped.
+Build specs one ticket at a time, one commit per ticket. Progress lives in `tickets.md` and in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
-Files, branches, commits, PRs, and the question format: [workflow.md](../_shared/workflow.md). Shared scripts: `${CLAUDE_SKILL_DIR}/../_shared/scripts/` (how to run them: [workflow.md](../_shared/workflow.md#scripts)).
+Files, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow its unattended rules and never ask.
+
+Shared scripts, output described in [scripts.md](../_shared/scripts.md):
+
+- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
+- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
 
 ## 1. Load
 
 1. Run `context`. Stop if `git` is not `ok`.
-2. Pick the spec: the argument; else the `spec` line whose slug the current branch name ends with; else ask, listing the `spec` lines.
-3. Read `<main>/.local/specs/<slug>/spec.md` and `tickets.md`.
-4. Find the check commands ([repo facts](../_shared/workflow.md#repo-facts)).
+2. Specs: the slugs in the argument; else the `current` line; else ask, listing the `spec` lines.
+3. Read each spec's `spec.md` and `tickets.md`. A spec whose Depends on names a spec with no merged PR (`gh pr view <that branch> --json state`) waits: report it and leave it out of this run.
+4. Settle the [run decisions](../_shared/workflow.md#run-decisions) not already settled in this conversation, in one question.
+5. Find the check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 
-## 2. Branch and draft PR
+Then go to section 2 for several specs, or section 3 for one.
 
-Skip this step when the current branch is already the spec branch.
+## 2. Several specs: dispatch
 
-Work out the base and branch name ([repo facts](../_shared/workflow.md#repo-facts)), then ask one question with these options:
+Do no ticket work in this session; it only coordinates.
 
-- Create `<branch>` from `origin/<base>`, push it, and open a draft PR into `<base>` (recommended when `gh` is `ok`).
-- Create the branch only; open the PR later with ship.
-- Stay on the current branch.
+1. For each spec, fill the brief in [briefs.md](briefs.md). Send all Agent calls in one message, each with `isolation: "worktree"` and in the background.
+2. When a subagent reports `BLOCKED`, ask the user its question, then send the answer to that subagent with SendMessage so it continues.
+3. When all have reported, show one table: spec, PR, result (`READY`, `DRAFT` and why, or `BLOCKED` and why). List the worktrees left behind; the user removes them after merging.
 
-When `context` shows uncommitted changes, name them in the question: they come along to the new branch.
+## 3. One spec: branch and resume
 
-Then, as approved:
+1. If the current branch is not this spec's branch: if `context` shows uncommitted changes, stop and ask what to do with them. Otherwise create the branch ([branches](../_shared/workflow.md#branches)).
+2. Reconcile `tickets.md` with git. List the ticket commits with `git log --format="%h %(trailers:key=Refs,valueonly)" origin/<base>..HEAD`, then:
+   - a ticket with a commit is `done`;
+   - a `done` ticket with no commit goes back to `todo`;
+   - a `doing` ticket with uncommitted changes continues from them.
 
-1. `git fetch origin <base>` and `git switch -c <branch> origin/<base>`.
-2. If the spec has Domain changes, write them into GLOSSARY.md and the ADR folder following the [define](../define/SKILL.md) rules, and commit only those files as `docs(domain): <summary>`. With no Domain changes and a PR to open, make the empty `chore: start <slug>` commit ([why](../_shared/workflow.md#commits)).
-3. For the PR: `pr-sync <slug> <base>`. Report the URL.
+## 4. Tickets
 
-## 3. Tickets
+Repeat until no ticket is `todo` or `doing`:
 
-Repeat until no ticket is `todo`:
+1. Take the `doing` ticket, else the first `todo` ticket whose Blocked by are all `done`. If every open ticket is blocked, report the cycle and stop. Set it to `doing`.
+2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
+3. Run the ticket's Verify command, then the full checks. Fix failures before committing.
+4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`.
+5. Set the ticket to `done`.
+6. Push: after the first ticket commit, `pr-sync <slug> <base>` opens the draft PR; after later ones, `git push`. Skip when the run decision keeps the branch local.
 
-1. Take the first `todo` ticket whose Blocked by tickets are all `done`. If every `todo` ticket is blocked, report the cycle and stop.
-2. Implement it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section. Stay inside the ticket's Scope. If it needs more, or a new seam, stop and ask: extend this ticket, add a new ticket, or drop the extra work.
-3. Run the ticket's Verify command, then the full test suite and the other checks. Fix failures before committing.
-4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, one commit.
-5. Set the ticket's Status to `done` in `tickets.md`.
+## 5. Finish
 
-Do not push during this loop; ship pushes once at the end.
-
-## 4. Finish
-
-Report a short table:
-
-| Ticket | Status | Commit |
-|---|---|---|
-
-Add anything left: blocked tickets, uncommitted files, skipped checks. If every ticket is `done`, ask whether to continue with ship. On yes, invoke it; that answer also approves the push.
+When every ticket is `done`, invoke the deliver skill with the slug (and `unattended` when you are unattended). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.

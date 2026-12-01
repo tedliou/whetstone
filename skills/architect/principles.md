@@ -19,7 +19,7 @@ Use these words exactly, in reasoning and in the report.
 | module | Anything with an interface and an implementation, at any scale: function, class, package, service. | component, unit |
 | interface | Everything a caller must know: types, invariants, call order, error modes, required config, performance. | signature (types only) |
 | depth | Behaviour a caller gets per unit of interface they must learn. Deep: much behaviour, small interface. Shallow: interface nearly as big as the implementation. | line count |
-| seam | Where a module's interface lives; a place where behaviour can change without editing there. | boundary |
+| seam | The interface a test drives, where behaviour is observed; also where behaviour can be swapped without editing there. | boundary |
 | adapter | A concrete thing that fills the interface at a seam. | |
 | leverage | What callers gain from depth: one implementation serves many callers and tests. | |
 | locality | What maintainers gain from depth: change, bugs, and verification sit in one place. | |

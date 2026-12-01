@@ -1,12 +1,17 @@
 # spec.md template
 
-Used by specify. Keep headings and table headers as written. Leave out Non-goals and Domain changes when they would be empty.
+Used by specify. Keep headings and table headers as written. Leave out Depends on, Non-goals, and Domain changes when they would be empty.
+
+The title is a Conventional Commits subject, because it becomes the PR title and the squash-merge commit: `type(scope): summary`, with the summary in the user's language.
 
 ````markdown
-# <Title of the feature>
+# <type>(<scope>): <summary>
 
 ## Problem
 <One to three sentences: who has the problem and what it costs them.>
+
+## Depends on
+- <slug of a spec whose PR must merge before this one starts>
 
 ## Requirements
 | ID | Requirement | Acceptance |

@@ -146,6 +146,12 @@ if ($main) {
             }
             Write-Output "spec`t$name`t$d/$t"
         }
+        # The spec this branch belongs to: branch is <slug> or <prefix>/<slug>.
+        foreach ($name in $arr) {
+            if ($branch -ceq $name -or $branch.EndsWith("/$name", [StringComparison]::Ordinal)) {
+                Write-Output "current`t$name"
+            }
+        }
     }
 }
 

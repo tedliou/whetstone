@@ -31,13 +31,13 @@ if ($args.Count -gt 2) { $arg3 = [string]$args[2] }
 $arg4 = ''
 if ($args.Count -gt 3) { $arg4 = [string]$args[3] }
 
-function Stop-With([string]$Message) {
+function Exit-WithError([string]$Message) {
     Write-Output "error`t$Message"
     exit 1
 }
 function Join-Line($Out) { return (($Out | Out-String).Replace("`r", '').Replace("`n", ' ').Trim()) }
 # Splits text into lines without BOM or CR, blank lines trimmed at both ends.
-function Get-Lines([string]$Text) {
+function Get-Line([string]$Text) {
     if ($Text.Length -gt 0 -and [int]$Text[0] -eq 0xFEFF) { $Text = $Text.Substring(1) }
     $lines = @($Text.Replace("`r", '') -split "`n")
     $s = 0
@@ -49,28 +49,28 @@ function Get-Lines([string]$Text) {
 }
 function Read-Stdin {
     $reader = New-Object System.IO.StreamReader([Console]::OpenStandardInput(), (New-Object System.Text.UTF8Encoding $false))
-    return @(Get-Lines $reader.ReadToEnd())
+    return @(Get-Line $reader.ReadToEnd())
 }
 # Splits spec lines into the title and the body lines after the "# " heading.
 function Split-Spec([string[]]$Lines) {
     $at = -1
     for ($i = 0; $i -lt $Lines.Count; $i++) { if ($Lines[$i].StartsWith('# ')) { $at = $i; break } }
-    if ($at -lt 0) { Stop-With 'the spec has no "# " title line' }
+    if ($at -lt 0) { Exit-WithError 'the spec has no "# " title line' }
     $rest = @()
     if ($at + 1 -lt $Lines.Count) { $rest = @($Lines[($at + 1)..($Lines.Count - 1)]) }
-    return @{ Title = $Lines[$at].Substring(2); Body = @(Get-Lines ($rest -join "`n")) }
+    return @{ Title = $Lines[$at].Substring(2); Body = @(Get-Line ($rest -join "`n")) }
 }
 # The lines of a body before the notes marker, and after it.
 function Get-SpecPart([string[]]$Lines) {
     $out = @()
     foreach ($l in $Lines) { if ($l -eq $marker) { break }; $out += $l }
-    return @(Get-Lines ($out -join "`n"))
+    return @(Get-Line ($out -join "`n"))
 }
 function Get-NotesPart([string[]]$Lines) {
     $out = @()
     $f = $false
     foreach ($l in $Lines) { if ($f) { $out += $l }; if ($l -eq $marker) { $f = $true } }
-    return @(Get-Lines ($out -join "`n"))
+    return @(Get-Line ($out -join "`n"))
 }
 function Get-PrLine([string]$Num) {
     $raw = [string](gh api "repos/{owner}/{repo}/pulls/$Num" --jq '[.number, .state, .draft, .merged_at, .base.ref, .head.ref, .html_url] | @tsv' 2>$null)
@@ -84,13 +84,13 @@ function Get-Body([string]$Num) {
     $b = @(gh api "repos/{owner}/{repo}/pulls/$Num" --jq '.body // empty' 2>$null)
     return @(($b -join "`n").Replace("`r", '') -split "`n")
 }
-function Set-Pr([string]$Num, [string]$Title, [string]$Body) {
+function Send-Pr([string]$Num, [string]$Title, [string]$Body) {
     $out = ($Body + "`n") | gh api -X PATCH "repos/{owner}/{repo}/pulls/$Num" -f "title=$Title" -F 'body=@-' --jq .number 2>&1
-    if ($LASTEXITCODE -ne 0) { Stop-With "updating PR $Num failed: $(Join-Line $out)" }
+    if ($LASTEXITCODE -ne 0) { Exit-WithError "updating PR $Num failed: $(Join-Line $out)" }
     Write-Output (Get-PrLine $Num)
 }
 function Assert-Number {
-    if ($arg -notmatch '^[0-9]+$') { Stop-With "usage: pr $cmd <number>" }
+    if ($arg -notmatch '^[0-9]+$') { Exit-WithError "usage: pr $cmd <number>" }
 }
 
 switch ($cmd) {
@@ -98,8 +98,8 @@ switch ($cmd) {
         $branch = $arg
         $base = $arg3
         $label = $arg4
-        if (-not $branch -or -not $base) { Stop-With 'usage: pr open <branch> <base> [proposal], with the spec on stdin' }
-        if ($label -and $label -ne 'proposal') { Stop-With 'the only label pr open adds is proposal' }
+        if (-not $branch -or -not $base) { Exit-WithError 'usage: pr open <branch> <base> [proposal], with the spec on stdin' }
+        if ($label -and $label -ne 'proposal') { Exit-WithError 'the only label pr open adds is proposal' }
         $spec = Split-Spec (Read-Stdin)
         if ($offline) {
             $l = '-'
@@ -110,20 +110,20 @@ switch ($cmd) {
             exit 0
         }
         $out = git fetch -q origin $base 2>&1
-        if ($LASTEXITCODE -ne 0) { Stop-With "git fetch origin $base failed: $(Join-Line $out)" }
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "git fetch origin $base failed: $(Join-Line $out)" }
         git ls-remote --exit-code --heads origin $branch 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { Stop-With "branch $branch already exists on origin; pick another slug or use pr view" }
+        if ($LASTEXITCODE -eq 0) { Exit-WithError "branch $branch already exists on origin; pick another slug or use pr view" }
         # An empty commit lets GitHub open the PR before any work exists, without a checkout.
         $sha = git commit-tree "origin/$base^{tree}" -p "origin/$base" -m "chore: open $branch"
-        if ($LASTEXITCODE -ne 0) { Stop-With 'git commit-tree failed' }
+        if ($LASTEXITCODE -ne 0) { Exit-WithError 'git commit-tree failed' }
         $out = git push -q origin "${sha}:refs/heads/$branch" 2>&1
-        if ($LASTEXITCODE -ne 0) { Stop-With "git push failed: $(Join-Line $out)" }
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "git push failed: $(Join-Line $out)" }
         $num = (($spec.Body -join "`n") + "`n") | gh api "repos/{owner}/{repo}/pulls" -f "title=$($spec.Title)" -f "head=$branch" -f "base=$base" -F draft=true -F 'body=@-' --jq .number 2>&1
-        if ($LASTEXITCODE -ne 0) { Stop-With "creating the PR failed: $(Join-Line $num)" }
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "creating the PR failed: $(Join-Line $num)" }
         $num = ([string]$num).Trim()
         if ($label) {
             $out = gh api "repos/{owner}/{repo}/issues/$num/labels" -f "labels[]=$label" 2>&1
-            if ($LASTEXITCODE -ne 0) { Stop-With "PR $num opened, but adding the $label label failed: $(Join-Line $out)" }
+            if ($LASTEXITCODE -ne 0) { Exit-WithError "PR $num opened, but adding the $label label failed: $(Join-Line $out)" }
         }
         Write-Output (Get-PrLine $num)
     }
@@ -140,7 +140,7 @@ switch ($cmd) {
         }
     }
     'view' {
-        if (-not $arg) { Stop-With 'usage: pr view <branch|number>' }
+        if (-not $arg) { Exit-WithError 'usage: pr view <branch|number>' }
         if ($offline) {
             $f = ([System.IO.File]::ReadAllText((Join-Path $env:WHETSTONE_FIXTURES 'pr-view.tsv'))).Replace("`r", '').Trim().Split("`t")
             Write-Output "pr`t$($f[0])`t$($f[1])`t$($f[2])`t$($f[3])`t$($f[4])"
@@ -172,7 +172,7 @@ switch ($cmd) {
         $notes = Get-NotesPart (Get-Body $arg)
         $body = $spec.Body -join "`n"
         if ($notes.Count -gt 0) { $body = $body + "`n`n$marker`n" + ($notes -join "`n") }
-        Set-Pr $arg $spec.Title $body
+        Send-Pr $arg $spec.Title $body
     }
     'notes' {
         Assert-Number
@@ -184,9 +184,9 @@ switch ($cmd) {
             exit 0
         }
         $title = [string](gh api "repos/{owner}/{repo}/pulls/$arg" --jq .title 2>$null)
-        if ($LASTEXITCODE -ne 0) { Stop-With "cannot read PR $arg" }
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "cannot read PR $arg" }
         $spec = Get-SpecPart (Get-Body $arg)
-        Set-Pr $arg $title (($spec -join "`n") + "`n`n$marker`n" + ($notes -join "`n"))
+        Send-Pr $arg $title (($spec -join "`n") + "`n`n$marker`n" + ($notes -join "`n"))
     }
     'ready' {
         Assert-Number
@@ -195,13 +195,13 @@ switch ($cmd) {
         if ($LASTEXITCODE -ne 0) {
             if ((Join-Line $out) -match 'GraphQL') {
                 $out = gh api -X POST "repos/{owner}/{repo}/pulls/$arg/ccr/ready_for_review" 2>&1
-                if ($LASTEXITCODE -ne 0) { Stop-With "marking PR $arg ready failed: $(Join-Line $out)" }
+                if ($LASTEXITCODE -ne 0) { Exit-WithError "marking PR $arg ready failed: $(Join-Line $out)" }
             } else {
-                Stop-With "marking PR $arg ready failed: $(Join-Line $out)"
+                Exit-WithError "marking PR $arg ready failed: $(Join-Line $out)"
             }
         }
         Write-Output (Get-PrLine $arg)
     }
-    default { Stop-With 'usage: pr open|view|edit|notes|ready|queue ...' }
+    default { Exit-WithError 'usage: pr open|view|edit|notes|ready|queue ...' }
 }
 exit 0

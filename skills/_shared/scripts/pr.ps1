@@ -101,7 +101,7 @@ function Assert-Number {
 }
 $apiVersion = 'X-GitHub-Api-Version: 2026-03-10'
 # Open PRs as "number<TAB>state<TAB>base<TAB>head" lines. $Query: number, base=<b>, or head=<b>.
-function Get-Prs([string]$Query) {
+function Get-PrRow([string]$Query) {
     if ($offline) {
         $f = Join-Path $env:WHETSTONE_FIXTURES 'stack-prs.tsv'
         if (-not (Test-Path $f)) { return @() }
@@ -267,18 +267,18 @@ switch ($cmd) {
     'restack' {
         Assert-Number
         if (@(git status --porcelain).Count -gt 0) { Exit-WithError 'the worktree has uncommitted changes; commit or stash them first' }
-        $first = @(Get-Prs $arg)
+        $first = @(Get-PrRow $arg)
         if ($first.Count -eq 0) { Exit-WithError "cannot read PR $arg" }
         $first = [string]$first[0]
         if ($first.Split("`t")[1] -ne 'open') { Exit-WithError "PR $arg is not open" }
         $lower = $first.Split("`t")[2]
         # PR $arg merges its base only when that base is another open PR's head.
-        if (@(Get-Prs "head=$lower").Count -eq 0) { $lower = '' }
+        if (@(Get-PrRow "head=$lower").Count -eq 0) { $lower = '' }
         # The chain from PR $arg up: each next PR targets the head of the one before.
         $chain = @($first)
         $head = $first.Split("`t")[3]
         while ($true) {
-            $above = @(Get-Prs "base=$head")
+            $above = @(Get-PrRow "base=$head")
             if ($above.Count -eq 0) { break }
             if ($above.Count -gt 1) { Exit-WithError "more than one open PR targets $head; a stack is a straight chain" }
             $chain += [string]$above[0]

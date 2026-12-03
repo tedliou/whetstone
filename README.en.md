@@ -52,12 +52,19 @@ Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/wh
 | implement | The spec's branch checked out, each ticket built in order, one commit each, pushed |
 | deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
 
-The run decisions (base and branches, which specs, mark ready) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
+The run decisions (base and branches, which specs, mark ready, who builds) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
 
 ### One spec
 
 ```
 specify -> draft PR -> implement (this session) -> deliver -> ready
+```
+
+To keep this session free (for example to plan the next feature), choose a subagent builder in specify, or run `/implement <PR number> subagent`. The subagent builds in its own worktree through deliver and ends with `READY`, `DRAFT`, or `BLOCKED`; this session asks you a `BLOCKED` question and passes the answer on.
+
+```
+implement 12 subagent
+  └─ subagent #12 (worktree) -> build -> deliver -> ready
 ```
 
 ### Several specs
@@ -71,7 +78,12 @@ implement 12 13 14
   └─ #14 depends on #12: run /implement 14 after #12 is merged
 ```
 
-You can also open worktrees yourself, or dispatch local background sessions with `claude agents`, each running `/implement <PR number>`. Progress lives in git: one commit per ticket with a `Refs: T<n>` footer.
+You can also open separate sessions yourself, each running `/implement <PR number>`. This suits watching a spec in another window or on another machine, and answering questions along the way:
+
+- Terminal: `claude --worktree <name>`, then `/implement <PR number>`.
+- Agent view: enter `/implement <PR number>` in the dispatch input. Background sessions commit, push, and may open a draft PR on their own by default; the spec's PR already exists, so say in the prompt that whetstone manages the PR.
+
+Progress lives in git: one commit per ticket with a `Refs: T<n>` footer, so any session picks up where the last one stopped.
 
 ## Skills
 
@@ -81,7 +93,7 @@ Start any of them with `/name`; Claude also invokes them when they fit:
 |---|---|
 | [align](skills/align/SKILL.md) | Question a plan until it is clear, direction before details |
 | [specify](skills/specify/SKILL.md) | Write the outcome as one or more specs with tickets, each a draft PR |
-| [implement](skills/implement/SKILL.md) | Build each ticket test first on the spec's branch; several specs run in parallel subagents |
+| [implement](skills/implement/SKILL.md) | Build each ticket test first on the spec's branch; several specs, or `subagent`, go to subagents |
 | [deliver](skills/deliver/SKILL.md) | Run checks and inspect, update the PR, mark it ready once CI passes |
 | [inspect](skills/inspect/SKILL.md) | Check a range of changes with the built-in `/code-review`, and against the spec with a subagent, reported separately |
 | [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |

@@ -52,12 +52,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | implement | 切到 spec 的分支，依序實作每張票，每張票一個 commit 並 push |
 | deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
-執行決定（base 與分支、跑哪些 spec、是否自動轉 ready）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
+執行決定（base 與分支、跑哪些 spec、是否自動轉 ready、由誰實作）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
 ### 一份 spec
 
 ```
 specify -> draft PR -> implement (這個 session) -> deliver -> ready
+```
+
+想讓這個 session 空出來（例如接著規劃下一個功能），在 specify 時選擇交給子代理，或執行 `/implement <PR 編號> subagent`。子代理在自己的 worktree 實作到 deliver，結束時回報 `READY`、`DRAFT` 或 `BLOCKED`；`BLOCKED` 的問題由這個 session 問你，再把答案轉給子代理。
+
+```
+implement 12 subagent
+  └─ 子代理 #12 (worktree) -> 實作 -> deliver -> ready
 ```
 
 ### 多份 spec
@@ -71,7 +78,12 @@ implement 12 13 14
   └─ #14 依賴 #12：等 #12 merge 後再執行 /implement 14
 ```
 
-也可以自己開 worktree，或用 `claude agents` 派出背景 session，各自執行 `/implement <PR 編號>`。進度記在 git：每張票一個帶 `Refs: T<n>` 的 commit。
+也可以自己開獨立 session，各自執行 `/implement <PR 編號>`，適合想在另一個視窗或另一台機器盯著、中途要回答問題的時候：
+
+- 終端機：`claude --worktree <名稱>`，進去後執行 `/implement <PR 編號>`。
+- agent view：在派工輸入框輸入 `/implement <PR 編號>`。背景 session 預設會自己 commit、push，必要時開 draft PR；spec 的 PR 已經存在，所以 prompt 裡請說明 PR 由 whetstone 管理，不要另開。
+
+進度記在 git：每張票一個帶 `Refs: T<n>` 的 commit，所以任何 session 都能從上次停下的地方接著做。
 
 ## Skill 清單
 
@@ -81,7 +93,7 @@ implement 12 13 14
 |---|---|
 | [align](skills/align/SKILL.md) | 用提問把計畫問清楚，先方向後細節 |
 | [specify](skills/specify/SKILL.md) | 把結論寫成一或多份 spec 與票，各開成 draft PR |
-| [implement](skills/implement/SKILL.md) | 在 spec 的分支上依序實作每張票，先寫測試；多份 spec 時平行派給子代理 |
+| [implement](skills/implement/SKILL.md) | 在 spec 的分支上依序實作每張票，先寫測試；多份 spec 或加上 `subagent` 時派給子代理 |
 | [deliver](skills/deliver/SKILL.md) | 跑檢查與 inspect，更新 PR，CI 通過後轉成 ready |
 | [inspect](skills/inspect/SKILL.md) | 用內建 `/code-review` 查程式碼、用子代理對照 spec，兩個軸分開回報 |
 | [commit](skills/commit/SKILL.md) | 只 stage 本次變更，寫 Conventional Commits 訊息 |

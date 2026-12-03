@@ -27,7 +27,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
    - the [run decisions](../_shared/workflow.md#run-decisions).
    Iterate on whatever the user changes.
 5. For each spec, write it from [templates/spec.md](../_shared/templates/spec.md) and run `pr open <branch> <base>` with it on stdin. Open a spec before the ones that depend on it, so their Depends on can name its PR number.
-6. Report the PR links. If this conversation is already long, suggest `/clear` and then `/implement <PR numbers>`, since the PRs carry everything. Otherwise invoke implement with the PR numbers.
+6. Report the PR links. If this conversation is already long, suggest `/clear` and then `/implement <PR numbers>`, since the PRs carry everything; add `subagent` to that command when the Builder decision is a subagent. Otherwise invoke implement with the PR numbers, and `subagent` when that was the decision.
 
 With `proposal` in the argument (architect or gate calling on their own), skip step 4: decide the split by the rules below, open each spec with `pr open <branch> <base> proposal`, and only report the links. Nothing builds a proposal until the user removes its label.
 

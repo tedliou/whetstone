@@ -1,0 +1,8 @@
+restack	21	none
+restack	22	conflict	f.txt
+exit 0
+head feat/a
+feat/a 5d60d17
+feat/b 6490389
+feat/c ba32bc2
+main 02c3ba6

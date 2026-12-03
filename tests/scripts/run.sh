@@ -86,4 +86,97 @@ WHETSTONE_FIXTURES="$(native "$here/fixtures/ci")" check "ci-wait" "$here/expect
 check "ci-wait bad arg" "" ci-wait abc
 check "ci-facts" "" ci-facts
 
+check "pr stack check" "" pr stack
+check "pr stack" "" pr stack 21 22 23
+check "pr stack too many" "" pr stack 1 2 3 4
+check "pr stack bad number" "" pr stack 1 x
+
+# restack runs real git against a local bare origin; PRs come from a fixture.
+# Each shell gets a fresh copy of the same setup, and fixed dates keep SHAs equal.
+export GIT_AUTHOR_DATE="2026-01-01T00:00:00Z" GIT_COMMITTER_DATE="2026-01-01T00:00:00Z"
+g() { git -c user.email=t@example.com -c user.name=test -c commit.gpgsign=false "$@"; }
+# setup_stack <dir>: origin with main, feat/a (PR 21, base main), feat/b (PR 22,
+# base feat/a), feat/c (PR 23, base feat/b); a work clone on feat/a.
+setup_stack() {
+    rm -rf "$1"; mkdir -p "$1"
+    git init -q --bare -b main "$1/origin.git"
+    git init -q -b main "$1/work"
+    (
+        cd "$1/work" || exit 1
+        git config user.email t@example.com; git config user.name test; git config commit.gpgsign false
+        git config core.autocrlf false
+        git remote add origin "$(native "$1/origin.git")"
+        printf 'base\n' > f.txt; git add f.txt; git commit -q -m init
+        git switch -q -c feat/a; printf 'a\n' > a.txt; git add a.txt; git commit -q -m "feat: a"
+        git switch -q -c feat/b; printf 'b\n' > b.txt; git add b.txt; git commit -q -m "feat: b"
+        git switch -q -c feat/c; printf 'c\n' > c.txt; git add c.txt; git commit -q -m "feat: c"
+        git push -q origin main feat/a feat/b feat/c
+        git switch -q feat/a
+    )
+    printf '21\topen\tmain\tfeat/a\n22\topen\tfeat/a\tfeat/b\n23\topen\tfeat/b\tfeat/c\n' > "$1/stack-prs.tsv"
+}
+# A second clone that changes origin the way a reviewer or GitHub would.
+other() { rm -rf "$1/other"; git clone -q "$(native "$1/origin.git")" "$1/other"; }
+case_merge() {  # a review fix on feat/a: restack 21 merges it into feat/b and feat/c
+    setup_stack "$1"
+    ( cd "$1/work" && printf 'a2\n' > a.txt && git commit -q -am "fix: a" && git push -q origin feat/a )
+}
+case_synced() { # feat/a was squash-merged; GitHub rebased feat/b and feat/c onto main
+    setup_stack "$1"; other "$1"
+    (
+        cd "$1/other" || exit 1
+        git switch -q main; git merge -q --squash origin/feat/a; g commit -q -m "feat: a (#21)"
+        git switch -q -c feat/b origin/feat/b; g rebase -q main
+        git switch -q -c feat/c origin/feat/c; g rebase -q feat/b
+        git push -q --force origin main feat/b feat/c
+    )
+    printf '21\tclosed\tmain\tfeat/a\n22\topen\tmain\tfeat/b\n23\topen\tfeat/b\tfeat/c\n' > "$1/stack-prs.tsv"
+}
+case_unpushed() { # like case_synced, but local feat/c has a commit never pushed
+    case_synced "$1"
+    ( cd "$1/work" && git switch -q feat/c && printf 'c2\n' > c.txt && git commit -q -am "feat: c2" && git switch -q feat/a )
+}
+case_conflict() { # a fix on feat/a and a change on feat/b touch the same line
+    setup_stack "$1"
+    (
+        cd "$1/work" || exit 1
+        git switch -q feat/b; printf 'from b\n' > f.txt; git commit -q -am "feat: b edits f"; git push -q origin feat/b
+        git switch -q feat/a; printf 'from a\n' > f.txt; git commit -q -am "fix: a edits f"; git push -q origin feat/a
+    )
+}
+# check_restack <label> <expected> <case> <pr>: runs restack in a fresh setup per
+# shell, then prints where HEAD is and each local branch, so a run that leaves
+# the clone somewhere else fails too.
+check_restack() {
+    label="$1"; expected="$2"; setup="$3"; num="$4"
+    for sh in bash $shells; do
+        d="$tmp/restack-$sh"
+        "$setup" "$d" >/dev/null 2>&1
+        (
+            cd "$d/work" || exit 1
+            fx="$(native "$d")"
+            if [ "$sh" = bash ]; then
+                WHETSTONE_FIXTURES="$fx" bash "$scripts/pr.sh" restack "$num" < /dev/null 2>&1
+            else
+                WHETSTONE_FIXTURES="$fx" "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/pr.ps1")" restack "$num" < /dev/null 2>&1
+            fi
+            echo "exit $?"
+            echo "head $(git branch --show-current)"
+            git for-each-ref --format='%(refname:short) %(objectname:short=7)' refs/heads
+        ) | normalize > "$tmp/out.$sh"
+        if [ "$sh" = bash ]; then
+            if [ -n "$expected" ] && ! diff -u "$expected" "$tmp/out.bash"; then
+                echo "FAIL $label: bash output differs from $(basename "$expected")"; fail=1
+            fi
+        elif ! diff -u "$tmp/out.bash" "$tmp/out.$sh"; then
+            echo "FAIL $label: $sh output differs from bash"; fail=1
+        fi
+    done
+    echo "ran $label"
+}
+check_restack "pr restack merge" "$here/expected-restack-merge.txt" case_merge 21
+check_restack "pr restack synced" "$here/expected-restack-synced.txt" case_synced 22
+check_restack "pr restack unpushed" "$here/expected-restack-unpushed.txt" case_unpushed 22
+check_restack "pr restack conflict" "$here/expected-restack-conflict.txt" case_conflict 21
+
 exit $fail

@@ -1,0 +1,7 @@
+error	local feat/c has commits that were never pushed; push them, then run restack again
+exit 1
+head feat/a
+feat/a 8001f2a
+feat/b 1a3aa44
+feat/c f45173d
+main 02c3ba6

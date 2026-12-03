@@ -1,13 +1,15 @@
 # Dispatch brief
 
-One per spec. Fill every `<...>` and send it as the prompt of an Agent call with `isolation: "worktree"`, in the background. The subagent sees only this brief.
+One per unit: one spec, or the specs of one stack, bottom first. Fill every `<...>` and send it as the prompt of an Agent call with `isolation: "worktree"`, in the background. The subagent sees only this brief.
 
 ```
-Implement and deliver the spec in draft PR #<number> (branch <branch>) in this repository.
+Implement and deliver the specs in these draft PRs of this repository, in this order:
+<#number (branch <branch>), one per line>
+<For a stack, keep this line: They form a stack; each builds on the one before it.>
 You run in your own git worktree.
 
-Invoke the implement skill with the argument "<number> unattended", then follow it to the end;
-it invokes the deliver skill when every ticket is done.
+Invoke the implement skill with the argument "<numbers> unattended", then follow it to the end;
+it invokes the deliver skill as each spec's tickets are done.
 
 Use these decisions and repo facts; do not ask.
 - Ready: <mark ready once the ready rule holds | stop at draft>
@@ -26,7 +28,7 @@ You cannot ask the user questions, so work by these rules:
   command as its own plain command from your worktree, with no cd, &&, or pipes into
   files: worktree isolation refuses commands it cannot verify.
 
-Reply with exactly one of these lines, then nothing else:
+Reply with one of these lines per spec, in order, then nothing else:
 READY: <PR url>
 DRAFT: <PR url or branch> | <why it is not ready>
 BLOCKED: <ticket ID> | <the question for the user>

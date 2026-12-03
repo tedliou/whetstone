@@ -12,12 +12,19 @@
 #   pr.sh edit <number>           spec on stdin; replaces the spec, keeps the notes
 #   pr.sh notes <number>          notes on stdin; replaces the notes, keeps the spec
 #   pr.sh ready <number>          marks the PR ready for review
+#   pr.sh stack                   prints whether GitHub's native stacked PRs work here
+#   pr.sh stack <n> <n> [<n>]     links 2 or 3 PRs, bottom first, into a native stack
+#   pr.sh restack <number>        merges each stack layer below into the one above,
+#                                 from this PR up; aligns local branches with origin
 # Output: "pr <number> <state> <base> <head> <url>", state one of draft, open,
 # merged, closed; "pr none" when view finds nothing. Errors: "error <how to fix>",
 # exit 1. GitHub calls are REST (gh api) only, except ready, which tries
 # gh pr ready and then the REST route Claude Code cloud sessions offer.
-# Test hook: WHETSTONE_OFFLINE=1 makes open, edit, notes, and ready print what
-# they would do, and view read $WHETSTONE_FIXTURES/pr-view.tsv and pr-body.md.
+# restack never rebases and never force-pushes: it merges and pushes normally.
+# Test hook: WHETSTONE_OFFLINE=1 makes open, edit, notes, ready, and stack print
+# what they would do, view read $WHETSTONE_FIXTURES/pr-view.tsv and pr-body.md,
+# and restack read PRs from $WHETSTONE_FIXTURES/stack-prs.tsv (number, state,
+# base, head) while still running git against origin.
 set -u
 export LC_ALL=C
 marker='<!-- whetstone:notes -->'
@@ -64,6 +71,32 @@ patch_pr() {
 }
 need_number() {
     case "$arg" in ''|*[!0-9]*) fail "usage: pr $cmd <number>" ;; esac
+}
+api_version='X-GitHub-Api-Version: 2026-03-10'
+# Open PRs as "number<TAB>state<TAB>base<TAB>head" lines. $1: number, base=<b>, or head=<b>.
+prs() {
+    if [ -n "$offline" ]; then
+        f="${WHETSTONE_FIXTURES:-}/stack-prs.tsv"
+        [ -f "$f" ] || return 0
+        tr -d '\r' < "$f" | awk -F '\t' -v q="$1" '
+            q ~ /^base=/ { if ($2 == "open" && $3 == substr(q, 6)) print; next }
+            q ~ /^head=/ { if ($2 == "open" && $4 == substr(q, 6)) print; next }
+            $1 == q { print }'
+        return 0
+    fi
+    jq_line='[.number, .state, .base.ref, .head.ref] | @tsv'
+    case "$1" in
+        base=*) gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100&base=${1#base=}" --jq ".[] | $jq_line" 2>/dev/null ;;
+        head=*) gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100&head={owner}:${1#head=}" --jq ".[] | $jq_line" 2>/dev/null ;;
+        *) gh api "repos/{owner}/{repo}/pulls/$1" --jq "$jq_line" 2>/dev/null ;;
+    esac
+}
+# Commits on local branch $1 that origin never had: not reachable from any value
+# its remote-tracking ref has held (the reflog), so a rewrite on GitHub is not one.
+unpushed() {
+    seen="$(git reflog show --format=%H "refs/remotes/origin/$1" 2>/dev/null; git rev-parse -q --verify "refs/remotes/origin/$1")"
+    # shellcheck disable=SC2086
+    git rev-list "refs/heads/$1" --not $seen 2>/dev/null | head -n 1
 }
 
 case "$cmd" in
@@ -173,8 +206,107 @@ ready)
     fi
     pr_line "$arg"
     ;;
+stack)
+    shift
+    if [ $# -eq 0 ]; then
+        if [ -n "$offline" ]; then
+            printf 'would\tstack\tcheck\n'
+            exit 0
+        fi
+        if out="$(gh api -H "$api_version" "repos/{owner}/{repo}/stacks?per_page=1" 2>&1)"; then
+            printf 'stack\tavailable\n'
+        else
+            printf 'stack\tunavailable\t%s\n' "$(oneline "$out")"
+        fi
+        exit 0
+    fi
+    [ $# -le 3 ] && [ $# -ge 2 ] || fail 'a stack has 2 or 3 PRs: pr stack <bottom> <next> [<top>]'
+    for n in "$@"; do
+        case "$n" in ''|*[!0-9]*) fail 'usage: pr stack <bottom> <next> [<top>], PR numbers' ;; esac
+    done
+    list="$(printf '%s,' "$@" | sed 's/,$//')"
+    if [ -n "$offline" ]; then
+        printf 'would\tstack\t%s\n' "$list"
+        exit 0
+    fi
+    out="$(printf '{"pull_requests":[%s]}\n' "$list" | gh api -X POST -H "$api_version" "repos/{owner}/{repo}/stacks" --input - --jq .number 2>&1)" ||
+        fail "linking the stack failed: $(oneline "$out"). Each PR's base must be the head branch of the one before it"
+    printf 'stack\t%s\t%s\n' "$out" "$list"
+    ;;
+restack)
+    need_number
+    [ -z "$(git status --porcelain)" ] || fail 'the worktree has uncommitted changes; commit or stash them first'
+    first="$(prs "$arg")"
+    [ -n "$first" ] || fail "cannot read PR $arg"
+    [ "$(printf '%s' "$first" | cut -f 2)" = open ] || fail "PR $arg is not open"
+    lower="$(printf '%s' "$first" | cut -f 3)"
+    # PR $arg merges its base only when that base is another open PR's head.
+    [ -n "$(prs "head=$lower")" ] || lower=""
+    # The chain from PR $arg up: each next PR targets the head of the one before.
+    chain="$first"
+    head="$(printf '%s' "$first" | cut -f 4)"
+    while :; do
+        above="$(prs "base=$head")"
+        [ -n "$above" ] || break
+        [ "$(printf '%s\n' "$above" | wc -l | tr -d ' ')" -eq 1 ] ||
+            fail "more than one open PR targets $head; a stack is a straight chain"
+        chain="$chain
+$above"
+        head="$(printf '%s' "$above" | cut -f 4)"
+    done
+    branches="$(printf '%s\n' "$chain" | cut -f 4)"
+    # shellcheck disable=SC2086
+    out="$(git fetch -q origin $lower $branches 2>&1)" || fail "git fetch failed: $(oneline "$out")"
+    orig="$(git branch --show-current)"
+    [ -n "$orig" ] || orig="$(git rev-parse HEAD)"
+    # Align each local branch with origin unless it holds commits origin never had.
+    # Check every branch first, so an error changes nothing.
+    for b in $branches; do
+        git rev-parse -q --verify "refs/heads/$b" >/dev/null || continue
+        [ -z "$(unpushed "$b")" ] || fail "local $b has commits that were never pushed; push them, then run restack again"
+    done
+    synced=""
+    for b in $branches; do
+        if ! git rev-parse -q --verify "refs/heads/$b" >/dev/null; then
+            git branch -q "$b" "origin/$b" || fail "cannot create local branch $b"
+            continue
+        fi
+        [ "$(git rev-parse "refs/heads/$b")" = "$(git rev-parse "origin/$b")" ] && continue
+        if [ "$b" = "$(git branch --show-current)" ]; then
+            git reset -q --hard "origin/$b" || fail "cannot align $b with origin"
+        else
+            out="$(git branch -f "$b" "origin/$b" 2>&1)" ||
+                fail "cannot align $b with origin, probably checked out in another worktree: $(oneline "$out")"
+        fi
+        synced="$synced $b "
+    done
+    # Merge each layer's lower branch into it, bottom up, and push normally.
+    back() { [ "$(git branch --show-current)" = "$orig" ] || git switch -q "$orig" 2>/dev/null || git checkout -q "$orig"; }
+    tab="$(printf '\t')"
+    while IFS="$tab" read -r num _ base b; do
+        result=none
+        case "$synced" in *" $b "*) result=synced ;; esac
+        if { [ "$num" != "$arg" ] || [ -n "$lower" ]; } && ! git merge-base --is-ancestor "origin/$base" "refs/heads/$b"; then
+            out="$(git switch -q "$b" 2>&1)" || { back; fail "cannot switch to $b, probably checked out in another worktree: $(oneline "$out")"; }
+            if ! out="$(git merge -q --no-edit -m "chore(stack): merge $base" "origin/$base" 2>&1)"; then
+                files="$(git diff --name-only --diff-filter=U | tr '\n' ' ' | sed 's/ $//')"
+                git merge --abort 2>/dev/null
+                back
+                [ -n "$files" ] || fail "merging $base into $b failed: $(oneline "$out")"
+                printf 'restack\t%s\tconflict\t%s\n' "$num" "$files"
+                exit 0
+            fi
+            out="$(git push -q origin "$b" 2>&1)" || { back; fail "git push $b failed: $(oneline "$out")"; }
+            result="merged$tab$(git rev-parse --short=7 HEAD)"
+        fi
+        printf 'restack\t%s\t%s\n' "$num" "$result"
+    done <<EOF
+$chain
+EOF
+    back
+    ;;
 *)
-    fail 'usage: pr open|view|edit|notes|ready|queue ...'
+    fail 'usage: pr open|view|edit|notes|ready|queue|stack|restack ...'
     ;;
 esac
 exit 0

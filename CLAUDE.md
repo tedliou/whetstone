@@ -33,6 +33,7 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 | base | The branch PRs target. (base) |
 | slug | A spec's kebab-case name; names its branch. (slug) |
 | size | What a test needs to run: small, medium, or large. (size) |
+| stack | Two or three specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. (stack) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 

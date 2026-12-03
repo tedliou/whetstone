@@ -52,7 +52,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | implement | 切到 spec 的分支，依序實作每張票，每張票一個 commit 並 push |
 | deliver | 跑完整檢查與 inspect 並修正，在背景等 CI，CI 失敗先判斷原因再修，通過後轉成 ready |
 
-執行決定（base 與分支、跑哪些 spec、是否自動轉 ready、由誰實作）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
+執行決定（base 與分支、跑哪些 spec、有相依時是否疊成 stack、是否自動轉 ready、由誰實作）在 specify 開 PR 前一次問完，之後 implement 接 deliver 一路做完，不再停下來問。
 
 ### 一份 spec
 
@@ -77,6 +77,24 @@ implement 12 13 14
   ├─ 子代理 #13 (worktree) -> 實作 -> deliver -> ready
   └─ #14 依賴 #12：等 #12 merge 後再執行 /implement 14
 ```
+
+### Stack
+
+有相依的 spec 通常要等前一份 merge 才開工。若前一份的 review 要等，可以在 specify 時選擇疊成 stack：最多三份 spec 排成一直線，每份的 PR 指向下面那份的分支，並用 GitHub 原生的 [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) 連起來。上層不必等下層 merge 就能開工。
+
+```
+main
+ └─ #21 export-core  (base main)
+     └─ #22 export-csv (base export-core)
+         └─ #23 export-ui (base export-csv)
+implement 21 22 23 -> 依序實作，各自 deliver -> 三個 PR 都 ready
+你在 GitHub 由下往上 merge；GitHub 會自動把下一層改指向 main
+```
+
+- 下層 review 後又加了 commit，執行 `/deliver <下層>`，它會用 merge 把新 commit 帶進上面各層，不 rebase、不 force-push。
+- GitHub 不允許先 merge 上層，所以每一層都可以先轉成 ready。
+- 底層 merge 後，GitHub 會在伺服器端 rebase 上面各層。這些 commit 是否簽章，GitHub 文件說法不一，實測沒有簽章；專案若要求簽章，請留意。
+- 樹狀相依、GitHub Enterprise Server，或 stack 連不起來時，照舊等前一份 merge。
 
 也可以自己開獨立 session，各自執行 `/implement <PR 編號>`，適合想在另一個視窗或另一台機器盯著、中途要回答問題的時候：
 

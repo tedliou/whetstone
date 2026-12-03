@@ -12,8 +12,9 @@ The single source for specs, decisions, branches, commits, PRs, questions, and o
 | base | The branch PRs target, such as `main` or `dev`. |
 | slug | A spec's kebab-case name. It names the branch. |
 | size | What a test needs to run. small: one process, no network, disk, or sleep. medium: this machine only, with a stand-in or container the test starts itself. large: anything beyond, such as deployed services or a browser against a real stack. |
+| stack | Two or three specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. |
 
-Use these words and no synonyms (not slice, task, story, PRD). In Traditional Chinese output, ticket is 票; spec, seam, base, slug, and size stay in English.
+Use these words and no synonyms (not slice, task, story, PRD). In Traditional Chinese output, ticket is 票; spec, seam, base, slug, size, and stack stay in English.
 
 ## Specs live in draft PRs
 
@@ -47,22 +48,35 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 
 ## Run decisions
 
-Four decisions cover a whole run from implement to a ready PR. Specify asks them once, together with the split, before it opens the PRs. Implement never asks them again: it uses what this conversation settled, else the defaults, so a scheduled `/implement all` runs straight through.
+Five decisions cover a whole run from implement to a ready PR. Specify asks them once, together with the split, before it opens the PRs. Implement never asks them again: it uses what this conversation settled, else the defaults, so a scheduled `/implement all` runs straight through.
 
 | Decision | Options |
 |---|---|
 | Base and branches | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
 | Specs to run now | Which PRs implement takes next. Several independent specs run in parallel, one subagent each. |
 | Ready | Mark the PR ready on its own once the ready rule below holds (default), or stop at draft. |
-| Builder | Who builds a single spec: this session (default), or a subagent in its own worktree, so this session stays free for other work. Several specs always go to subagents, one each. |
+| Dependent specs | Ask only when the split has a spec that depends on another and `pr stack` prints `stack available`. Wait for the merge (default), or stack them (see [Stacks](#stacks)). |
+| Builder | Who builds a single spec or one stack: this session (default), or a subagent in its own worktree, so this session stays free for other work. Several specs always go to subagents, one each. |
 
 A cleared conversation loses these decisions, so `subagent` in implement's argument also chooses the subagent builder.
 
 ## Branches
 
 - One spec gets one branch and one PR into base. `pr open` creates both, with an empty first commit, so no checkout is needed. To work on it: `git fetch origin <branch>` then `git switch <branch>`.
-- A spec whose Depends on lists another spec's PR starts only after that PR is merged, so every PR targets base directly.
+- A spec whose Depends on lists another spec's PR starts only after that PR is merged, so its PR targets base directly. In a [stack](#stacks) its PR targets the branch of the spec below instead.
 - Never force-push or rewrite pushed commits.
+
+## Stacks
+
+A stack lets a spec start before the spec it depends on is merged. It uses GitHub's native stacked pull requests (https://docs.github.com/en/pull-requests/get-started/about-stacked-prs): GitHub merges a stack only from the bottom up, runs the base branch's PR checks on every layer, and after the bottom merges it moves the next PR onto the base and rewrites the layers above on its own.
+
+- Shape: a straight chain of two or three specs, one spec per layer. A spec with more than one unmerged Depends on, or two specs on the same one, is a tree: those wait for the merge instead.
+- Open: specify opens the PRs bottom first, each with the branch of the spec below as its base, then links them with `pr stack <bottom> <next> [<top>]`. When `pr stack` prints `stack unavailable`, or linking fails, the specs wait for the merge as usual.
+- Build: the specs of one stack are built in order, by one session or one subagent. A layer starts once the layer below has every ticket done, in this run or before it (its PR is not a draft any more).
+- Keep up: `pr restack <number>` merges each layer's lower branch into it, from that PR up, and pushes normally. It never rebases or force-pushes, so the Branches rule above holds. It also moves each local branch to origin when origin was rewritten by GitHub and the local branch holds nothing unpushed. Implement runs it before a layer's first ticket; deliver runs it at the start and again after its push, so the layers above get the new commits.
+- Conflict: `restack ... conflict <files>` leaves everything as it was. Merge the lower branch into that layer yourself, resolve, run the fast checks, commit, push, and run `pr restack` again. Unattended: stop as BLOCKED with the files.
+- CI: `ci none` on a PR whose base is another spec's branch means CI did not run for it; it is not a pass.
+- Merge: the user merges the stack on GitHub, bottom first, or several layers at once from the bottom. Every layer can be marked ready, because GitHub will not merge a layer before the ones below it.
 
 ## Commits
 
@@ -93,7 +107,7 @@ Unattended: do steps 1 to 4. When the fix stays inside the ticket's Scope and mo
 
 ## Unattended mode
 
-A subagent cannot ask the user questions, and it sees only its brief. So the rules for working unattended live in the dispatch brief, [implement/briefs.md](../implement/briefs.md), which every subagent receives in full, whether it builds one spec of several or the only one. With `unattended` in their argument, implement and deliver follow that brief and never ask.
+A subagent cannot ask the user questions, and it sees only its brief. So the rules for working unattended live in the dispatch brief, [implement/briefs.md](../implement/briefs.md), which every subagent receives in full, whether it builds one spec of several, the only one, or a whole stack. With `unattended` in their argument, implement and deliver follow that brief and never ask.
 
 ## Questions
 

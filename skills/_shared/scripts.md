@@ -29,6 +29,20 @@ The one way skills read and write pull requests. Results are PR lines, `pr <numb
 | `edit <number>` | the spec | Replaces the title and spec; keeps the notes |
 | `notes <number>` | the notes | Replaces the notes, after a `<!-- whetstone:notes -->` line; keeps the spec |
 | `ready <number>` | | Marks the PR ready. Uses `gh pr ready`, and the REST route Claude Code cloud sessions offer where GitHub's GraphQL API is blocked |
+| `stack` | | Prints `stack available`, or `stack unavailable <why>`, from `GET /repos/{owner}/{repo}/stacks`. Always exits 0 |
+| `stack <n> <n> [<n>]` | | Links 2 or 3 PRs, bottom first, into a GitHub native stack (`POST /repos/{owner}/{repo}/stacks`). Each PR's base must be the head branch of the one before. Prints `stack <stack number> <n,n,...>` |
+| `restack <number>` | | For that PR and every open PR stacked above it, bottom up: moves the local branch to origin when it holds nothing origin never had (GitHub rewrites the layers above after the bottom merges), then merges the branch below into it unless it already contains it, and pushes normally. The PR's own base is merged only when it is another open PR's head. Never rebases, never force-pushes. Needs a clean worktree; returns to the branch it started on |
+
+`restack` prints one line per layer, then exits 0:
+
+```
+restack  <number>  none                 already contains the branch below
+restack  <number>  synced               local branch moved to origin; nothing to merge
+restack  <number>  merged    <sha>      merged the branch below and pushed
+restack  <number>  conflict  <files>    merge aborted, nothing pushed for this layer or those above; stops here
+```
+
+It prints `error` and exits 1, changing nothing, when the worktree has uncommitted changes, a local branch holds commits never pushed, or two open PRs target the same branch.
 
 ## ci-wait <pr number>
 
@@ -54,4 +68,4 @@ settings  auto_merge=<b> delete_branch=<b> squash_title=<value>
 workflow  <name>  <median seconds>  <failed>/<runs>     last 20 completed pull_request runs each
 ```
 
-All scripts call GitHub through `gh api` (REST), so they also work where GitHub's GraphQL API is blocked; `pr ready` is the one exception and falls back as described.
+All scripts call GitHub through `gh api` (REST), so they also work where GitHub's GraphQL API is blocked; `pr ready` is the one exception and falls back as described. The stacks endpoints are called with the header `X-GitHub-Api-Version: 2026-03-10`.

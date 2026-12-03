@@ -1,0 +1,8 @@
+restack	22	synced
+restack	23	synced
+exit 0
+head feat/a
+feat/a 8001f2a
+feat/b d451424
+feat/c 5c7b340
+main 02c3ba6

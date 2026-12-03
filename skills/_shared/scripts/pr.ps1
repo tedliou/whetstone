@@ -11,12 +11,19 @@
 #   pr.ps1 edit <number>           spec on stdin; replaces the spec, keeps the notes
 #   pr.ps1 notes <number>          notes on stdin; replaces the notes, keeps the spec
 #   pr.ps1 ready <number>          marks the PR ready for review
+#   pr.ps1 stack                   prints whether GitHub's native stacked PRs work here
+#   pr.ps1 stack <n> <n> [<n>]     links 2 or 3 PRs, bottom first, into a native stack
+#   pr.ps1 restack <number>        merges each stack layer below into the one above,
+#                                  from this PR up; aligns local branches with origin
 # Output: "pr <number> <state> <base> <head> <url>", state one of draft, open,
 # merged, closed; "pr none" when view finds nothing. Errors: "error <how to fix>",
 # exit 1. GitHub calls are REST (gh api) only, except ready, which tries
 # gh pr ready and then the REST route Claude Code cloud sessions offer.
-# Test hook: WHETSTONE_OFFLINE=1 makes open, edit, notes, and ready print what
-# they would do, and view read $env:WHETSTONE_FIXTURES/pr-view.tsv and pr-body.md.
+# restack never rebases and never force-pushes: it merges and pushes normally.
+# Test hook: WHETSTONE_OFFLINE=1 makes open, edit, notes, ready, and stack print
+# what they would do, view read $env:WHETSTONE_FIXTURES/pr-view.tsv and pr-body.md,
+# and restack read PRs from $env:WHETSTONE_FIXTURES/stack-prs.tsv (number, state,
+# base, head) while still running git against origin.
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = New-Object System.Text.UTF8Encoding $false
 
@@ -92,6 +99,44 @@ function Send-Pr([string]$Num, [string]$Title, [string]$Body) {
 function Assert-Number {
     if ($arg -notmatch '^[0-9]+$') { Exit-WithError "usage: pr $cmd <number>" }
 }
+$apiVersion = 'X-GitHub-Api-Version: 2026-03-10'
+# Open PRs as "number<TAB>state<TAB>base<TAB>head" lines. $Query: number, base=<b>, or head=<b>.
+function Get-Prs([string]$Query) {
+    if ($offline) {
+        $f = Join-Path $env:WHETSTONE_FIXTURES 'stack-prs.tsv'
+        if (-not (Test-Path $f)) { return @() }
+        $out = @()
+        foreach ($l in @(([System.IO.File]::ReadAllText($f)).Replace("`r", '') -split "`n")) {
+            if (-not $l) { continue }
+            $p = $l.Split("`t")
+            if ($Query.StartsWith('base=')) {
+                if ($p[1] -eq 'open' -and $p[2] -eq $Query.Substring(5)) { $out += $l }
+            } elseif ($Query.StartsWith('head=')) {
+                if ($p[1] -eq 'open' -and $p[3] -eq $Query.Substring(5)) { $out += $l }
+            } elseif ($p[0] -eq $Query) { $out += $l }
+        }
+        return $out
+    }
+    $jq = '[.number, .state, .base.ref, .head.ref] | @tsv'
+    if ($Query.StartsWith('base=')) {
+        return @(gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100&base=$($Query.Substring(5))" --jq ".[] | $jq" 2>$null)
+    }
+    if ($Query.StartsWith('head=')) {
+        return @(gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100&head={owner}:$($Query.Substring(5))" --jq ".[] | $jq" 2>$null)
+    }
+    return @(gh api "repos/{owner}/{repo}/pulls/$Query" --jq $jq 2>$null)
+}
+# Commits on local branch $B that origin never had: not reachable from any value
+# its remote-tracking ref has held (the reflog), so a rewrite on GitHub is not one.
+function Get-Unpushed([string]$B) {
+    $seen = @(git reflog show --format=%H "refs/remotes/origin/$B" 2>$null)
+    $seen += @(git rev-parse -q --verify "refs/remotes/origin/$B" 2>$null)
+    $seen = @($seen | Where-Object { $_ })
+    $list = @(git rev-list "refs/heads/$B" --not @seen 2>$null)
+    if ($list.Count -gt 0) { return [string]$list[0] }
+    return ''
+}
+function Get-Branch { return [string](git branch --show-current) }
 
 switch ($cmd) {
     'open' {
@@ -202,6 +247,111 @@ switch ($cmd) {
         }
         Write-Output (Get-PrLine $arg)
     }
-    default { Exit-WithError 'usage: pr open|view|edit|notes|ready|queue ...' }
+    'stack' {
+        $nums = @()
+        if ($args.Count -gt 1) { $nums = @($args[1..($args.Count - 1)] | ForEach-Object { [string]$_ }) }
+        if ($nums.Count -eq 0) {
+            if ($offline) { Write-Output "would`tstack`tcheck"; exit 0 }
+            $out = gh api -H $apiVersion "repos/{owner}/{repo}/stacks?per_page=1" 2>&1
+            if ($LASTEXITCODE -eq 0) { Write-Output "stack`tavailable" } else { Write-Output "stack`tunavailable`t$(Join-Line $out)" }
+            exit 0
+        }
+        if ($nums.Count -lt 2 -or $nums.Count -gt 3) { Exit-WithError 'a stack has 2 or 3 PRs: pr stack <bottom> <next> [<top>]' }
+        foreach ($n in $nums) { if ($n -notmatch '^[0-9]+$') { Exit-WithError 'usage: pr stack <bottom> <next> [<top>], PR numbers' } }
+        $list = $nums -join ','
+        if ($offline) { Write-Output "would`tstack`t$list"; exit 0 }
+        $out = ('{"pull_requests":[' + $list + ']}' + "`n") | gh api -X POST -H $apiVersion "repos/{owner}/{repo}/stacks" --input - --jq .number 2>&1
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "linking the stack failed: $(Join-Line $out). Each PR's base must be the head branch of the one before it" }
+        Write-Output "stack`t$(Join-Line $out)`t$list"
+    }
+    'restack' {
+        Assert-Number
+        if (@(git status --porcelain).Count -gt 0) { Exit-WithError 'the worktree has uncommitted changes; commit or stash them first' }
+        $first = @(Get-Prs $arg)
+        if ($first.Count -eq 0) { Exit-WithError "cannot read PR $arg" }
+        $first = [string]$first[0]
+        if ($first.Split("`t")[1] -ne 'open') { Exit-WithError "PR $arg is not open" }
+        $lower = $first.Split("`t")[2]
+        # PR $arg merges its base only when that base is another open PR's head.
+        if (@(Get-Prs "head=$lower").Count -eq 0) { $lower = '' }
+        # The chain from PR $arg up: each next PR targets the head of the one before.
+        $chain = @($first)
+        $head = $first.Split("`t")[3]
+        while ($true) {
+            $above = @(Get-Prs "base=$head")
+            if ($above.Count -eq 0) { break }
+            if ($above.Count -gt 1) { Exit-WithError "more than one open PR targets $head; a stack is a straight chain" }
+            $chain += [string]$above[0]
+            $head = ([string]$above[0]).Split("`t")[3]
+        }
+        $branches = @($chain | ForEach-Object { $_.Split("`t")[3] })
+        $fetch = @()
+        if ($lower) { $fetch += $lower }
+        $fetch += $branches
+        $out = git fetch -q origin @fetch 2>&1
+        if ($LASTEXITCODE -ne 0) { Exit-WithError "git fetch failed: $(Join-Line $out)" }
+        $orig = Get-Branch
+        if (-not $orig) { $orig = [string](git rev-parse HEAD) }
+        # Align each local branch with origin unless it holds commits origin never had.
+        # Check every branch first, so an error changes nothing.
+        foreach ($b in $branches) {
+            git rev-parse -q --verify "refs/heads/$b" 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) { continue }
+            if (Get-Unpushed $b) { Exit-WithError "local $b has commits that were never pushed; push them, then run restack again" }
+        }
+        $synced = @()
+        foreach ($b in $branches) {
+            git rev-parse -q --verify "refs/heads/$b" 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                git branch -q $b "origin/$b" 2>$null
+                if ($LASTEXITCODE -ne 0) { Exit-WithError "cannot create local branch $b" }
+                continue
+            }
+            if ([string](git rev-parse "refs/heads/$b") -eq [string](git rev-parse "origin/$b")) { continue }
+            if ($b -eq (Get-Branch)) {
+                git reset -q --hard "origin/$b" 2>$null
+                if ($LASTEXITCODE -ne 0) { Exit-WithError "cannot align $b with origin" }
+            } else {
+                $out = git branch -f $b "origin/$b" 2>&1
+                if ($LASTEXITCODE -ne 0) { Exit-WithError "cannot align $b with origin, probably checked out in another worktree: $(Join-Line $out)" }
+            }
+            $synced += $b
+        }
+        # Merge each layer's lower branch into it, bottom up, and push normally.
+        function Restore-Branch {
+            if ((Get-Branch) -ne $orig) {
+                git switch -q $orig 2>$null
+                if ($LASTEXITCODE -ne 0) { git checkout -q $orig 2>$null }
+            }
+        }
+        foreach ($line in $chain) {
+            $p = $line.Split("`t")
+            $num = $p[0]; $base = $p[2]; $b = $p[3]
+            $result = 'none'
+            if ($synced -contains $b) { $result = 'synced' }
+            if ($num -ne $arg -or $lower) {
+                git merge-base --is-ancestor "origin/$base" "refs/heads/$b" 2>$null
+                if ($LASTEXITCODE -ne 0) {
+                    $out = git switch -q $b 2>&1
+                    if ($LASTEXITCODE -ne 0) { Restore-Branch; Exit-WithError "cannot switch to $b, probably checked out in another worktree: $(Join-Line $out)" }
+                    $out = git merge -q --no-edit -m "chore(stack): merge $base" "origin/$base" 2>&1
+                    if ($LASTEXITCODE -ne 0) {
+                        $files = (@(git diff --name-only --diff-filter=U) -join ' ').Trim()
+                        git merge --abort 2>$null
+                        Restore-Branch
+                        if (-not $files) { Exit-WithError "merging $base into $b failed: $(Join-Line $out)" }
+                        Write-Output "restack`t$num`tconflict`t$files"
+                        exit 0
+                    }
+                    $out = git push -q origin $b 2>&1
+                    if ($LASTEXITCODE -ne 0) { Restore-Branch; Exit-WithError "git push $b failed: $(Join-Line $out)" }
+                    $result = "merged`t$([string](git rev-parse --short=7 HEAD))"
+                }
+            }
+            Write-Output "restack`t$num`t$result"
+        }
+        Restore-Branch
+    }
+    default { Exit-WithError 'usage: pr open|view|edit|notes|ready|queue|stack|restack ...' }
 }
 exit 0

@@ -2,6 +2,23 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.4.0] - 2026-12-03
+
+新增可選的 stacked PR 路線：有相依的 spec 可以疊成 GitHub 原生 stack，上層不必等下層 merge 就開工。既有指令與預設行為不變，也不 force-push。
+
+### Added
+
+- 執行決定 Dependent specs：有相依的 spec 等前一份 merge（預設），或疊成 stack。只有 GitHub 原生 stacked PR 可用時才會問。
+- stack：最多三份 spec 排成直線，每份的 PR 指向下面那份的分支，用 GitHub 原生 stacked pull requests 連起來；同一個 stack 由同一個 session 或子代理依序實作。
+- `pr stack`：檢查原生 stack 是否可用，或把 2 到 3 個 PR 連成 stack（REST `/repos/{owner}/{repo}/stacks`）。
+- `pr restack`：由下往上把每一層下面的分支 merge 進來並一般 push；底層 merge 後 GitHub 改寫上層時，本機分支若沒有未推送的 commit，就直接對齊 origin。
+- 腳本測試以本機 bare repo 當 origin，涵蓋 restack 的 merge、對齊、未推送報錯、衝突四種情況。
+
+### Changed
+
+- implement 把同一個 stack 的 spec 視為一個工作單位，依序實作；子代理的 brief 可以帶多個 PR。
+- deliver 在 stack 中開始時與 push 後執行 `pr restack`；上層的 `ci none` 不算通過。
+
 ## [0.3.0] - 2026-12-03
 
 新增可選的 sub session 路線：一份 spec 也能交給子代理實作，主 session 保持空閒。既有指令與預設行為不變。
@@ -51,6 +68,7 @@
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.4.0]: https://github.com/tedliou/whetstone/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tedliou/whetstone/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tedliou/whetstone/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tedliou/whetstone/releases/tag/v0.1.0

@@ -14,6 +14,10 @@
 - `pr restack`：由下往上把每一層下面的分支 merge 進來並一般 push；底層 merge 後 GitHub 改寫上層時，本機分支若沒有未推送的 commit，就直接對齊 origin。
 - 腳本測試以本機 bare repo 當 origin，涵蓋 restack 的 merge、對齊、未推送報錯、衝突四種情況。
 
+### Fixed
+
+- `context` 的 `done` 只沿 first parent 計算。過去從 base 或 stack 下層 merge 進來的 commit 帶有自己的 `Refs: T<n>`，會被誤算成這份 spec 已完成的票；e2e 實測時，上層的 T1 因此顯示為已完成。
+
 ### Changed
 
 - implement 把同一個 stack 的 spec 視為一個工作單位，依序實作；子代理的 brief 可以帶多個 PR。

@@ -15,7 +15,7 @@ No arguments. Always exits 0.
 | `prefix` | `<prefix> <count>/<total>` or `-` | Up to three branch-name prefixes (`feat/`) seen in merged PRs, most common first |
 | `branch` | `<name>` | `detached` when HEAD is detached |
 | `changes` | `<count>` | Uncommitted paths, untracked included |
-| `done` | `<IDs>` or `-` | Comma-separated tickets with a `Refs: T<n>` commit after the branch's opening commit (`chore: open <branch>`, made by `pr open`) |
+| `done` | `<IDs>` or `-` | Comma-separated tickets with a `Refs: T<n>` commit after the branch's opening commit (`chore: open <branch>`, made by `pr open`), following first parents only, so commits merged in from base or a lower stack layer do not count |
 
 ## pr
 

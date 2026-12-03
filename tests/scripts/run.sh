@@ -59,6 +59,13 @@ git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 git checkout -q -b feat/csv-export
 git commit -q --allow-empty -m "chore: open feat/csv-export"
 git commit -q --allow-empty -m "feat: stream rows" -m "Refs: T1"
+# A merged-in branch (a stack's lower spec, or base) brings its own Refs; they
+# are not this spec's tickets, so done stays T1.
+git checkout -q -b feat/lower main
+git commit -q --allow-empty -m "feat: lower spec" -m "Refs: T2"
+git checkout -q feat/csv-export
+git merge -q --no-ff --no-edit -m "chore(stack): merge feat/lower" feat/lower
+git branch -q -D feat/lower
 echo x > notes.txt
 
 export WHETSTONE_OFFLINE=1

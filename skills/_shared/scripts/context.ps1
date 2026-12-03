@@ -108,6 +108,8 @@ Write-Output "changes`t$($status.Count)"
 
 # Tickets done on this branch: "Refs: T<n>" commits after the spec's opening
 # commit ("chore: open <branch>", made by pr open), so no base guess is involved.
+# First parent only: commits merged in from base or a lower stack layer carry
+# their own Refs, which are not this spec's tickets.
 $doneIds = '-'
 $openSha = $null
 if ($branch -ne 'detached') {
@@ -116,7 +118,7 @@ if ($branch -ne 'detached') {
     }
 }
 if ($openSha) {
-    $ids = @(git log --format='%(trailers:key=Refs,valueonly)' "$openSha..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
+    $ids = @(git log --first-parent --format='%(trailers:key=Refs,valueonly)' "$openSha..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
     if ($ids.Count -gt 0) {
         $a = [string[]]$ids
         [Array]::Sort($a, [StringComparer]::Ordinal)

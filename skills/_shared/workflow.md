@@ -47,13 +47,16 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 
 ## Run decisions
 
-Three decisions cover a whole run from implement to a ready PR. Specify asks them once, together with the split, before it opens the PRs. Implement never asks them again: it uses what this conversation settled, else the defaults, so a scheduled `/implement all` runs straight through.
+Four decisions cover a whole run from implement to a ready PR. Specify asks them once, together with the split, before it opens the PRs. Implement never asks them again: it uses what this conversation settled, else the defaults, so a scheduled `/implement all` runs straight through.
 
 | Decision | Options |
 |---|---|
 | Base and branches | State them in the plan. Ask only when the base came from `context` source `default` or `-`, because then it is a guess. |
 | Specs to run now | Which PRs implement takes next. Several independent specs run in parallel, one subagent each. |
 | Ready | Mark the PR ready on its own once the ready rule below holds (default), or stop at draft. |
+| Builder | Who builds a single spec: this session (default), or a subagent in its own worktree, so this session stays free for other work. Several specs always go to subagents, one each. |
+
+A cleared conversation loses these decisions, so `subagent` in implement's argument also chooses the subagent builder.
 
 ## Branches
 
@@ -90,7 +93,7 @@ Unattended: do steps 1 to 4. When the fix stays inside the ticket's Scope and mo
 
 ## Unattended mode
 
-A subagent cannot ask the user questions, and it sees only its brief. So the rules for working unattended live in the dispatch brief, [implement/briefs.md](../implement/briefs.md), which every subagent receives in full. With `unattended` in their argument, implement and deliver follow that brief and never ask.
+A subagent cannot ask the user questions, and it sees only its brief. So the rules for working unattended live in the dispatch brief, [implement/briefs.md](../implement/briefs.md), which every subagent receives in full, whether it builds one spec of several or the only one. With `unattended` in their argument, implement and deliver follow that brief and never ask.
 
 ## Questions
 

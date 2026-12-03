@@ -2,6 +2,21 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.3.0] - 2026-12-03
+
+新增可選的 sub session 路線：一份 spec 也能交給子代理實作，主 session 保持空閒。既有指令與預設行為不變。
+
+### Added
+
+- 執行決定 Builder：一份 spec 由這個 session 實作（預設），或交給自己 worktree 裡的子代理。`/implement <PR 編號> subagent` 也能選擇子代理，`/clear` 之後仍然有效。
+- README 說明如何自己開獨立 session（`claude --worktree`、agent view）執行 `/implement <PR 編號>`，以及背景 session 預設的 git 行為。
+
+### Changed
+
+- implement 派工前，若目前的 worktree 在某份 spec 的分支上，先切回 base，因為 git 一次只能在一個 worktree checkout 同一個分支。
+- 子代理的回覆沒有 `READY`、`DRAFT`、`BLOCKED` 任何一行時視為 `DRAFT`，之後執行 `/implement <PR 編號>` 會從已完成的票接著做。
+- 子代理的 brief 明確要求不開 PR、不建立分支。
+
 ## [0.2.0] - 2026-12-01
 
 整套重新設計：spec 改存在 draft PR，skill 從 16 個精簡為 9 個，並支援無人值守開發。與 0.1.0 不相容。
@@ -36,5 +51,6 @@
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.3.0]: https://github.com/tedliou/whetstone/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tedliou/whetstone/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tedliou/whetstone/releases/tag/v0.1.0

@@ -1,7 +1,7 @@
 ---
 name: implement
 description: Builds spec PRs ticket by ticket, test first, one commit per ticket, in parallel subagents when there are several, then hands each to deliver. Use only to implement specs by PR number or all, or after specify; not for ad hoc coding.
-argument-hint: "[spec PR number ... | all] [unattended]"
+argument-hint: "[spec PR number ... | all] [unattended] [subagent]"
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fetch *) Bash(git switch *) Bash(git push)
 ---
 
@@ -9,7 +9,7 @@ allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*) Bash(git fet
 
 Build specs one ticket at a time, one commit per ticket. Progress lives in the `Refs: T<n>` commit footers, so a new session picks up where the last one stopped.
 
-Specs, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask.
+Specs, run decisions, branches, commits, PRs, unattended mode, and the question format: [workflow.md](../_shared/workflow.md). With `unattended` in the argument, follow the rules in the dispatch brief, [briefs.md](briefs.md), and never ask. With `subagent` in the argument, or the subagent [Builder](../_shared/workflow.md#run-decisions) settled in this conversation, a single spec is dispatched like several, so this session stays free.
 
 Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
@@ -24,15 +24,17 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 4. Use the [run decisions](../_shared/workflow.md#run-decisions) settled in this conversation, else their defaults; do not ask.
 5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 
-Then go to section 2 for several specs, or section 3 for one.
+Then go to section 2 for several specs or the subagent builder, or section 3 for one spec built here.
 
-## 2. Several specs: dispatch
+## 2. Dispatch
 
 Do no ticket work in this session; it only coordinates.
 
-1. For each spec, fill the brief in [briefs.md](briefs.md). Send all Agent calls in one message, each with `isolation: "worktree"` and in the background.
-2. When a subagent reports `BLOCKED`, ask the user its question, then send the answer to that subagent with SendMessage so it continues.
-3. When all have reported, show one table: spec, PR, result (`READY`, `DRAFT` and why, or `BLOCKED` and why). List the worktrees left behind; the user removes them after merging.
+1. Git checks a branch out in one worktree at a time, so if this worktree is on one of the spec branches, switch it to the base first (stop and ask if `context` shows uncommitted changes).
+2. For each spec, fill the brief in [briefs.md](briefs.md). Send all Agent calls in one message, each with `isolation: "worktree"` and in the background.
+3. When a subagent reports `BLOCKED`, ask the user its question, then send the answer to that subagent with SendMessage so it continues.
+4. A reply without one of the brief's result lines counts as `DRAFT`: the work so far is in the spec branch's commits, and `/implement <number>` continues from them.
+5. When all have reported, show one table: spec, PR, result (`READY`, `DRAFT` and why, or `BLOCKED` and why). List the worktrees left behind; the user removes them after merging.
 
 ## 3. One spec: branch and resume
 

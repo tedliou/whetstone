@@ -20,6 +20,8 @@ You cannot ask the user questions, so work by these rules:
   a failing check the skills' failing-checks rule says to stop on), commit and push what
   is finished and reply BLOCKED with the question.
 - Never widen a ticket's scope to get past a problem.
+- Do not open pull requests or create branches: the spec's draft PR and branch exist,
+  and the skills' pr script is the only thing that changes the PR.
 - Write files with the Edit and Write tools, never with shell redirection. Run each
   command as its own plain command from your worktree, with no cd, &&, or pipes into
   files: worktree isolation refuses commands it cannot verify.

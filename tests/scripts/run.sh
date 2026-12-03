@@ -144,6 +144,14 @@ case_conflict() { # a fix on feat/a and a change on feat/b touch the same line
         git switch -q feat/a; printf 'from a\n' > f.txt; git commit -q -am "fix: a edits f"; git push -q origin feat/a
     )
 }
+setup_case() {
+    case "$1" in
+        merge) case_merge "$2" ;;
+        synced) case_synced "$2" ;;
+        unpushed) case_unpushed "$2" ;;
+        conflict) case_conflict "$2" ;;
+    esac
+}
 # check_restack <label> <expected> <case> <pr>: runs restack in a fresh setup per
 # shell, then prints where HEAD is and each local branch, so a run that leaves
 # the clone somewhere else fails too.
@@ -151,7 +159,7 @@ check_restack() {
     label="$1"; expected="$2"; setup="$3"; num="$4"
     for sh in bash $shells; do
         d="$tmp/restack-$sh"
-        "$setup" "$d" >/dev/null 2>&1
+        setup_case "$setup" "$d" >/dev/null 2>&1
         (
             cd "$d/work" || exit 1
             fx="$(native "$d")"
@@ -174,9 +182,9 @@ check_restack() {
     done
     echo "ran $label"
 }
-check_restack "pr restack merge" "$here/expected-restack-merge.txt" case_merge 21
-check_restack "pr restack synced" "$here/expected-restack-synced.txt" case_synced 22
-check_restack "pr restack unpushed" "$here/expected-restack-unpushed.txt" case_unpushed 22
-check_restack "pr restack conflict" "$here/expected-restack-conflict.txt" case_conflict 21
+check_restack "pr restack merge" "$here/expected-restack-merge.txt" merge 21
+check_restack "pr restack synced" "$here/expected-restack-synced.txt" synced 22
+check_restack "pr restack unpushed" "$here/expected-restack-unpushed.txt" unpushed 22
+check_restack "pr restack conflict" "$here/expected-restack-conflict.txt" conflict 21
 
 exit $fail

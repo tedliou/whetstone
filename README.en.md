@@ -52,7 +52,7 @@ Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/wh
 | implement | The spec's branch checked out, each ticket built in order, one commit each, pushed |
 | deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
 
-The run decisions (base and branches, which specs, mark ready, who builds) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
+The run decisions (base and branches, which specs, whether dependent specs stack, mark ready, who builds) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
 
 ### One spec
 
@@ -77,6 +77,24 @@ implement 12 13 14
   ├─ subagent #13 (worktree) -> build -> deliver -> ready
   └─ #14 depends on #12: run /implement 14 after #12 is merged
 ```
+
+### Stack
+
+A spec that depends on another normally waits for it to merge. When that review will take a while, choose a stack in specify: up to three specs in a straight line, each PR targeting the branch of the spec below, linked with GitHub's native [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs). The upper specs start without waiting for the merge.
+
+```
+main
+ └─ #21 export-core  (base main)
+     └─ #22 export-csv (base export-core)
+         └─ #23 export-ui (base export-csv)
+implement 21 22 23 -> built in order, each delivered -> all three PRs ready
+you merge bottom first on GitHub; GitHub moves the next PR onto main
+```
+
+- When the spec below gets new commits after review, run `/deliver <that PR>`: it merges them into the specs above. It never rebases or force-pushes.
+- GitHub will not merge an upper PR before the ones below, so every layer can be marked ready.
+- After the bottom merges, GitHub rebases the layers above on its servers. GitHub's docs disagree on whether those commits are signed, and in testing they were not; mind this if your project requires signatures.
+- A tree of dependencies, GitHub Enterprise Server, or a stack that cannot be linked falls back to waiting for the merge.
 
 You can also open separate sessions yourself, each running `/implement <PR number>`. This suits watching a spec in another window or on another machine, and answering questions along the way:
 

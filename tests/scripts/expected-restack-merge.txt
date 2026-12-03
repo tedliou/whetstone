@@ -1,0 +1,12 @@
+restack	21	none
+restack	22	merged	5e26b92
+restack	23	merged	bb4e3bd
+exit 0
+head feat/a
+feat/a 913bcc2
+feat/b 5e26b92
+feat/c bb4e3bd
+main 02c3ba6
+feat/a done	T3
+feat/b done	T1
+feat/c done	T2

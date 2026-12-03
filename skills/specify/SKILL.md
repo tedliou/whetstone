@@ -20,13 +20,13 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 
 1. Run `context`. Stop if `gh` is not `ok`: a spec lives in a PR.
 2. Explore the code you have not seen yet. Use GLOSSARY.md terms and respect the ADRs in the area.
-3. Split the plan into specs and each spec into tickets (rules below). To revise an existing spec, `pr view` it, change only what moved, `pr edit` it, and stop.
+3. Split the plan into specs and each spec into tickets (rules below). When a spec depends on another, run `pr stack` with no numbers to learn whether the [stack](../_shared/workflow.md#stacks) decision can be offered. To revise an existing spec, `pr view` it, change only what moved, `pr edit` it, and stop.
 4. Ask once, in one AskUserQuestion call, with your recommendation for each:
    - the split: specs, their Depends on, and each spec's tickets table (use option previews);
    - the test seams, unless align settled them;
    - the [run decisions](../_shared/workflow.md#run-decisions).
    Iterate on whatever the user changes.
-5. For each spec, write it from [templates/spec.md](../_shared/templates/spec.md) and run `pr open <branch> <base>` with it on stdin. Open a spec before the ones that depend on it, so their Depends on can name its PR number.
+5. For each spec, write it from [templates/spec.md](../_shared/templates/spec.md) and run `pr open <branch> <base>` with it on stdin. Open a spec before the ones that depend on it, so their Depends on can name its PR number. In a stack, each spec's base is the branch of the spec below; after opening them, run `pr stack <bottom> <next> [<top>]`. If linking fails, retarget nothing: say so, and the upper specs wait for the merge.
 6. Report the PR links. If this conversation is already long, suggest `/clear` and then `/implement <PR numbers>`, since the PRs carry everything; add `subagent` to that command when the Builder decision is a subagent. Otherwise invoke implement with the PR numbers, and `subagent` when that was the decision.
 
 With `proposal` in the argument (architect or gate calling on their own), skip step 4: decide the split by the rules below, open each spec with `pr open <branch> <base> proposal`, and only report the links. Nothing builds a proposal until the user removes its label.
@@ -47,6 +47,7 @@ Into specs:
 
 - One spec is one PR, reviewed once, so keep each to about three tickets. Split a bigger plan into several specs.
 - Specs without Depends on run in parallel, so their tickets' Files must not overlap. When two would touch the same files, merge them or make one depend on the other.
+- Specs in one stack are built in order, so their Files may overlap. A stack is a straight chain of at most three specs; split a longer plan so the rest waits for a merge.
 
 Into tickets:
 

@@ -110,6 +110,9 @@ Write-Output "changes`t$($status.Count)"
 # commit ("chore: open <branch>", made by pr open), so no base guess is involved.
 # First parent only: commits merged in from base or a lower stack layer carry
 # their own Refs, which are not this spec's tickets.
+# When the bottom of a stack merges, GitHub rebases the layers above and drops
+# the empty opening commit. Then count the commits no other origin branch has,
+# leaving out branches that contain HEAD (the layers above this one).
 $doneIds = '-'
 $openSha = $null
 if ($branch -ne 'detached') {
@@ -117,13 +120,25 @@ if ($branch -ne 'detached') {
         if ($l.Length -gt 41 -and $l.Substring(41) -ceq "chore: open $branch") { $openSha = $l.Substring(0, 40); break }
     }
 }
+$ids = @()
 if ($openSha) {
     $ids = @(git log --first-parent --format='%(trailers:key=Refs,valueonly)' "$openSha..HEAD" | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
-    if ($ids.Count -gt 0) {
-        $a = [string[]]$ids
-        [Array]::Sort($a, [StringComparer]::Ordinal)
-        $doneIds = $a -join ','
+} elseif ($branch -ne 'detached' -and $branch -ne $base) {
+    $others = @()
+    foreach ($r in @(git for-each-ref --format='%(refname)' refs/remotes/origin)) {
+        if ($r -eq 'refs/remotes/origin/HEAD' -or $r -eq "refs/remotes/origin/$branch") { continue }
+        git merge-base --is-ancestor HEAD $r 2>$null
+        if ($LASTEXITCODE -eq 0) { continue }
+        $others += $r
     }
+    if ($others.Count -gt 0) {
+        $ids = @(git log --first-parent --format='%(trailers:key=Refs,valueonly)' HEAD --not @others | Where-Object { $_ -cmatch '^T[0-9]+$' } | Select-Object -Unique)
+    }
+}
+if ($ids.Count -gt 0) {
+    $a = [string[]]$ids
+    [Array]::Sort($a, [StringComparer]::Ordinal)
+    $doneIds = $a -join ','
 }
 Write-Output "done`t$doneIds"
 exit 0

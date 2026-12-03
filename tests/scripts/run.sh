@@ -114,9 +114,12 @@ setup_stack() {
         git config core.autocrlf false
         git remote add origin "$(native "$1/origin.git")"
         printf 'base\n' > f.txt; git add f.txt; git commit -q -m init
-        git switch -q -c feat/a; printf 'a\n' > a.txt; git add a.txt; git commit -q -m "feat: a"
-        git switch -q -c feat/b; printf 'b\n' > b.txt; git add b.txt; git commit -q -m "feat: b"
-        git switch -q -c feat/c; printf 'c\n' > c.txt; git add c.txt; git commit -q -m "feat: c"
+        # As pr open makes them: an empty opening commit, then a ticket each.
+        for l in a:T3 b:T1 c:T2; do
+            b="${l%%:*}"
+            git switch -q -c "feat/$b"; git commit -q --allow-empty -m "chore: open feat/$b"
+            printf '%s\n' "$b" > "$b.txt"; git add "$b.txt"; git commit -q -m "feat: $b" -m "Refs: ${l#*:}"
+        done
         git push -q origin main feat/a feat/b feat/c
         git switch -q feat/a
     )
@@ -128,13 +131,14 @@ case_merge() {  # a review fix on feat/a: restack 21 merges it into feat/b and f
     setup_stack "$1"
     ( cd "$1/work" && printf 'a2\n' > a.txt && git commit -q -am "fix: a" && git push -q origin feat/a )
 }
-case_synced() { # feat/a was squash-merged; GitHub rebased feat/b and feat/c onto main
+case_synced() { # feat/a was squash-merged; GitHub rebased feat/b and feat/c onto main,
+                # dropping their empty opening commits
     setup_stack "$1"; other "$1"
     (
         cd "$1/other" || exit 1
-        git switch -q main; git merge -q --squash origin/feat/a; g commit -q -m "feat: a (#21)"
-        git switch -q -c feat/b origin/feat/b; g rebase -q main
-        git switch -q -c feat/c origin/feat/c; g rebase -q feat/b
+        git switch -q main; git merge -q --squash origin/feat/a; g commit -q -m "feat: a (#21)" -m "Refs: T3"
+        git switch -q -c feat/b origin/feat/b; g rebase -q --no-keep-empty main
+        git switch -q -c feat/c origin/feat/c; g rebase -q --no-keep-empty feat/b
         git push -q --force origin main feat/b feat/c
     )
     printf '21\tclosed\tmain\tfeat/a\n22\topen\tmain\tfeat/b\n23\topen\tfeat/b\tfeat/c\n' > "$1/stack-prs.tsv"
@@ -178,6 +182,15 @@ check_restack() {
             echo "exit $?"
             echo "head $(git branch --show-current)"
             git for-each-ref --format='%(refname:short) %(objectname:short=7)' refs/heads
+            # Tickets context counts as done on each layer afterwards.
+            for b in feat/a feat/b feat/c; do
+                git switch -q "$b" 2>/dev/null || continue
+                if [ "$sh" = bash ]; then
+                    WHETSTONE_FIXTURES="$fx" bash "$scripts/context.sh" < /dev/null 2>&1 | grep '^done' | sed "s|^|$b |"
+                else
+                    WHETSTONE_FIXTURES="$fx" "$sh" -NoProfile -ExecutionPolicy Bypass -File "$(native "$scripts/context.ps1")" < /dev/null 2>&1 | grep '^done' | sed "s|^|$b |"
+                fi
+            done
         ) | normalize > "$tmp/out.$sh"
         if [ "$sh" = bash ]; then
             if [ -n "$expected" ] && ! diff -u "$expected" "$tmp/out.bash"; then

@@ -255,8 +255,9 @@ $above"
         head="$(printf '%s' "$above" | cut -f 4)"
     done
     branches="$(printf '%s\n' "$chain" | cut -f 4)"
+    # The first PR's base too, so context's done can tell its commits apart.
     # shellcheck disable=SC2086
-    out="$(git fetch -q origin $lower $branches 2>&1)" || fail "git fetch failed: $(oneline "$out")"
+    out="$(git fetch -q origin "$(printf '%s' "$first" | cut -f 3)" $branches 2>&1)" || fail "git fetch failed: $(oneline "$out")"
     orig="$(git branch --show-current)"
     [ -n "$orig" ] || orig="$(git rev-parse HEAD)"
     # Align each local branch with origin unless it holds commits origin never had.

@@ -17,6 +17,7 @@
 ### Fixed
 
 - `context` 的 `done` 只沿 first parent 計算。過去從 base 或 stack 下層 merge 進來的 commit 帶有自己的 `Refs: T<n>`，會被誤算成這份 spec 已完成的票；e2e 實測時，上層的 T1 因此顯示為已完成。
+- 底層合併後，GitHub 在伺服器端 rebase 上層時會丟掉 `pr open` 建立的空 commit `chore: open <branch>`，`context` 因此回報 `done -`，已完成的票會被重做。現在找不到這個 commit 時，改算其他 origin 分支都沒有的 commit（包含這個分支的上層分支除外）；`pr restack` 也會一併 fetch 第一個 PR 的 base，讓這個計算用到最新的 base。
 
 ### Changed
 

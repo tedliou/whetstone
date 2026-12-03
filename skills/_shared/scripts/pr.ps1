@@ -285,8 +285,8 @@ switch ($cmd) {
             $head = ([string]$above[0]).Split("`t")[3]
         }
         $branches = @($chain | ForEach-Object { $_.Split("`t")[3] })
-        $fetch = @()
-        if ($lower) { $fetch += $lower }
+        # The first PR's base too, so context's done can tell its commits apart.
+        $fetch = @($first.Split("`t")[2])
         $fetch += $branches
         $out = git fetch -q origin @fetch 2>&1
         if ($LASTEXITCODE -ne 0) { Exit-WithError "git fetch failed: $(Join-Line $out)" }

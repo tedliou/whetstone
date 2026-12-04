@@ -90,7 +90,7 @@ A release is a PR that bumps `version` in `.claude-plugin/plugin.json` and adds 
 3. Tag the squash commit with a lightweight tag `vX.Y.Z` (not annotated, like `v0.2.0` to `v0.5.0`) and push that one tag: `git push origin refs/tags/vX.Y.Z`.
 4. Create a GitHub Release named after the tag. Its body is the whole `CHANGELOG.md` section for that version, passed on stdin: `gh release create vX.Y.Z --title vX.Y.Z --notes-file -`.
 
-Merging does not delete the head branch. Delete a remote feature branch only with the owner's approval. Cloud sessions cannot push tags, so they stop at a green PR and hand off.
+Merging does not delete the head branch. Delete a remote feature branch only with the owner's approval. Cloud sessions cannot push tags, so they may squash-merge a green PR and then hand off tagging and the GitHub Release.
 
 ## Following upstream
 

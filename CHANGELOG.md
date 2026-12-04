@@ -2,6 +2,24 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.5.0] - 2026-12-04
+
+測試與 CI 分層：每張票只在本機跑相關檢查並 commit，deliver 在 inspect 之後 push 一次，完整測試交給 CI 跑一次。既有指令與參數不變，也不 force-push。
+
+### Added
+
+- 相關檢查（related checks）：lint、型別檢查，加上變更範圍內的測試。指令從專案的文件、manifest 與既有 script 找，找不到時用票的 Verify，不自行發明。子代理的 brief 也帶這組指令。
+- specify：runner 能選出變更檔案的測試、repo 卻沒有指令時，T0 之後的第一張票補上 `test:related`，並記在 Design。
+
+### Changed
+
+- implement 每張票只跑 Verify 與相關檢查；碰到共用核心、跨層介面、全域設定，或是依賴升級、大型重構、rename、migration 的票，改跑快檢查。開工前的快檢查基準不變。
+- implement 每張票只 commit，不 push。run 在 deliver 的 push 之前停下（BLOCKED、DRAFT、停下來問、交接）或使用者要求時才先 push，讓別的 session 能從 origin 接手。session 當掉時，未 push 的 commit 只留在原機器上。
+- deliver 的順序改為：快檢查、inspect 與修正（每個修正跑相關檢查）、push 一次、等 CI。沒有 PR CI 的 repo 改在本機跑完整檢查；`ci fail` 修好後與 `ci conflict` merge base 並跑快檢查後，都回到 push 那一步，stack 中會一併 restack。
+- Ready rule：本機快檢查與修正後的相關檢查通過、inspect 沒有未處理的 must-fix、CI 通過；CI 沒有跑的地方改為本機完整檢查通過。
+- stack：下層 push 後就開始上層的票，各層的 CI 等頂層 push 後由下往上處理；下層 CI 失敗時修好、push 並 `pr restack`，上層由自己的 CI 重新驗證。deliver 不再於開始時執行 `pr restack`，只在 push 之後執行，因為 restack 不接受有未推送 commit 的分支。
+- spec 模板的 Verify 寫只跑這張票測試的指令（測試檔路徑或相關測試指令），不寫整套測試。
+
 ## [0.4.0] - 2026-12-03
 
 新增可選的 stacked PR 路線：有相依的 spec 可以疊成 GitHub 原生 stack，上層不必等下層 merge 就開工。既有指令與預設行為不變，也不 force-push。
@@ -73,6 +91,7 @@
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.5.0]: https://github.com/tedliou/whetstone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tedliou/whetstone/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tedliou/whetstone/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tedliou/whetstone/compare/v0.1.0...v0.2.0

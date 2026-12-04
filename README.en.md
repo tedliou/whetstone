@@ -49,8 +49,8 @@ Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/wh
 |---|---|
 | align | The plan questioned until clear, ending in a table of decisions |
 | specify | One or more specs written, the split and run decisions settled in one question, each opened as a draft PR without a checkout |
-| implement | The spec's branch checked out, each ticket built in order, one commit each, pushed |
-| deliver | Full checks and inspect run and fixed, CI awaited in the background and failures triaged, PR marked ready once CI passes |
+| implement | The spec's branch checked out, each ticket built in order with the related checks only, one commit each, not pushed |
+| deliver | Fast checks and inspect run and fixed, one push, CI's full run awaited in the background and failures triaged, PR marked ready once CI passes |
 
 The run decisions (base and branches, which specs, whether dependent specs stack, mark ready, who builds) are settled once, before specify opens the PRs. implement then runs straight through deliver without stopping to ask.
 
@@ -87,10 +87,11 @@ main
  └─ #21 export-core  (base main)
      └─ #22 export-csv (base export-core)
          └─ #23 export-ui (base export-csv)
-implement 21 22 23 -> built in order, each delivered -> all three PRs ready
+implement 21 22 23 -> built in order, each layer pushed before the next starts -> CI awaited bottom first after the top push -> all three PRs ready
 you merge bottom first on GitHub; GitHub moves the next PR onto main
 ```
 
+- An upper layer does not wait for the CI of the layer below. When that CI fails, the fix is merged into the layers above, and their own CI checks them again.
 - When the spec below gets new commits after review, run `/deliver <that PR>`: it merges them into the specs above. It never rebases or force-pushes.
 - GitHub will not merge an upper PR before the ones below, so every layer can be marked ready.
 - After the bottom merges, GitHub rebases the layers above on its servers. GitHub's docs disagree on whether those commits are signed, and in testing they were not; mind this if your project requires signatures.
@@ -101,7 +102,7 @@ You can also open separate sessions yourself, each running `/implement <PR numbe
 - Terminal: `claude --worktree <name>`, then `/implement <PR number>`.
 - Agent view: enter `/implement <PR number>` in the dispatch input. Background sessions commit, push, and may open a draft PR on their own by default; the spec's PR already exists, so say in the prompt that whetstone manages the PR.
 
-Progress lives in git: one commit per ticket with a `Refs: T<n>` footer, so any session picks up where the last one stopped.
+Progress lives in git: one commit per ticket with a `Refs: T<n>` footer, so any session picks up where the last one stopped. Ticket commits are pushed by deliver; a run that stops early (BLOCKED, DRAFT, a question) pushes first, so another machine can continue. If a session crashes, unpushed commits stay on its machine.
 
 ## Skills
 
@@ -125,7 +126,7 @@ You approve the direction (specs); the rest runs on its own, and you merge.
 
 ```
 /implement all ─► builds every approved spec PR in dependency order, in parallel
-   each ticket: TDD, fast checks (design checks included), commit, push
+   each ticket: TDD, related checks, commit (pushed in deliver)
    a fix that will not converge ─► root cause ─► still stuck ─► BLOCKED, next spec
 deliver ─► ready ─► architect on the changed area, gate when needed
               └─► findings open as spec PRs labelled proposal, built only after you remove the label

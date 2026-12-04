@@ -1,6 +1,6 @@
 {
   "name": "whetstone",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "GitHub-only Claude Code skills for an align, specify, implement, deliver workflow where each spec is a draft PR, with unattended runs. Forked from mattpocock/skills.",
   "author": {
     "name": "Ted Liou",

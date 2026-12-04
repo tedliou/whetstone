@@ -52,7 +52,7 @@ The title is a Conventional Commits subject, because it becomes the PR title and
 - Scope:
   - <situation> -> <observable result>
 - Files: <directories or files expected to change>
-- Verify: <command that runs only this ticket's tests, small and medium, or ->
+- Verify: <command that runs only this ticket's tests, small and medium (test file paths or the related-tests command), or ->
 ````
 
 Add the `T0` row only when the spec has Domain changes; it applies them and needs no section of its own.

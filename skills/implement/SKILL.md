@@ -22,7 +22,7 @@ Shared scripts, output described in [scripts.md](../_shared/scripts.md):
 2. Specs: the PR numbers or branches in the argument; with `all`, the PRs `pr queue` lists; else the current branch; else ask.
 3. Run `pr view` for each to read its spec. A spec whose Depends on names a PR that is not `merged` waits: report it and leave it out of this run. Except in a [stack](../_shared/workflow.md#stacks): when the spec's base is that PR's branch, it stays in the run if that PR is in this run too or is no longer a draft.
 4. Use the [run decisions](../_shared/workflow.md#run-decisions) settled in this conversation, else their defaults; do not ask.
-5. Find the fast and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
+5. Find the related, fast, and full check commands ([repo facts](../_shared/workflow.md#repo-facts)).
 6. Group the specs into units: specs whose PR base is another spec's branch join that spec's unit, bottom first. Every other spec is a unit of its own.
 
 Then go to section 2 for several units or the subagent builder, or build the one unit here: sections 3 to 5 for each of its specs, bottom first.
@@ -34,7 +34,7 @@ Do no ticket work in this session; it only coordinates.
 1. Git checks a branch out in one worktree at a time, so if this worktree is on one of the spec branches, switch it to the base first (stop and ask if `context` shows uncommitted changes).
 2. For each unit, fill the brief in [briefs.md](briefs.md). Send all Agent calls in one message, each with `isolation: "worktree"` and in the background.
 3. When a subagent reports `BLOCKED`, ask the user its question, then send the answer to that subagent with SendMessage so it continues.
-4. A reply without one of the brief's result lines counts as `DRAFT`: the work so far is in the spec branch's commits, and `/implement <number>` continues from them.
+4. A reply without one of the brief's result lines counts as `DRAFT`: the work so far is in the spec branch's commits, pushed or only local, and `/implement <number>` on this machine continues from them.
 5. When all have reported, show one table: spec, PR, result (`READY`, `DRAFT` and why, or `BLOCKED` and why). List the worktrees left behind; the user removes them after merging.
 
 ## 3. One spec: branch and resume
@@ -50,10 +50,9 @@ Repeat until every ticket is done:
 
 1. Take the first ticket that is not done and whose Blocked by are all done. If every open ticket is blocked, report the cycle and stop.
 2. T0: write the spec's Domain changes into GLOSSARY.md and the ADR folder, following the [define](../define/SKILL.md) rules. Any other ticket: build it test first, as in [tdd.md](tdd.md), at the seams in the spec's Testing section, inside the ticket's Scope. If it needs more or a new seam, ask the user (extend the ticket, add a ticket, or drop the extra), or in unattended mode stop as BLOCKED.
-3. Run the ticket's Verify command, then the fast checks. Fix failures before committing, following [failing checks](../_shared/workflow.md#failing-checks). Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in deliver.
-4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done.
-5. `git push`, so CI runs while you continue.
+3. Run the ticket's Verify command and the related checks. Run the fast checks instead when the ticket's Files touch shared core code, an interface between layers, or global config, or when the ticket upgrades a dependency or is a large refactor, rename, or migration: its effects reach past the changed files. Fix failures before committing, following [failing checks](../_shared/workflow.md#failing-checks). Tests that need an environment this machine lacks are left to CI; note them for deliver. The full checks run once, in CI after deliver's push.
+4. Commit with the [commit](../commit/SKILL.md) skill: only this ticket's files, footer `Refs: T<n>`. This commit is what marks the ticket done. Do not push; when the run stops before deliver, push first, as the [pull request rules](../_shared/workflow.md#pull-requests) say.
 
 ## 5. Finish
 
-When every ticket is done, invoke the deliver skill with the PR number (and `unattended` when you are unattended). In a stack, then go on to the next spec of the unit. Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.
+When every ticket is done, invoke the deliver skill with the PR number (and `unattended` when you are unattended). In a stack, deliver each layer below the top through step 9, its push and the background CI wait, then go on to the next spec of the unit; after the top layer's push, finish deliver from step 10 for each layer, bottom first ([Stacks](../_shared/workflow.md#stacks)). Report a short table of ticket, status, and commit, plus anything left: blocked tickets, skipped checks, uncommitted files.

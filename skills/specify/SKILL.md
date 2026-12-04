@@ -55,6 +55,8 @@ Into tickets:
 - Each ticket fits in one fresh context window.
 - Prefactoring that makes the rest easier becomes the first ticket after T0.
 - When the repo has no test command, or the spec adds medium or large tests and the repo has no command that runs only the small ones, the first ticket after T0 adds it: the stack's standard runner and conventional script names (for example `test` for the fast checks and `test:all` for everything), recorded in Design. The project's CI is then a finding for `/gate`, not part of this spec.
+- When the runner can select the tests of changed files (for example `vitest related`, `pytest --testmon`) and the repo has no command for it, the first ticket after T0 adds `test:related`, recorded in Design. A runner that cannot gets none.
+- Verify never runs the whole suite (`npm test`, `pytest`): implement runs it after every ticket.
 - Blocked by only when a ticket truly cannot start before another is done.
 - A wide mechanical change (a rename across the codebase) goes expand, migrate, contract: add the new form beside the old, migrate callers in tickets that each stay green, then delete the old form in a ticket blocked by all of them.
 - Every Requirement is covered by at least one ticket, every Testing case by exactly one, and every Design Check by the ticket that implements its decision.

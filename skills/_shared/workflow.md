@@ -43,6 +43,7 @@ whetstone writes no config files into projects and nothing to memory. Find each 
 | base | Docs, else `context`'s `base` line. |
 | branch name | `<prefix><slug>`. The prefix comes from docs, else from a `context` `prefix` line that names this kind of change (`feat/` for a feature, `fix/` for a fix), else none. A prefix for another kind of work, such as `test/`, does not apply. |
 | fast checks | Build, lint, type-check, and the small tests. Look for the project's own split: scripts such as `test:unit`, Make targets, test markers or tags, separate CI jobs. With no split, fast checks are the full checks; say so instead of inventing one. |
+| related checks | Lint, type-check, and the tests of the changed files, with the project's own command for that from docs, manifests, or scripts (for example a `test:related` script running `vitest related <files>`, `pytest <paths>`, or `pytest --testmon`). With no such command, the ticket's Verify is the tests part; do not invent one. |
 | full checks | Everything the project's PR CI runs. Skip a check the project does not have; ask only when no test command can be found. |
 | library, tool, or API behaviour | The official docs for the version the project uses (from its lockfile or manifest), not memory. Put the URL and version in the Design reason that rests on it. |
 
@@ -72,8 +73,8 @@ A stack lets a spec start before the spec it depends on is merged. It uses GitHu
 
 - Shape: a straight chain of two or three specs, one spec per layer. A spec with more than one unmerged Depends on, or two specs on the same one, is a tree: those wait for the merge instead.
 - Open: specify opens the PRs bottom first, each with the branch of the spec below as its base, then links them with `pr stack <bottom> <next> [<top>]`. When `pr stack` prints `stack unavailable`, or linking fails, the specs wait for the merge as usual.
-- Build: the specs of one stack are built in order, by one session or one subagent. A layer starts once the layer below has every ticket done, in this run or before it (its PR is not a draft any more).
-- Keep up: `pr restack <number>` merges each layer's lower branch into it, from that PR up, and pushes normally. It never rebases or force-pushes, so the Branches rule above holds. It also moves each local branch to origin when origin was rewritten by GitHub and the local branch holds nothing unpushed. Implement runs it before a layer's first ticket; deliver runs it at the start and again after its push, so the layers above get the new commits.
+- Build: the specs of one stack are built in order, by one session or one subagent. A layer starts once the layer below has every ticket done and is pushed: in this run, once its deliver has pushed; before this run, once its PR is not a draft any more. The layers do not wait for each other's CI: after the top layer is pushed, deliver finishes each layer from its CI result, bottom first. A fix to a lower layer reaches the layers above through `pr restack`, and each layer it merged into waits for its CI again.
+- Keep up: `pr restack <number>` merges each layer's lower branch into it, from that PR up, and pushes normally. It never rebases or force-pushes, so the Branches rule above holds. It also moves each local branch to origin when origin was rewritten by GitHub and the local branch holds nothing unpushed. Implement runs it before a layer's first ticket; deliver runs it after its push, so this layer gets any new commits from below and the layers above get this layer's. It refuses a branch that holds commits never pushed, so deliver runs it only after its push.
 - Conflict: `restack ... conflict <files>` leaves everything as it was. Merge the lower branch into that layer yourself, resolve, run the fast checks, commit, push, and run `pr restack` again. Unattended: stop as BLOCKED with the files.
 - CI: `ci none` on a PR whose base is another spec's branch means CI did not run for it; it is not a pass.
 - Merge: the user merges the stack on GitHub, bottom first, or several layers at once from the bottom. Every layer can be marked ready, because GitHub will not merge a layer before the ones below it.
@@ -89,8 +90,9 @@ Message format: the [commit](../commit/SKILL.md) skill.
 
 ## Pull requests
 
-- After every ticket commit, `git push`, so CI runs while work continues.
-- Ready rule: every ticket is done, the full checks pass locally (large tests that need an environment this machine lacks are left to CI and listed as such), inspect leaves no unresolved must-fix, and the `ci-wait` script reports `ci pass`, or `ci none` for a repo with no CI.
+- Tickets are committed, not pushed. Deliver pushes once, after inspect and its fixes, so the PR's CI runs the full checks once, on the finished spec.
+- Push earlier only when a run stops before deliver's push (BLOCKED, DRAFT, a stop to ask, a handoff) or the user asks, so another session or machine can continue from origin. Sessions on this machine see local commits without a push.
+- Ready rule: every ticket is done; the fast checks pass locally, and the related checks after each inspect fix; inspect leaves no unresolved must-fix; and the `ci-wait` script reports `ci pass`. Where CI did not run (`ci none`), the full checks pass locally instead (large tests that need an environment this machine lacks are listed as such): a repo with no CI can be ready, a stack layer whose base is another spec's branch stays draft.
 - Merging is the user's step.
 
 ## Failing checks

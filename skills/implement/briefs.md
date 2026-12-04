@@ -13,6 +13,7 @@ it invokes the deliver skill as each spec's tickets are done.
 
 Use these decisions and repo facts; do not ask.
 - Ready: <mark ready once the ready rule holds | stop at draft>
+- Related checks: <lint and type-check commands, and the related-tests command or "each ticket's Verify">
 - Fast checks: <commands>
 - Full checks: <commands>
 

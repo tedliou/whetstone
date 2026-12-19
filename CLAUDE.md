@@ -83,14 +83,14 @@ Applies to skills, READMEs, and everything skills produce (replies, specs, PRs, 
 
 ## Releasing
 
-A release is a PR that bumps `version` in `.claude-plugin/plugin.json` and adds a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`, usually together with the change it describes. Who may run the steps below, and when a session hands off, follows the owner's cross-repo rules; this section only says how.
+A release is a PR that bumps `version` in `.claude-plugin/plugin.json` and adds a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`, usually together with the change it describes. Run the steps below only when the owner asks for a release; otherwise stop at a PR with green CI.
 
 1. Wait for CI to pass on the PR head.
 2. Squash merge. The squash commit subject is the PR title and ends with ` (#N)`, for example `feat(workflow): ... (#8)`; the repository builds it from the PR title and commit messages.
 3. Tag the squash commit with a lightweight tag `vX.Y.Z` (not annotated, like `v0.2.0` to `v0.5.0`) and push that one tag: `git push origin refs/tags/vX.Y.Z`.
 4. Create a GitHub Release named after the tag. Its body is the whole `CHANGELOG.md` section for that version, passed on stdin: `gh release create vX.Y.Z --title vX.Y.Z --notes-file -`.
 
-Merging does not delete the head branch. Delete a remote feature branch only with the owner's approval. Cloud sessions cannot push tags, so they may squash-merge a green PR and then hand off tagging and the GitHub Release.
+Merging does not delete the head branch. Delete a remote feature branch only with the owner's approval. Cloud sessions cannot push tags, so they may squash-merge a green PR, then report the squash commit's full SHA, the version, and the commands for steps 3 and 4, for a session on the owner's computer to run.
 
 ## Following upstream
 

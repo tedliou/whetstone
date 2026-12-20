@@ -6,7 +6,7 @@ Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
 - `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
-- `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI.
+- `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI. `release.sh` publishes a new version from CI. `repo-setup.sh` applies the standard repo settings (`docs/repo-setup.md`).
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
 - `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against a sandbox repo (default `tedliou/whetstone-sandbox`, private; pass another `owner/repo` as the second argument), opening real PRs there.
 - `CHANGELOG.md`: release notes, Keep a Changelog format, one section per version tag.
@@ -83,14 +83,11 @@ Applies to skills, READMEs, and everything skills produce (replies, specs, PRs, 
 
 ## Releasing
 
-A release is a PR that bumps `version` in `.claude-plugin/plugin.json` and adds a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`, usually together with the change it describes. Run the steps below only when the owner asks for a release; otherwise stop at a PR with green CI.
+Merging is releasing. A release is a PR that bumps `version` in `.claude-plugin/plugin.json` and adds a `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`, usually together with the change it describes. Open such a PR only when the owner asks for a release; otherwise leave the version alone.
 
-1. Wait for CI to pass on the PR head.
-2. Squash merge. The squash commit subject is the PR title and ends with ` (#N)`, for example `feat(workflow): ... (#8)`; the repository builds it from the PR title and commit messages.
-3. Tag the squash commit with a lightweight tag `vX.Y.Z` (not annotated, like `v0.2.0` to `v0.5.0`) and push that one tag: `git push origin refs/tags/vX.Y.Z`.
-4. Create a GitHub Release named after the tag. Its body is the whole `CHANGELOG.md` section for that version, passed on stdin: `gh release create vX.Y.Z --title vX.Y.Z --notes-file -`.
+After the merge, the `release` job in `.github/workflows/ci.yml` runs once `ci` passes on main. When tag `vX.Y.Z` does not exist yet, `scripts/release.sh` creates it on the merge commit and publishes a GitHub Release named after the tag, with that version's CHANGELOG section as its notes. No one pushes tags by hand, so cloud sessions release the same way.
 
-Merging does not delete the head branch. Delete a remote feature branch only with the owner's approval. Cloud sessions cannot push tags, so they may squash-merge a green PR, then report the squash commit's full SHA, the version, and the commands for steps 3 and 4, for a session on the owner's computer to run.
+Repository settings (rulesets, merge options) and how to apply them to another repo: `docs/repo-setup.md`.
 
 ## Following upstream
 

@@ -47,3 +47,37 @@ jobs:
       - name: Run shared scripts on every available shell
         shell: bash
         run: bash tests/scripts/run.sh
+
+  # The only required check. It fails when a job it needs failed or was
+  # cancelled, and is not reported red when a newer push cancelled the run.
+  ci:
+    if: ${{ !cancelled() }}
+    needs: [lint, scripts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          case "$RESULTS" in
+            *failure*|*cancelled*) exit 1 ;;
+          esac
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+
+  # Merging is releasing: when main passes ci and the version in plugin.json
+  # has no tag yet, tag this commit and publish its CHANGELOG section.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/release.sh

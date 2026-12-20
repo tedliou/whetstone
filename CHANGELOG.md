@@ -2,6 +2,15 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.6.0] - 2026-12-20
+
+stack 不再限制層數：兩份以上的 spec 都能疊成一個 stack。既有指令與預設行為不變。
+
+### Changed
+
+- stack：拿掉最多三份 spec 的上限，任意長度的直線都可以疊。
+- `pr stack`：接受兩個以上的 PR（`pr stack <bottom> <next> [<more>...]`），不再拒絕第四個以後的 PR。
+
 ## [0.5.0] - 2026-12-04
 
 測試與 CI 分層：每張票只在本機跑相關檢查並 commit，deliver 在 inspect 之後 push 一次，完整測試交給 CI 跑一次。既有指令與參數不變，也不 force-push。
@@ -91,6 +100,7 @@
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.6.0]: https://github.com/tedliou/whetstone/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/tedliou/whetstone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tedliou/whetstone/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tedliou/whetstone/compare/v0.2.0...v0.3.0

@@ -13,7 +13,7 @@
 #   pr.sh notes <number>          notes on stdin; replaces the notes, keeps the spec
 #   pr.sh ready <number>          marks the PR ready for review
 #   pr.sh stack                   prints whether GitHub's native stacked PRs work here
-#   pr.sh stack <n> <n> [<n>]     links 2 or 3 PRs, bottom first, into a native stack
+#   pr.sh stack <n> <n> [<n>...]  links 2 or more PRs, bottom first, into a native stack
 #   pr.sh restack <number>        merges each stack layer below into the one above,
 #                                 from this PR up; aligns local branches with origin
 # Output: "pr <number> <state> <base> <head> <url>", state one of draft, open,
@@ -220,9 +220,9 @@ stack)
         fi
         exit 0
     fi
-    [ $# -le 3 ] && [ $# -ge 2 ] || fail 'a stack has 2 or 3 PRs: pr stack <bottom> <next> [<top>]'
+    [ $# -ge 2 ] || fail 'a stack has 2 or more PRs: pr stack <bottom> <next> [<more>...]'
     for n in "$@"; do
-        case "$n" in ''|*[!0-9]*) fail 'usage: pr stack <bottom> <next> [<top>], PR numbers' ;; esac
+        case "$n" in ''|*[!0-9]*) fail 'usage: pr stack <bottom> <next> [<more>...], PR numbers' ;; esac
     done
     list="$(printf '%s,' "$@" | sed 's/,$//')"
     if [ -n "$offline" ]; then

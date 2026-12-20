@@ -11,9 +11,11 @@ if gh api "repos/{owner}/{repo}/git/ref/tags/$tag" >/dev/null 2>&1; then
     echo "release	exists	$tag"
     exit 0
 fi
+# The section's lines, without the link definitions at the end of the file.
 notes="$(awk -v v="$version" '
     index($0, "## [" v "]") == 1 { on = 1; next }
     on && /^## \[/ { exit }
+    on && /^\[[^]]*\]: / { next }
     on { print }
 ' CHANGELOG.md)"
 [ -n "$(printf '%s' "$notes" | tr -d '[:space:]')" ] || { echo "CHANGELOG.md has no section for $version"; exit 1; }

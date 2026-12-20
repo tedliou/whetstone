@@ -21,7 +21,7 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
-    uses: tedliou/whetstone/.github/workflows/gate.yml@8f76e05780b0779360e472ef17e478b0060033e6 # main 2026-12-20
+    uses: tedliou/whetstone/.github/workflows/gate.yml@2db9c3a0acaac959b7ad76e034015f7bd2729705 # main 2026-12-20
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}

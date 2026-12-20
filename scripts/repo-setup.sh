@@ -4,15 +4,16 @@
 #     head branches deleted after merge
 #   - ruleset protect-main: the default branch cannot be deleted or
 #     force-pushed, takes changes only through PRs, and needs the required
-#     check from GitHub Actions to pass
+#     checks from GitHub Actions to pass
 #   - ruleset protect-tags: tags v* cannot be deleted or moved
 # A ruleset with the same name is replaced; other rulesets are listed, not
 # touched. Run it again at any time; the result is the same.
-# Usage: repo-setup.sh OWNER/REPO [required-check, default ci]
+# Usage: repo-setup.sh OWNER/REPO [required checks, comma-separated, default ci]
+#   e.g. repo-setup.sh OWNER/REPO 'ci,gate / gate'
 set -eu
 repo="${1:-}"
 check="${2:-ci}"
-case "$repo" in */*) ;; *) echo "usage: repo-setup.sh OWNER/REPO [required-check]"; exit 2 ;; esac
+case "$repo" in */*) ;; *) echo "usage: repo-setup.sh OWNER/REPO [required-checks]"; exit 2 ;; esac
 
 gh api -X PATCH "repos/$repo" \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
@@ -22,6 +23,11 @@ gh api -X PATCH "repos/$repo" \
 
 # GitHub Actions' app id, so only Actions can report the required check.
 actions=15368
+checks=""
+IFS=, read -ra names <<<"$check"
+for c in "${names[@]}"; do
+    checks="${checks:+$checks, }{ \"context\": \"$c\", \"integration_id\": $actions }"
+done
 
 main_rules="$(cat <<JSON
 {
@@ -42,7 +48,7 @@ main_rules="$(cat <<JSON
         "allowed_merge_methods": ["squash"] } },
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": false,
-        "required_status_checks": [{ "context": "$check", "integration_id": $actions }] } }
+        "required_status_checks": [$checks] } }
   ]
 }
 JSON

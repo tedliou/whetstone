@@ -7,7 +7,7 @@ A reusable workflow that decides whether a PR merges without the owner. Rules ru
 | Result | When | Effect |
 |---|---|---|
 | approve | Rules pass and the review approves, tier L0 to L2 | auto-merge on; the run passes |
-| request_changes | The review finds a blocking problem, or a Dependabot update is larger than `dependabot-max` | auto-merge off; the run fails; inline comments on the PR |
+| request_changes | The review finds a blocking problem, gitleaks finds a secret in the PR's commits, or a Dependabot update is larger than `dependabot-max` | auto-merge off; the run fails; inline comments on the PR |
 | needs_ted | Tier L3: a sensitive path, a private term, an author not on the trusted list, or the review says the owner must decide | label `needs-ted`, one mention of the owner per head commit; the run fails |
 | hold | The PR has the `hold` label | the run fails |
 
@@ -17,6 +17,10 @@ A reusable workflow that decides whether a PR merges without the owner. Rules ru
 - Dependabot PRs skip the review: secrets are not available to them. Patch and minor updates merge on rules alone; Dependabot updates to sensitive paths (for example action pins in `.github/workflows/`) still need the owner.
 - PRs from forks get no secrets and never merge through the gate.
 - claude-code-action does not run when the PR changes the calling workflow file (it requires the file to match the default branch). Such a PR is needs_ted and merges once the owner adds `ted-ok`.
+
+## Secret scan
+
+Every non-draft PR is scanned with gitleaks (pinned version, checksum verified) over its own commits, using the repo's `.gitleaks.toml` when it has one. A finding blocks the PR whatever else was decided, `ted-ok` included. This gives every repo that calls the gate the same scan without another required check.
 
 ## Decision tiers
 

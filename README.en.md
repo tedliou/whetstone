@@ -80,7 +80,7 @@ implement 12 13 14
 
 ### Stack
 
-A spec that depends on another normally waits for it to merge. When that review will take a while, choose a stack in specify: up to three specs in a straight line, each PR targeting the branch of the spec below, linked with GitHub's native [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs). The upper specs start without waiting for the merge.
+A spec that depends on another normally waits for it to merge. When that review will take a while, choose a stack in specify: two or more specs in a straight line (no limit on the number of layers), each PR targeting the branch of the spec below, linked with GitHub's native [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs). The upper specs start without waiting for the merge.
 
 ```
 main

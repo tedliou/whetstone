@@ -12,7 +12,7 @@
 #   pr.ps1 notes <number>          notes on stdin; replaces the notes, keeps the spec
 #   pr.ps1 ready <number>          marks the PR ready for review
 #   pr.ps1 stack                   prints whether GitHub's native stacked PRs work here
-#   pr.ps1 stack <n> <n> [<n>]     links 2 or 3 PRs, bottom first, into a native stack
+#   pr.ps1 stack <n> <n> [<n>...]  links 2 or more PRs, bottom first, into a native stack
 #   pr.ps1 restack <number>        merges each stack layer below into the one above,
 #                                  from this PR up; aligns local branches with origin
 # Output: "pr <number> <state> <base> <head> <url>", state one of draft, open,
@@ -256,8 +256,8 @@ switch ($cmd) {
             if ($LASTEXITCODE -eq 0) { Write-Output "stack`tavailable" } else { Write-Output "stack`tunavailable`t$(Join-Line $out)" }
             exit 0
         }
-        if ($nums.Count -lt 2 -or $nums.Count -gt 3) { Exit-WithError 'a stack has 2 or 3 PRs: pr stack <bottom> <next> [<top>]' }
-        foreach ($n in $nums) { if ($n -notmatch '^[0-9]+$') { Exit-WithError 'usage: pr stack <bottom> <next> [<top>], PR numbers' } }
+        if ($nums.Count -lt 2) { Exit-WithError 'a stack has 2 or more PRs: pr stack <bottom> <next> [<more>...]' }
+        foreach ($n in $nums) { if ($n -notmatch '^[0-9]+$') { Exit-WithError 'usage: pr stack <bottom> <next> [<more>...], PR numbers' } }
         $list = $nums -join ','
         if ($offline) { Write-Output "would`tstack`t$list"; exit 0 }
         $out = ('{"pull_requests":[' + $list + ']}' + "`n") | gh api -X POST -H $apiVersion "repos/{owner}/{repo}/stacks" --input - --jq .number 2>&1

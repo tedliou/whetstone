@@ -95,7 +95,8 @@ check "ci-facts" "" ci-facts
 
 check "pr stack check" "" pr stack
 check "pr stack" "" pr stack 21 22 23
-check "pr stack too many" "" pr stack 1 2 3 4
+check "pr stack four" "" pr stack 21 22 23 24
+check "pr stack too few" "" pr stack 1
 check "pr stack bad number" "" pr stack 1 x
 
 # restack runs real git against a local bare origin; PRs come from a fixture.

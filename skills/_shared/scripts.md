@@ -30,7 +30,7 @@ The one way skills read and write pull requests. Results are PR lines, `pr <numb
 | `notes <number>` | the notes | Replaces the notes, after a `<!-- whetstone:notes -->` line; keeps the spec |
 | `ready <number>` | | Marks the PR ready. Uses `gh pr ready`, and the REST route Claude Code cloud sessions offer where GitHub's GraphQL API is blocked |
 | `stack` | | Prints `stack available`, or `stack unavailable <why>`, from `GET /repos/{owner}/{repo}/stacks`. Always exits 0 |
-| `stack <n> <n> [<n>]` | | Links 2 or 3 PRs, bottom first, into a GitHub native stack (`POST /repos/{owner}/{repo}/stacks`). Each PR's base must be the head branch of the one before. Prints `stack <stack number> <n,n,...>` |
+| `stack <n> <n> [<n>...]` | | Links 2 or more PRs, bottom first, into a GitHub native stack (`POST /repos/{owner}/{repo}/stacks`). Each PR's base must be the head branch of the one before. Prints `stack <stack number> <n,n,...>` |
 | `restack <number>` | | For that PR and every open PR stacked above it, bottom up: moves the local branch to origin when it holds nothing origin never had (GitHub rewrites the layers above after the bottom merges), then merges the branch below into it unless it already contains it, and pushes normally. The PR's own base is merged only when it is another open PR's head. Never rebases, never force-pushes. Needs a clean worktree; returns to the branch it started on |
 
 `restack` prints one line per layer, then exits 0:

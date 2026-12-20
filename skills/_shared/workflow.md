@@ -12,7 +12,7 @@ The single source for specs, decisions, branches, commits, PRs, questions, and o
 | base | The branch PRs target, such as `main` or `dev`. |
 | slug | A spec's kebab-case name. It names the branch. |
 | size | What a test needs to run. small: one process, no network, disk, or sleep. medium: this machine only, with a stand-in or container the test starts itself. large: anything beyond, such as deployed services or a browser against a real stack. |
-| stack | Two or three specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. |
+| stack | Two or more specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. |
 
 Use these words and no synonyms (not slice, task, story, PRD). In Traditional Chinese output, ticket is 票; spec, seam, base, slug, size, and stack stay in English.
 
@@ -71,8 +71,8 @@ A cleared conversation loses these decisions, so `subagent` in implement's argum
 
 A stack lets a spec start before the spec it depends on is merged. It uses GitHub's native stacked pull requests (https://docs.github.com/en/pull-requests/get-started/about-stacked-prs): GitHub merges a stack only from the bottom up, runs the base branch's PR checks on every layer, and after the bottom merges it moves the next PR onto the base and rewrites the layers above on its own.
 
-- Shape: a straight chain of two or three specs, one spec per layer. A spec with more than one unmerged Depends on, or two specs on the same one, is a tree: those wait for the merge instead.
-- Open: specify opens the PRs bottom first, each with the branch of the spec below as its base, then links them with `pr stack <bottom> <next> [<top>]`. When `pr stack` prints `stack unavailable`, or linking fails, the specs wait for the merge as usual.
+- Shape: a straight chain of two or more specs, one spec per layer. There is no limit on the number of layers. A spec with more than one unmerged Depends on, or two specs on the same one, is a tree: those wait for the merge instead.
+- Open: specify opens the PRs bottom first, each with the branch of the spec below as its base, then links them with `pr stack <bottom> <next> [<more>...]`. When `pr stack` prints `stack unavailable`, or linking fails, the specs wait for the merge as usual.
 - Build: the specs of one stack are built in order, by one session or one subagent. A layer starts once the layer below has every ticket done and is pushed: in this run, once its deliver has pushed; before this run, once its PR is not a draft any more. The layers do not wait for each other's CI: after the top layer is pushed, deliver finishes each layer from its CI result, bottom first. A fix to a lower layer reaches the layers above through `pr restack`, and each layer it merged into waits for its CI again.
 - Keep up: `pr restack <number>` merges each layer's lower branch into it, from that PR up, and pushes normally. It never rebases or force-pushes, so the Branches rule above holds. It also moves each local branch to origin when origin was rewritten by GitHub and the local branch holds nothing unpushed. Implement runs it before a layer's first ticket; deliver runs it after its push, so this layer gets any new commits from below and the layers above get this layer's. It refuses a branch that holds commits never pushed, so deliver runs it only after its push.
 - Conflict: `restack ... conflict <files>` leaves everything as it was. Merge the lower branch into that layer yourself, resolve, run the fast checks, commit, push, and run `pr restack` again. Unattended: stop as BLOCKED with the files.

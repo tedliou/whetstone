@@ -80,7 +80,7 @@ implement 12 13 14
 
 ### Stack
 
-有相依的 spec 通常要等前一份 merge 才開工。若前一份的 review 要等，可以在 specify 時選擇疊成 stack：最多三份 spec 排成一直線，每份的 PR 指向下面那份的分支，並用 GitHub 原生的 [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) 連起來。上層不必等下層 merge 就能開工。
+有相依的 spec 通常要等前一份 merge 才開工。若前一份的 review 要等，可以在 specify 時選擇疊成 stack：兩份以上的 spec 排成一直線（層數不設上限），每份的 PR 指向下面那份的分支，並用 GitHub 原生的 [stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) 連起來。上層不必等下層 merge 就能開工。
 
 ```
 main

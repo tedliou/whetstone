@@ -100,6 +100,7 @@ stack 不再限制層數：兩份以上的 spec 都能疊成一個 stack。既�
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.6.0]: https://github.com/tedliou/whetstone/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/tedliou/whetstone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tedliou/whetstone/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tedliou/whetstone/compare/v0.2.0...v0.3.0

@@ -59,7 +59,7 @@ jobs:
       PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
 ```
 
-Optional secret `PRIVATE_TERMS`: words that must never enter the repo, such as private project names, one per line. The rules search the PR title, body, and added lines for them; a match makes the PR L3 and the term is never printed. Keeping the list in a secret means a public repo never has to name what it hides.
+Optional secret `PRIVATE_TERMS`: words that must never enter the repo, such as private project names, one per line. The rules search the PR title, body, and added lines for them; a match makes the PR L3 and the term is never printed. Without the secret the audit comment says the scan was not run. Keeping the list in a secret means a public repo never has to name what it hides.
 
 Inputs: `sensitive-paths` (one prefix per line; a prefix ending in `/` matches a folder), `trusted-authors` (space-separated logins, default the repo owner), `dependabot-max` (`patch` or `minor`). The check is named `gate / gate`; make it a required check in the default branch's ruleset once a run has passed.
 

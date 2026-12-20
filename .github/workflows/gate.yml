@@ -101,8 +101,10 @@ jobs:
 
           # Private terms in added lines, the title, or the body. The term itself is
           # never printed: the log and the audit comment only say that one matched.
-          private=false
+          # unchecked when the repo has no PRIVATE_TERMS secret, so the audit never says none for a scan that did not run.
+          private=unchecked
           if [ -n "${PRIVATE_TERMS:-}" ]; then
+            private=false
             added=$( { jq -r '.title, (.body // "")' <<<"$pr"; gh api "repos/$GH_REPO/pulls/$PR" -H 'Accept: application/vnd.github.diff' | grep -E '^\+' | grep -vE '^\+\+\+ ' || true; } )
             while IFS= read -r term; do
               term=$(printf '%s' "$term" | tr -d '\r')
@@ -315,7 +317,7 @@ jobs:
           | Decided by | $decider |
           | Review | $source |
           | Sensitive paths | ${SENSITIVE:-none} |
-          | Private terms | $( [ "$PRIVATE" = true ] && echo "found (not shown)" || echo none ) |
+          | Private terms | $( case "$PRIVATE" in true) echo "found (not shown)";; unchecked) echo "not checked (no PRIVATE_TERMS secret)";; *) echo none;; esac ) |
           | Secret scan | $( [ "${LEAKS:-}" = true ] && echo "found" || echo none ) |
           | Head | \`$SHA\` |
           | Time (UTC) | $now |

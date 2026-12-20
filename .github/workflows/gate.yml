@@ -27,6 +27,9 @@ on:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false
+      PRIVATE_TERMS:
+        description: Words that must never enter the repo (private project names), one per line. Kept in a secret so a public repo never lists them.
+        required: false
 
 permissions: {}
 
@@ -50,6 +53,7 @@ jobs:
         id: rules
         env:
           SENSITIVE: ${{ inputs.sensitive-paths }}
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
           TRUSTED: ${{ inputs.trusted-authors }}
           DEP_MAX: ${{ inputs.dependabot-max }}
         run: |
@@ -91,8 +95,22 @@ jobs:
           hits=$(printf '%s' "$hits" | sort -u | paste -sd ' ' -)
           out sensitive "$hits"
 
+          # Private terms in added lines, the title, or the body. The term itself is
+          # never printed: the log and the audit comment only say that one matched.
+          private=false
+          if [ -n "${PRIVATE_TERMS:-}" ]; then
+            added=$( { jq -r '.title, (.body // "")' <<<"$pr"; gh api "repos/$GH_REPO/pulls/$PR" -H 'Accept: application/vnd.github.diff' | grep -E '^\+' | grep -vE '^\+\+\+ ' || true; } )
+            while IFS= read -r term; do
+              term=$(printf '%s' "$term" | tr -d '\r')
+              [ -n "$term" ] || continue
+              if grep -qiF -- "$term" <<<"$added"; then private=true; break; fi
+            done <<<"$PRIVATE_TERMS"
+          fi
+          out private "$private"
+
           floor=0; kind=trusted
           [ -n "$hits" ] && floor=3
+          [ "$private" = true ] && floor=3
           if [ "$author" = "dependabot[bot]" ]; then
             kind=dependabot
             title=$(jq -r .title <<<"$pr")
@@ -180,6 +198,7 @@ jobs:
           FLOOR: ${{ steps.rules.outputs.floor }}
           CLAIMED: ${{ steps.rules.outputs.claimed }}
           SENSITIVE: ${{ steps.rules.outputs.sensitive }}
+          PRIVATE: ${{ steps.rules.outputs.private }}
           SHA: ${{ steps.rules.outputs.sha }}
           CACHED: ${{ steps.rules.outputs.cached }}
           PREV: ${{ steps.rules.outputs.prev }}
@@ -246,6 +265,7 @@ jobs:
           | Decided by | $decider |
           | Review | $source |
           | Sensitive paths | ${SENSITIVE:-none} |
+          | Private terms | $( [ "$PRIVATE" = true ] && echo "found (not shown)" || echo none ) |
           | Head | \`$SHA\` |
           | Time (UTC) | $now |
           | Run | $RUN_URL |

@@ -77,8 +77,9 @@ jobs:
           out base_default "$([ "$(jq -r .base.ref <<<"$pr")" = "$default" ] && echo true || echo false)"
           out hold "$(case "$labels" in *" hold "*) echo true ;; *) echo false ;; esac)"
 
-          # Tier the author claims in the PR body: "Decision tier: L1" or "決策等級：L1".
-          claimed=$(jq -r '.body // ""' <<<"$pr" | grep -oP '(Decision tier|決策等級)\s*[:：]\s*L\K[0-3]' | head -n1 || true)
+          # Tier the author claims in the PR body: "Decision tier: L1", "決策等級：L1", or the
+          # phrase as a heading with L1 on a following line. The gate never goes below it.
+          claimed=$(jq -r '.body // ""' <<<"$pr" | tr '\r\n' '  ' | grep -oP '(Decision tier|決策等級)[^L]{0,20}?L\K[0-3]' | head -n1 || true)
           out claimed "${claimed:-0}"
 
           # Changed files, renames counted under both names.
@@ -213,6 +214,8 @@ jobs:
 
             Choose needs_ted when the change spends money, publishes to a social platform, touches accounts or keys, deletes remote branches, rewrites a published article the owner refreshed by hand without his authorization quoted in the PR, conflicts with a documented direction, or you are highly uncertain. When docs/org.md has a decision tier table, it decides what needs the owner.
 
+            The author claims tier L${{ steps.rules.outputs.claimed }} in the PR body (L0 also means no claim). The gate never goes below the claim, so only decide whether the tier should be higher; never argue it down.
+
             Tier: 0 = reversible, rules alone could decide, invisible to readers and users; 1 = reversible and inside one team's remit; 2 = reversible but cross-team or a large visible change; 3 = needs the owner. The repo's own table wins when it has one.
 
             When CLAUDE.md names reviewer subagents for this kind of change, delegate to them for blocking problems only.
@@ -314,6 +317,7 @@ jobs:
           | Field | Value |
           | --- | --- |
           | Decision tier | L$tier |
+          | Claimed tier | $( [ "$CLAIMED" = 0 ] && echo "none or L0" || echo "L$CLAIMED" ) |
           | Decided by | $decider |
           | Review | $source |
           | Sensitive paths | ${SENSITIVE:-none} |

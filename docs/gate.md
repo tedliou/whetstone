@@ -24,7 +24,7 @@ Every non-draft PR is scanned with gitleaks (pinned version, checksum verified) 
 
 ## Decision tiers
 
-The review picks a tier and the gate takes the highest of the tier the PR body claims (`Decision tier: L1` or `決策等級：L1`), the review's tier, and the rules' floor (L3 for sensitive paths and untrusted authors). A tier can only go up. A repo defines what each tier covers in `docs/org.md`; without one, the review uses the defaults in the workflow's prompt.
+The review picks a tier and the gate takes the highest of the tier the PR body claims (`Decision tier: L1`, `決策等級：L1`, or that phrase as a heading with `L1` on the next line), the review's tier, and the rules' floor (L3 for sensitive paths and untrusted authors). A tier can only go up. A repo defines what each tier covers in `docs/org.md`; without one, the review uses the defaults in the workflow's prompt.
 
 Every run labels the PR `decision:L0` to `decision:L3` and updates one comment with the tier, who decided, the review summary, the head commit, the time, and the run link. The labels and comments are the audit record.
 

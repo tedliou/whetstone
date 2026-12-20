@@ -1,0 +1,28 @@
+# PR gate: deterministic rules, then a Claude review. When both pass it turns on
+# auto-merge, and GitHub merges once every required check is green.
+# Logic lives in Whetstone's reusable workflow, pinned to a commit: docs/gate.md there.
+# This file is a sensitive path, so changing it always needs the owner (L3).
+name: gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
+
+permissions: {}
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    uses: tedliou/whetstone/.github/workflows/gate.yml@e33c9d1918fc46ba947e8f1fb7ef88b4c308a8d9 # main 2026-12-20
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
+      PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}

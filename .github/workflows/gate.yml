@@ -225,9 +225,16 @@ jobs:
             untrusted)
               verdict=needs_ted; summary="The author is not on the trusted list." ;;
             *)
+              if [ "$source" = none ] && [ "$HAS_TOKEN" != true ]; then
+                echo "CLAUDE_CODE_OAUTH_TOKEN is not set for this repo"; exit 1
+              fi
               if [ "$source" = none ]; then
-                if [ "$HAS_TOKEN" != true ]; then echo "CLAUDE_CODE_OAUTH_TOKEN is not set for this repo"; else echo "the Claude review returned no result: $RUN_URL"; fi
-                exit 1
+                # claude-code-action refuses to run when the PR changes the calling
+                # workflow file, so such a PR can only pass by the owner's decision.
+                case " $SENSITIVE " in
+                  *" .github/workflows/"*) review='{"verdict":"needs_ted","tier":3,"summary":"The PR changes a workflow file, so the Claude review cannot run on it. The owner decides.","blocking":[]}'; source=skipped ;;
+                  *) echo "the Claude review returned no result: $RUN_URL"; exit 1 ;;
+                esac
               fi
               verdict=$(jq -r '.verdict // empty' <<<"$review")
               [ -n "$verdict" ] || { echo "the Claude review returned no verdict"; exit 1; }

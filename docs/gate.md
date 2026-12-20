@@ -16,6 +16,7 @@ A reusable workflow that decides whether a PR merges without the owner. Rules ru
 - The owner approves a needs_ted PR by adding the `ted-ok` label. It clears needs_ted only; blocking problems still block.
 - Dependabot PRs skip the review: secrets are not available to them. Patch and minor updates merge on rules alone; Dependabot updates to sensitive paths (for example action pins in `.github/workflows/`) still need the owner.
 - PRs from forks get no secrets and never merge through the gate.
+- claude-code-action does not run when the PR changes the calling workflow file (it requires the file to match the default branch). Such a PR is needs_ted; with `ted-ok` it merges with the workflow token, so push workflows do not run for that merge.
 
 ## Decision tiers
 

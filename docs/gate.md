@@ -13,7 +13,7 @@ A reusable workflow that decides whether a PR merges without the owner. Rules ru
 
 - A draft passes without review and never merges; `ready_for_review` runs the gate again.
 - A PR whose base is not the default branch (an upper layer of a stack) is reviewed but not merged. When the layer below merges, GitHub retargets it to the default branch and the gate runs again.
-- The owner approves a needs_ted PR by adding the `ted-ok` label. It clears needs_ted only; blocking problems still block. It covers one head commit: a new push removes it.
+- The owner approves a needs_ted PR by adding the `ted-ok` label. It clears needs_ted only; blocking problems still block. It covers one head commit: it counts on the run that adding it starts and afterwards only for the commit it was accepted on; a new push or a cancelled run removes it.
 - Dependabot PRs skip the review: secrets are not available to them. Patch and minor updates merge on rules alone; Dependabot updates to sensitive paths (for example action pins in `.github/workflows/`) still need the owner.
 - PRs from forks get no secrets and never merge through the gate.
 - claude-code-action does not run when the PR changes the calling workflow file (it requires the file to match the default branch). Such a PR is needs_ted; with `ted-ok` it merges with the workflow token, so push workflows do not run for that merge.

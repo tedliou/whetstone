@@ -57,6 +57,7 @@ jobs:
           TRUSTED: ${{ inputs.trusted-authors }}
           DEP_MAX: ${{ inputs.dependabot-max }}
           ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
         run: |
           set -euo pipefail
           export LC_ALL=C.UTF-8
@@ -72,14 +73,6 @@ jobs:
           out draft "$(jq -r .draft <<<"$pr")"
           out base_default "$([ "$(jq -r .base.ref <<<"$pr")" = "$default" ] && echo true || echo false)"
           out hold "$(case "$labels" in *" hold "*) echo true ;; *) echo false ;; esac)"
-          # ted-ok approves one head commit: a new push takes it off, like a
-          # stale review being dismissed.
-          ted_ok=$(case "$labels" in *" ted-ok "*) echo true ;; *) echo false ;; esac)
-          if [ "$ted_ok" = true ] && [ "$ACTION" = synchronize ]; then
-            gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/ted-ok" >/dev/null 2>&1 || true
-            ted_ok=false
-          fi
-          out ted_ok "$ted_ok"
 
           # Tier the author claims in the PR body: "Decision tier: L1" or "決策等級：L1".
           claimed=$(jq -r '.body // ""' <<<"$pr" | grep -oP '(Decision tier|決策等級)\s*[:：]\s*L\K[0-3]' | head -n1 || true)
@@ -147,6 +140,16 @@ jobs:
           else
             out cached false
           fi
+          # ted-ok approves one head commit: it counts on the run its labelling
+          # starts, and later only for the commit it was accepted on. Any other
+          # time (a new push, a cancelled run) it is stale and taken off.
+          ted_ok=$(case "$labels" in *" ted-ok "*) echo true ;; *) echo false ;; esac)
+          if [ "$ted_ok" = true ] && ! { [ "$ACTION" = labeled ] && [ "$LABEL" = ted-ok ]; } \
+             && [ "$(jq -r '.ted_ok_sha // ""' <<<"$data")" != "$sha" ]; then
+            gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/ted-ok" >/dev/null 2>&1 || true
+            ted_ok=false
+          fi
+          out ted_ok "$ted_ok"
           {
             echo 'prev<<GATE_EOF'
             jq -c . <<<"$data"
@@ -269,7 +272,8 @@ jobs:
           mentioned=$(jq -r '.mentioned // ""' <<<"$PREV")
           data=$(jq -nc --arg sha "$SHA" --argjson review "$review" --arg verdict "$verdict" --argjson tier "$tier" \
             --arg mentioned "$( [ "$verdict" = needs_ted ] && echo "$SHA" || echo "$mentioned")" \
-            '{sha: $sha, review: (if $review == {} then null else $review end), verdict: $verdict, tier: $tier, mentioned: $mentioned}')
+            --arg ted_ok_sha "$( [ "$TED_OK" = true ] && echo "$SHA" || echo "")" \
+            '{sha: $sha, review: (if $review == {} then null else $review end), verdict: $verdict, tier: $tier, mentioned: $mentioned, ted_ok_sha: $ted_ok_sha}')
           body=$(cat <<MD
           <!-- whetstone-gate -->
           ### Gate: $verdict

@@ -1,6 +1,6 @@
 # PR gate
 
-A reusable workflow that decides whether a PR merges without the owner. Rules run first, then a Claude review. When both pass, the gate turns on auto-merge and GitHub merges once every required check is green. Agents open PRs and mark them ready; they never merge.
+A reusable workflow that decides whether a PR merges without the owner. Rules run first, then a Claude review. When both pass, the gate turns on auto-merge and GitHub merges once every required check is green. Agents open PRs and mark them ready; they never merge. The review runs on Opus at medium effort, to keep it within the owner's usage limits.
 
 ## What it decides
 

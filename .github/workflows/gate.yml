@@ -223,6 +223,8 @@ jobs:
             Write summary, blocking, and question in the language CLAUDE.md asks for, else the language of the PR.
           claude_args: |
             --permission-mode default
+            --model opus
+            --effort medium
             --max-turns 60
             --allowedTools "Read,Grep,Glob,Agent,Bash(gh pr diff:*),Bash(gh pr view:*),mcp__github_inline_comment__create_inline_comment"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["approve","request_changes","needs_ted"]},"tier":{"type":"integer","minimum":0,"maximum":3},"summary":{"type":"string"},"blocking":{"type":"array","items":{"type":"string"}},"question":{"type":"string"}},"required":["verdict","tier","summary","blocking"]}'

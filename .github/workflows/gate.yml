@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
       issues: write
       id-token: write
@@ -56,6 +56,7 @@ jobs:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
           TRUSTED: ${{ inputs.trusted-authors }}
           DEP_MAX: ${{ inputs.dependabot-max }}
+          ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
           export LC_ALL=C.UTF-8
@@ -71,7 +72,14 @@ jobs:
           out draft "$(jq -r .draft <<<"$pr")"
           out base_default "$([ "$(jq -r .base.ref <<<"$pr")" = "$default" ] && echo true || echo false)"
           out hold "$(case "$labels" in *" hold "*) echo true ;; *) echo false ;; esac)"
-          out ted_ok "$(case "$labels" in *" ted-ok "*) echo true ;; *) echo false ;; esac)"
+          # ted-ok approves one head commit: a new push takes it off, like a
+          # stale review being dismissed.
+          ted_ok=$(case "$labels" in *" ted-ok "*) echo true ;; *) echo false ;; esac)
+          if [ "$ted_ok" = true ] && [ "$ACTION" = synchronize ]; then
+            gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/ted-ok" >/dev/null 2>&1 || true
+            ted_ok=false
+          fi
+          out ted_ok "$ted_ok"
 
           # Tier the author claims in the PR body: "Decision tier: L1" or "決策等級：L1".
           claimed=$(jq -r '.body // ""' <<<"$pr" | grep -oP '(Decision tier|決策等級)\s*[:：]\s*L\K[0-3]' | head -n1 || true)

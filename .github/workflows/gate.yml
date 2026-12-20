@@ -27,6 +27,9 @@ on:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false
+      MERGE_TOKEN:
+        description: Fine-grained token of the owner (contents and pull requests read and write) used to turn on auto-merge, so the merge starts the repo's push workflows. Without it the workflow token is used and push workflows do not run after the merge.
+        required: false
       PRIVATE_TERMS:
         description: Words that must never enter the repo (private project names), one per line. Kept in a secret so a public repo never lists them.
         required: false
@@ -214,7 +217,7 @@ jobs:
           CACHED: ${{ steps.rules.outputs.cached }}
           PREV: ${{ steps.rules.outputs.prev }}
           REVIEW: ${{ steps.review.outputs.structured_output }}
-          APP_TOKEN: ${{ steps.review.outputs.github_token }}
+          MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -314,9 +317,14 @@ jobs:
             echo "gate: $verdict"; exit 1
           fi
           if [ "$BASE_DEFAULT" != true ]; then echo "approved; base is not the default branch, so it waits for the stack below"; exit 0; fi
-          # Merging with the Claude app token starts the push workflows (deploys,
-          # releases); a merge by the workflow token would not.
+          # A merge by the workflow token starts no push workflows (deploys,
+          # releases), so auto-merge is turned on with the owner's merge token.
           method=merge
           [ "$(gh api "repos/$GH_REPO" --jq .allow_merge_commit)" = true ] || method=squash
-          GH_TOKEN="${APP_TOKEN:-$GH_TOKEN}" gh pr merge "$PR" --auto "--$method"
+          if [ -n "${MERGE_TOKEN:-}" ]; then
+            GH_TOKEN="$MERGE_TOKEN" gh pr merge "$PR" --auto "--$method"
+          else
+            echo "::warning::MERGE_TOKEN is not set: merging with the workflow token, so push workflows will not run for this merge"
+            gh pr merge "$PR" --auto "--$method"
+          fi
           echo "gate: approved, auto-merge on ($method)"

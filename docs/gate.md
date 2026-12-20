@@ -16,7 +16,7 @@ A reusable workflow that decides whether a PR merges without the owner. Rules ru
 - The owner approves a needs_ted PR by adding the `ted-ok` label. It clears needs_ted only; blocking problems still block. It covers one head commit: it counts on the run that adding it starts and afterwards only for the commit it was accepted on; a new push or a cancelled run removes it.
 - Dependabot PRs skip the review: secrets are not available to them. Patch and minor updates merge on rules alone; Dependabot updates to sensitive paths (for example action pins in `.github/workflows/`) still need the owner.
 - PRs from forks get no secrets and never merge through the gate.
-- claude-code-action does not run when the PR changes the calling workflow file (it requires the file to match the default branch). Such a PR is needs_ted; with `ted-ok` it merges with the workflow token, so push workflows do not run for that merge.
+- claude-code-action does not run when the PR changes the calling workflow file (it requires the file to match the default branch). Such a PR is needs_ted and merges once the owner adds `ted-ok`.
 
 ## Decision tiers
 
@@ -26,11 +26,11 @@ Every run labels the PR `decision:L0` to `decision:L3` and updates one comment w
 
 ## Merging
 
-The gate enables auto-merge with the Claude GitHub App token that claude-code-action returns. A merge by the workflow's own `GITHUB_TOKEN` would not start the push workflows (deploys, releases). It merges with a merge commit when the repo allows one, else by squash. The job needs `contents: write` for the merges that fall back to the workflow token (Dependabot, and PRs that change a workflow file).
+A merge done with the workflow's own `GITHUB_TOKEN` starts no push workflows (deploys, releases), and the Claude app token from claude-code-action is revoked when that step ends. So the gate turns on auto-merge with `MERGE_TOKEN`, a fine-grained token of the owner limited to the repos that call the gate, with Contents and Pull requests set to read and write. The merge then counts as the owner's and starts the push workflows. Without `MERGE_TOKEN` the gate falls back to the workflow token and warns. It merges with a merge commit when the repo allows one, else by squash. The job needs `contents: write` for that fallback.
 
 ## Calling it
 
-The repo needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`), the Claude GitHub App installed, and auto-merge allowed. Add `.github/workflows/gate.yml`:
+The repo needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`), the `MERGE_TOKEN` secret, the Claude GitHub App installed, and auto-merge allowed. Add `.github/workflows/gate.yml`:
 
 ```yaml
 name: gate
@@ -51,6 +51,7 @@ jobs:
     uses: tedliou/whetstone/.github/workflows/gate.yml@<sha> # pin a commit
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
       PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
 ```
 

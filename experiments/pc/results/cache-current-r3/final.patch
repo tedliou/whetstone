@@ -1,0 +1,445 @@
+diff --git a/README.md b/README.md
+index ab57176..dbc1d38 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,5 @@
+ # cache
+ 
+ An in-memory cache in front of slow loaders. The clock is passed in, so nothing here reads the real time. `npm test` runs the tests.
++
++Requests for a key that is already being loaded share that load. Options: `load`, `ttl`, `now`, `stale` (milliseconds after the ttl in which `get` returns the old value and loads a new one in the background) and `max` (entries to keep; the one used longest ago goes first).
+diff --git a/SPEC.md b/SPEC.md
+index f00bf9d..60dbec6 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -19,3 +19,17 @@ When a popular entry expires, every request loads it at the same time and the da
+ |---|---|---|
+ | T1 | Shared loads | R1, R2, R3, R6, R7 |
+ | T2 | Stale values and a limit | R4, R5 |
++
++## Testing
++The seam is the object that `createCache` returns, driven with a fake `load` and a fake clock. Run with `npm test`.
++
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `createCache`: shared loads (T1) | small | R1, R2, R3, R6, R7 | C1 ten requests at once load once; C2 different keys load separately; C3 a failed load rejects every waiting request and the next `get` loads again; C4 the same for a `load` that throws instead of rejecting; C5 `set` during a load; C6 `delete` during a load; C7 `clear` during a load; C8 an overtaken load that ends or fails leaves the newer load of that key shared; C9 `undefined`, loaded or set, is stored; C10 age counts from the end of the load; C11 `size` ignores running loads |
++| `createCache`: stale values (T2) | small | R4 | C12 a stale value is returned at once while one load runs; C13 when `ttl + stale` is reached `get` waits, and joins a load that already runs; C14 a failed background load, rejected or thrown, keeps the old value, shows no error, and is tried again; C15 a failed background load does not lengthen the stale time; C16 `set`, `delete`, and `clear` win over a background load |
++| `createCache`: limit (T2) | small | R5 | C17 the entry used longest ago goes, for `set` and for loaded values; C18 `set` of a stored key counts as use and removes nothing; C19 returning a stale value counts as use, its background load does not; C20 a background load does not bring back an entry the limit removed; C21 a reload that a request waited for counts as use; C22 no limit by default |
++
++Decisions where the requirements are open:
++- A background load that no request waits for is not a use. It keeps the entry's place in the order, and its result is dropped when the limit has removed the entry meanwhile, since storing it would push out an entry used more recently.
++- A load that a request waits for is a use when it ends.
++- An expired entry stays stored, and counts in `size`, until it is replaced or removed.
+diff --git a/src/cache.js b/src/cache.js
+index b63b3e3..6056401 100644
+--- a/src/cache.js
++++ b/src/cache.js
+@@ -1,26 +1,78 @@
+ /**
+- * createCache({ load, ttl, now }): `load(key)` returns a promise of the value,
++ * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of the value,
+  * `ttl` is in milliseconds, `now()` returns the time in milliseconds.
++ * `stale` is how many milliseconds after the ttl an old value may still be returned, 0 by default.
++ * `max` is the number of entries to keep, no limit by default.
+  */
+-export function createCache({ load, ttl, now = Date.now }) {
+-  const entries = new Map();
++export function createCache({ load, ttl, stale = 0, max = Infinity, now = Date.now }) {
++  const entries = new Map(); // The entry used longest ago comes first.
++  const loads = new Map();
++
++  /** Moves an entry to the end of the order, as the one used last. */
++  function use(key, entry) {
++    entries.delete(key);
++    entries.set(key, entry);
++  }
++
++  /** Stores a value as the entry used last; over the limit, the one used longest ago goes. */
++  function store(key, value) {
++    use(key, { value, at: now() });
++    if (entries.size > max) entries.delete(entries.keys().next().value);
++  }
++
++  /** Loads a key; every request for the key shares the promise until it settles. */
++  function start(key) {
++    const running = { awaited: false };
++    // Registered first, because a load that throws ends before `run` returns.
++    loads.set(key, running);
++    running.promise = run(key, running);
++    // A background load may fail with nobody waiting; requests that wait still see the error.
++    running.promise.catch(() => {});
++    return running;
++  }
++
++  async function run(key, running) {
++    try {
++      const value = await load(key);
++      // `set`, `delete`, and `clear` end the sharing of a load, and with it the right to store.
++      if (loads.get(key) === running) {
++        if (running.awaited) store(key, value);
++        // Not a use: the entry keeps its place, and one the limit removed stays away.
++        else if (entries.has(key)) entries.set(key, { value, at: now() });
++      }
++      return value;
++    } finally {
++      if (loads.get(key) === running) loads.delete(key);
++    }
++  }
+ 
+   return {
+-    /** The value for a key, loaded when it is missing or older than the ttl. */
++    /**
++     * The value for a key, loaded when it is missing or older than the ttl. A stale value is
++     * returned at once, while a load in the background replaces it.
++     */
+     async get(key) {
+       const entry = entries.get(key);
+-      if (entry && now() - entry.at < ttl) return entry.value;
+-      const value = await load(key);
+-      entries.set(key, { value, at: now() });
+-      return value;
++      const age = entry ? now() - entry.at : Infinity;
++      if (age < ttl + stale) {
++        use(key, entry);
++        if (age >= ttl && !loads.has(key)) start(key);
++        return entry.value;
++      }
++      const running = loads.get(key) ?? start(key);
++      running.awaited = true;
++      return running.promise;
+     },
+     set(key, value) {
+-      entries.set(key, { value, at: now() });
++      loads.delete(key);
++      store(key, value);
+     },
+     delete(key) {
++      loads.delete(key);
+       return entries.delete(key);
+     },
+     clear() {
++      loads.clear();
+       entries.clear();
+     },
+     get size() {
+diff --git a/test/cache.test.js b/test/cache.test.js
+index 8126a33..3b081fd 100644
+--- a/test/cache.test.js
++++ b/test/cache.test.js
+@@ -12,3 +12,316 @@ test('a value is loaded again after the ttl', async () => {
+   time = 100;
+   assert.equal(await cache.get('a'), 2);
+ });
++
++/** A cache whose clock and loads the test controls: `loads[i].resolve(value)` ends load i. */
++function setup(options) {
++  const clock = { time: 0 };
++  const loads = [];
++  const load = (key) =>
++    new Promise((resolve, reject) => loads.push({ key, resolve, reject }));
++  const cache = createCache({ load, ttl: 100, now: () => clock.time, ...options });
++  return { cache, clock, loads };
++}
++
++test('C1 ten requests at once for a key load it once', async () => {
++  const { cache, loads } = setup();
++  const requests = Array.from({ length: 10 }, () => cache.get('a'));
++  assert.equal(loads.length, 1);
++  loads[0].resolve('value');
++  assert.deepEqual(await Promise.all(requests), Array(10).fill('value'));
++});
++
++test('C2 different keys load separately', async () => {
++  const { cache, loads } = setup();
++  const requests = [cache.get('a'), cache.get('b')];
++  assert.deepEqual(loads.map((l) => l.key), ['a', 'b']);
++  loads[1].resolve('B');
++  loads[0].resolve('A');
++  assert.deepEqual(await Promise.all(requests), ['A', 'B']);
++});
++
++test('C3 a failed load rejects every waiting request and the next get loads again', async () => {
++  const { cache, loads } = setup();
++  const requests = [cache.get('a'), cache.get('a')];
++  loads[0].reject(new Error('down'));
++  await Promise.all(requests.map((request) => assert.rejects(request, /down/)));
++  const next = cache.get('a');
++  assert.equal(loads.length, 2);
++  loads[1].resolve('value');
++  assert.equal(await next, 'value');
++});
++
++test('C4 a load that throws rejects the request and the next get loads again', async () => {
++  let calls = 0;
++  const load = () => {
++    calls += 1;
++    if (calls === 1) throw new Error('down');
++    return 'value';
++  };
++  const { cache } = setup({ load });
++  await assert.rejects(cache.get('a'), /down/);
++  assert.equal(await cache.get('a'), 'value');
++});
++
++test('C5 set wins over a running load', async () => {
++  const { cache, loads } = setup();
++  const waiting = cache.get('a');
++  cache.set('a', 1);
++  assert.equal(await cache.get('a'), 1);
++  loads[0].resolve(2);
++  assert.equal(await waiting, 2);
++  assert.equal(await cache.get('a'), 1);
++  assert.equal(loads.length, 1);
++});
++
++for (const [id, name] of [['C6', 'delete'], ['C7', 'clear']]) {
++  test(`${id} ${name} wins over a running load`, async () => {
++    const { cache, loads } = setup();
++    const waiting = cache.get('a');
++    cache[name]('a');
++    loads[0].resolve('old');
++    assert.equal(await waiting, 'old');
++    assert.equal(cache.size, 0);
++    const later = cache.get('a');
++    assert.equal(loads.length, 2);
++    loads[1].resolve('new');
++    assert.equal(await later, 'new');
++  });
++}
++
++for (const end of ['resolve', 'reject']) {
++  test(`C8 an overtaken load that ends with ${end} leaves the newer load shared`, async () => {
++    const { cache, loads } = setup();
++    const first = cache.get('a');
++    cache.delete('a');
++    const second = cache.get('a');
++    loads[0][end]('old');
++    await first.catch(() => {});
++    assert.equal(cache.size, 0);
++    const third = cache.get('a');
++    assert.equal(loads.length, 2);
++    loads[1].resolve('new');
++    assert.deepEqual(await Promise.all([second, third]), ['new', 'new']);
++    assert.equal(await cache.get('a'), 'new');
++  });
++}
++
++test('C9 undefined is stored, loaded or set', async () => {
++  const { cache, loads } = setup();
++  const first = cache.get('a');
++  loads[0].resolve(undefined);
++  assert.equal(await first, undefined);
++  assert.equal(await cache.get('a'), undefined);
++  cache.set('b', undefined);
++  assert.equal(await cache.get('b'), undefined);
++  assert.equal(loads.length, 1);
++  assert.equal(cache.size, 2);
++});
++
++test('C10 the age of a loaded value counts from the end of its load', async () => {
++  const { cache, clock, loads } = setup();
++  const first = cache.get('a');
++  clock.time = 80;
++  loads[0].resolve('value');
++  await first;
++  clock.time = 179;
++  assert.equal(await cache.get('a'), 'value');
++  clock.time = 180;
++  cache.get('a');
++  assert.equal(loads.length, 2);
++});
++
++test('C11 size counts stored entries, not running loads', async () => {
++  const { cache, loads } = setup();
++  const first = cache.get('a');
++  assert.equal(cache.size, 0);
++  loads[0].resolve('value');
++  await first;
++  assert.equal(cache.size, 1);
++});
++
++/** Lets every settled promise run its reactions, and Node report unhandled rejections. */
++const settle = () => new Promise((resolve) => setImmediate(resolve));
++
++test('C12 a stale value is returned at once while one load runs', async () => {
++  const { cache, clock, loads } = setup({ stale: 50 });
++  cache.set('a', 'old');
++  clock.time = 100;
++  assert.equal(await cache.get('a'), 'old');
++  clock.time = 149;
++  assert.equal(await cache.get('a'), 'old');
++  assert.equal(loads.length, 1);
++  loads[0].resolve('new');
++  await settle();
++  assert.equal(await cache.get('a'), 'new');
++  assert.equal(loads.length, 1);
++});
++
++test('C13 after the stale time get waits, and joins a load that already runs', async () => {
++  const { cache, clock, loads } = setup({ stale: 50 });
++  cache.set('a', 'old');
++  cache.set('b', 'old');
++  clock.time = 149;
++  assert.equal(await cache.get('a'), 'old');
++  clock.time = 150;
++  const requests = [cache.get('a'), cache.get('b')];
++  assert.deepEqual(loads.map((l) => l.key), ['a', 'b']);
++  loads[0].resolve('A');
++  loads[1].resolve('B');
++  assert.deepEqual(await Promise.all(requests), ['A', 'B']);
++});
++
++for (const how of ['rejects', 'throws']) {
++  test(`C14 a background load that ${how} keeps the old value and is tried again`, async () => {
++    let calls = 0;
++    const load = () => {
++      calls += 1;
++      if (calls > 1) return 'new';
++      if (how === 'throws') throw new Error('down');
++      return Promise.reject(new Error('down'));
++    };
++    const { cache, clock } = setup({ load, stale: 50 });
++    cache.set('a', 'old');
++    clock.time = 100;
++    assert.equal(await cache.get('a'), 'old');
++    await settle();
++    assert.equal(calls, 1);
++    assert.equal(await cache.get('a'), 'old');
++    await settle();
++    assert.equal(calls, 2);
++    assert.equal(await cache.get('a'), 'new');
++  });
++}
++
++test('C15 a failed background load does not lengthen the stale time', async () => {
++  const { cache, clock, loads } = setup({ stale: 50 });
++  cache.set('a', 'old');
++  clock.time = 140;
++  await cache.get('a');
++  loads[0].reject(new Error('down'));
++  await settle();
++  clock.time = 150;
++  const request = cache.get('a');
++  loads[1].reject(new Error('still down'));
++  await assert.rejects(request, /still down/);
++});
++
++test('C16 set, delete, and clear win over a background load', async () => {
++  const changes = [
++    [(cache) => cache.set('a', 'set'), 1],
++    [(cache) => cache.delete('a'), 0],
++    [(cache) => cache.clear(), 0],
++  ];
++  for (const [change, size] of changes) {
++    const { cache, clock, loads } = setup({ stale: 50 });
++    cache.set('a', 'old');
++    clock.time = 100;
++    await cache.get('a');
++    change(cache);
++    loads[0].resolve('loaded');
++    await settle();
++    assert.equal(cache.size, size);
++    if (size) assert.equal(await cache.get('a'), 'set');
++  }
++});
++
++/** Which of the keys are stored; a `get` of a missing key starts a load. Changes the order. */
++async function stored(cache, loads, keys) {
++  const found = [];
++  for (const key of keys) {
++    const before = loads.length;
++    const request = cache.get(key);
++    if (loads.length === before) found.push(key);
++    else loads.at(-1).reject(new Error('missing'));
++    await request.catch(() => {});
++  }
++  return found;
++}
++
++test('C17 the entry used longest ago goes when set exceeds max', async () => {
++  const { cache, loads } = setup({ max: 2 });
++  cache.set('a', 1);
++  cache.set('b', 2);
++  await cache.get('a');
++  cache.set('c', 3);
++  assert.equal(cache.size, 2);
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['a', 'c']);
++});
++
++test('C17 the entry used longest ago goes when a loaded value exceeds max', async () => {
++  const { cache, loads } = setup({ max: 2 });
++  cache.set('a', 1);
++  cache.set('b', 2);
++  const request = cache.get('c');
++  assert.equal(cache.size, 2);
++  loads[0].resolve(3);
++  assert.equal(await request, 3);
++  assert.equal(cache.size, 2);
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['b', 'c']);
++});
++
++test('C18 set of a stored key counts as use and removes nothing', async () => {
++  const { cache, loads } = setup({ max: 2 });
++  cache.set('a', 1);
++  cache.set('b', 2);
++  cache.set('a', 3);
++  assert.equal(cache.size, 2);
++  cache.set('c', 4);
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['a', 'c']);
++});
++
++test('C19 returning a stale value counts as use', async () => {
++  const { cache, clock, loads } = setup({ stale: 50, max: 2 });
++  cache.set('a', 1);
++  cache.set('b', 2);
++  clock.time = 100;
++  assert.equal(await cache.get('a'), 1);
++  cache.set('c', 3);
++  loads[0].resolve(4);
++  await settle();
++  assert.deepEqual(await stored(cache, loads, ['a', 'c']), ['a', 'c']);
++});
++
++test('C19 the background load of a stale value does not count as use', async () => {
++  const { cache, clock, loads } = setup({ stale: 50, max: 2 });
++  cache.set('a', 1);
++  clock.time = 100;
++  await cache.get('a');
++  cache.set('b', 2);
++  loads[0].resolve(3);
++  await settle();
++  cache.set('c', 4);
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['b', 'c']);
++});
++
++test('C20 a background load does not bring back an entry the limit removed', async () => {
++  const { cache, clock, loads } = setup({ stale: 50, max: 2 });
++  cache.set('a', 1);
++  clock.time = 100;
++  await cache.get('a');
++  cache.set('b', 2);
++  cache.set('c', 3);
++  loads[0].resolve(4);
++  await settle();
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['b', 'c']);
++});
++
++test('C21 a reload that a request waited for counts as use', async () => {
++  const { cache, clock, loads } = setup({ stale: 50, max: 2 });
++  cache.set('a', 1);
++  clock.time = 100;
++  await cache.get('a');
++  cache.set('b', 2);
++  clock.time = 150;
++  const request = cache.get('a');
++  loads[0].resolve(3);
++  assert.equal(await request, 3);
++  cache.set('c', 4);
++  assert.deepEqual(await stored(cache, loads, ['a', 'b', 'c']), ['a', 'c']);
++});
++
++test('C22 the number of entries has no limit by default', () => {
++  const { cache } = setup();
++  for (let i = 0; i < 5000; i += 1) cache.set(i, i);
++  assert.equal(cache.size, 5000);
++});

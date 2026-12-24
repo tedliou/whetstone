@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2748,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md 2>/dev/null"
+ },
+ {
+  "at": 4200,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git log --stat | head -30"
+ },
+ {
+  "at": 30551,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of\n * the value, `ttl` is in milliseconds, `now()` returns the time in milliseconds.\n * For `stale` milliseconds after the ttl, `get` returns the old value and loads\n * a new one in the backgro"
+ },
+ {
+  "at": 33491,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(cache): share loads, serve stale values, and limit the size\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline | head -2"
+ }
+]

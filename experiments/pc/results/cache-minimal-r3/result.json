@@ -1,0 +1,40 @@
+{
+  "id": "cache-minimal-r3",
+  "task": "cache",
+  "arm": "minimal",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 35870,
+  "durationMs": 34070,
+  "apiMs": 31758,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.166343,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 10203,
+    "cacheRead": 62195,
+    "output": 3612
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 10203,
+      "cacheRead": 62195,
+      "output": 3612,
+      "usd": 0.166343
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): share loads, serve stale values, and limit the size"
+  ]
+}

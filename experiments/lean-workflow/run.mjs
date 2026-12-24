@@ -34,6 +34,8 @@ const clean = (text, dir) =>
   String(text).replaceAll(dir, '<repo>').replaceAll(dir.replaceAll('\\', '/'), '<repo>')
     // Git Bash writes E:\\x as /e/x.
     .replaceAll(dir.replaceAll('\\', '/').replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`), '<repo>')
+    // Claude Code names its project folder after the path: E--lab-runs-x.
+    .replaceAll(dir.replace(/[^A-Za-z0-9]/g, '-'), '<repo>')
     .replace(/[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s"']+/g, '<home>').replace(/\/(?:c\/Users|home|Users)\/[^/\s"']+/gi, '<home>');
 
 function runOne(task, arm, round, step = 0) {

@@ -1,0 +1,40 @@
+{
+  "id": "cache-trim-r3",
+  "task": "cache",
+  "arm": "trim",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 50938,
+  "durationMs": 49750,
+  "apiMs": 47372,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.23096719999999998,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 12604,
+    "cacheRead": 64676,
+    "output": 5858
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 12604,
+      "cacheRead": 64676,
+      "output": 5858,
+      "usd": 0.23096719999999998
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): share loads, serve stale values, and limit the size"
+  ]
+}

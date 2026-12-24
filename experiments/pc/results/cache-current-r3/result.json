@@ -1,0 +1,42 @@
+{
+  "id": "cache-current-r3",
+  "task": "cache",
+  "arm": "current",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 435144,
+  "durationMs": 432116,
+  "apiMs": 155497,
+  "turns": 14,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.8384642,
+  "tokens": {
+    "input": 26,
+    "cacheWrite": 45539,
+    "cacheRead": 386741,
+    "output": 19835
+  },
+  "perModel": [
+    {
+      "input": 26,
+      "cacheWrite": 45539,
+      "cacheRead": 386741,
+      "output": 19835,
+      "usd": 0.8384642
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): serve stale values and limit the size",
+    "feat(cache): share running loads",
+    "docs(spec): add the testing section"
+  ]
+}

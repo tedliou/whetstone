@@ -1,0 +1,80 @@
+[
+ {
+  "at": 4179,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat README* package.json pyproject.toml GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6016,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -30; file SPEC.md src/* ; ls -a; node -v"
+ },
+ {
+  "at": 49215,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nThe seam is the object that `createCache` returns, driven with a fake `load` and a fake clock. Run with `npm test`.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `createCache`: shared loads (T1) | small | R1, R2, R3, R6, R7 | C1 ten requests at once load once"
+ },
+ {
+  "at": 67487,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; npm test 2>&1 | grep -E '^✖|Error|^ℹ (pass|fail)'; }\npython - <<'E'\np='src/cache.js';s=open(p,newline='').read()\ns=s.replace(\"\"\"    const value = await load(key);\n    entries.set(key, { value, at: now() });\n    loads.delete(key);\n    return value;\n\"\"\",\"\"\"    try {\n      const valu"
+ },
+ {
+  "at": 97487,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; npm test 2>&1 | grep -E '^✖|Error|^ℹ (pass|fail)'; }\ngit add src test && git commit -qm \"feat(cache): share running loads\n\nRequests for a key join its running load. set, delete, and clear detach\nthat load, so its result is not stored; a failed load is not remembered.\n\nRefs: T1\nCo-"
+ },
+ {
+  "at": 107440,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; npm test 2>&1 | grep -E '^✖|Error|^ℹ (pass|fail)'; }\ncat >> test/cache.test.js <<'E'\n\ntest('C19 returning a stale value counts as use', async () => {\n  const { cache, clock, loads } = setup({ stale: 50, max: 2 });\n  cache.set('a', 1);\n  cache.set('b', 2);\n  clock.time = 100;\n  ass"
+ },
+ {
+  "at": 351737,
+  "sub": false,
+  "name": "Bash",
+  "what": "ps -ef | head -40; powershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name='node.exe' or Name='bash.exe'\\\" | select ProcessId,ParentProcessId,CreationDate,CommandLine | fl\" | cut -c1-260; git status --short; tail -5 test/cache.test.js; git log --oneline"
+ },
+ {
+  "at": 356324,
+  "sub": false,
+  "name": "Bash",
+  "what": "F=<home>/.claude/projects/<repo>/84dab7f4-f771-45af-9f1e-4154318e69cb/tool-results/btwi1m4g1.txt\nps -ef | cut -c1-170\necho; for p in $(ps -e | awk 'NR>1{print $1}'); do echo \"$p win=$(cat /proc/$p/winpid 2>/dev/null) ppid=$(cat /proc/$p/ppid 2>/dev/null) cwd=$(rea"
+ },
+ {
+  "at": 363115,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 5955 6016\nfor w in 12388 8276 29216 5536 10156 7680; do taskkill //F //T //PID $w 2>&1; done\npowershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name='node.exe'\\\" | % { \\\"\\$(\\$_.ProcessId) parent=\\$(\\$_.ParentProcessId) \\$(\\$_.CreationDate) \\$(\\$_.CommandLine.Substrin"
+ },
+ {
+  "at": 377050,
+  "sub": false,
+  "name": "Bash",
+  "what": "git checkout test/cache.test.js\ncat >> test/cache.test.js <<'E'\n\n/** Lets every settled promise run its reactions, and Node report unhandled rejections. */\nconst settle = () => new Promise((resolve) => setImmediate(resolve));\n\ntest('C12 a stale value is returned at once while one load runs', async ("
+ },
+ {
+  "at": 411312,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/951440095191/scratchpad/t.sh\" <<'E'\necho \"== $1\"; timeout -k 2 20 node --test --test-timeout=1000 2>&1 | sed '/failing tests/,$d' | grep -E '^✖|rror|^ℹ (pass|fail|cancelled)'\nE\nt(){ bash <home>/AppData/Local/Temp/claude/s/951440095191/scratchpad/t.sh \"$1\"; }"
+ },
+ {
+  "at": 425418,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ bash <home>/AppData/Local/Temp/claude/s/951440095191/scratchpad/t.sh \"$1\"; }\ncat >> test/cache.test.js <<'E'\n\ntest('C19 returning a stale value counts as use', async () => {\n  const { cache, clock, loads } = setup({ stale: 50, max: 2 });\n  cache.set('a', 1);\n  cache.set('b', 2);\n  clock.time = "
+ },
+ {
+  "at": 431278,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> README.md <<'E'\n\nRequests for a key that is already being loaded share that load. Options: `load`, `ttl`, `now`, `stale` (milliseconds after the ttl in which `get` returns the old value and loads a new one in the background) and `max` (entries to keep; the one used longest ago goes first).\nE\n"
+ }
+]

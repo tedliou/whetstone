@@ -1,0 +1,62 @@
+[
+ {
+  "at": 2745,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; wc -c $(git ls-files)"
+ },
+ {
+  "at": 4636,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 52518,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of\n * the value, `ttl` is in milliseconds, `now()` returns the time in milliseconds.\n * For `stale` milliseconds after the ttl, the old value is served while a new one\n * loads. `max` is the nu"
+ },
+ {
+  "at": 176942,
+  "sub": false,
+  "name": "Bash",
+  "what": "sleep 5; cat \"<home>/AppData/Local/Temp/claude/871ceb3acad0f30d/9e13af85-2562-46e0-b37c-efd07e1551ce/tasks/bjc323yaa.output\" | tail -15; git diff --stat; grep -n awaited src/cache.js; ls \"$TEMP/c.bak\"; ps -W 2>/dev/null | grep -i node | head"
+ },
+ {
+  "at": 187114,
+  "sub": false,
+  "name": "Bash",
+  "what": "date; powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process | ? {$_.Name -match \"node|bash\"} | select ProcessId,ParentProcessId,CreationDate,CommandLine | fl' | cut -c1-260"
+ },
+ {
+  "at": 192394,
+  "sub": false,
+  "name": "Bash",
+  "what": "powershell.exe -NoProfile -Command '\n$all = Get-CimInstance Win32_Process\n$roots = $all | ? { $_.Name -eq \"bash.exe\" -and $_.CommandLine -match \"c\\.bak\" -and $_.CommandLine -match \"NOCHANGE\" }\n\"ROOTS\"; $roots | % { \"{0} parent={1} {2}\" -f $_.ProcessId,$_.ParentProcessId,$_.CreationDate }\n\"NODE\"; $al"
+ },
+ {
+  "at": 196417,
+  "sub": false,
+  "name": "Bash",
+  "what": "ps -W | awk 'NR==1 || $1==5709 || $1==5833 || $1==5842 || $3==5709 || $4==11152 || $4==17816 || $1==5955 || $1==5963'; for p in 5709 5842 5972; do echo \"$p cwd: $(readlink /proc/$p/cwd)\"; done"
+ },
+ {
+  "at": 200567,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 5709 5833 5834; powershell.exe -NoProfile -Command 'Stop-Process -Id 24068,23364,14696,10872 -Force -ErrorAction SilentlyContinue'\ncp \"$TEMP/c.bak\" src/cache.js; grep -c 'awaited = true' src/cache.js\nS=\"<home>/AppData/Local/Temp/claude/s/259034499101/scratchpad\"; mkdir -p \"$S\"; mv \"$TEMP/c.b"
+ },
+ {
+  "at": 218005,
+  "sub": false,
+  "name": "Bash",
+  "what": "B=\"<home>/AppData/Local/Temp/claude/s/259034499101/scratchpad/c.bak\"\nm(){ sed -i \"$1\" src/cache.js; cmp -s src/cache.js \"$B\" && echo NOCHANGE; echo \"== $1\"; timeout 8 node test/cache.test.js 2>&1 | grep -E '^✖' | sort -u | head -3; cp \"$B\" src/cache.js; }\nm 's/entries.size > max/entries.size >= max/"
+ },
+ {
+  "at": 234891,
+  "sub": false,
+  "name": "Bash",
+  "what": "B=\"<home>/AppData/Local/Temp/claude/s/259034499101/scratchpad/c.bak\"\npython - <<'E'\np='test/cache.test.js';s=open(p,encoding='utf8',newline='').read()\na=\"    await use(cache);\\n    assert.equal(cache.size, 2);\\n\"\nassert a in s\nopen(p,'w',encoding='utf8',newline='').write(s.replace(a,\"    assert.equa"
+ }
+]

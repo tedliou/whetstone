@@ -1,0 +1,42 @@
+{
+  "id": "retry-current-r4",
+  "task": "retry",
+  "arm": "current",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 215619,
+  "durationMs": 212658,
+  "apiMs": 96140,
+  "turns": 11,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.5218158,
+  "tokens": {
+    "input": 20,
+    "cacheWrite": 28313,
+    "cacheRead": 225259,
+    "output": 12509
+  },
+  "perModel": [
+    {
+      "input": 20,
+      "cacheWrite": 28313,
+      "cacheRead": 225259,
+      "output": 12509,
+      "usd": 0.5218158
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(client): honour Retry-After and the abort signal",
+    "feat(client): retry with backoff",
+    "docs(spec): add the Testing section"
+  ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "at": 4054,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; ls -a; cat package.json pyproject.toml README.md GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6012,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js; echo ------; cat test/*.js; node --version; npm test 2>&1 | tail -30; git log --stat | head -30; git config core.autocrlf; file src/* test/* SPEC.md"
+ },
+ {
+  "at": 46540,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.mjs\" 2>/dev/null <<'E' || true\nE\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('SPEC.md','utf8');\ns=s.replace('| ID | Ticket | Covers |\\n|---|---|---|','| ID | Ticket | Covers | Testing cases |\\n|---|---|---|---|')\n.replace('| R1, R2, R3 |','| R1, R2, R3 | C1-C7 |').repl"
+ },
+ {
+  "at": 51182,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/client.js <<'E'\nconst WAITS_MS = [1000, 2000, 4000];\n\nexport class HttpError extends Error {\n  constructor(status) {\n    super(`HTTP ${status}`);\n    this.name = 'HttpError';\n    this.status = status;\n  }\n}\n\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n/** Retu"
+ },
+ {
+  "at": 67699,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|Error|^ +[+-] '; }\npython - <<'E' || echo nopython\ns=open('src/client.js').read()\ni=s.index('/** Returns')\ns=s[:i]+'''/** Returns the parsed JSON body, or throws HttpError on a status outside 2xx. */\nexport async function getJson(url, { fetch = glo"
+ },
+ {
+  "at": 80935,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error|^ +[+-] '; }\ncat > ed.py <<'E'\nimport sys\ns=open('src/client.js').read()\na,b=sys.argv[1:]\nassert s.count(a)==1,a\nopen('src/client.js','w',newline='\\n').write(s.replace(a,b))\nE\npython ed.py '/**\n * Returns' '/** The wait a 429 or 503 asks for wi"
+ },
+ {
+  "at": 93307,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error|^ +[+-] '; }\ncat >> test/client.test.js <<'E'\n\ntest('the signal is passed to fetch', async () => {\n  const { signal } = new AbortController();\n  let received;\n  const fetch = async (url, options) => {\n    received = options?.signal;\n    return "
+ },
+ {
+  "at": 194071,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error|^ +[+-] '; }\nsed -i \"2a import { getEventListeners } from 'node:events';\" test/client.test.js\ncat >> test/client.test.js <<'E'\n\ntest('a retried request leaves no abort listener on the signal', async (t) => {\n  const { signal } = new AbortContro"
+ },
+ {
+  "at": 209018,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error|^ +[+-] '; }\npython ed.py \"    } catch (error) {\n      if (isLast) throw error;\n    }\n\" \"    } catch (error) {\n      signal?.throwIfAborted();\n      if (isLast) throw error;\n    }\n    signal?.throwIfAborted();\n\"\necho GREEN; T\ncat >> test/client"
+ },
+ {
+  "at": 213376,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): honour Retry-After and the abort signal\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --format='%h %s%n%b' && git show --stat HEAD | tail -4"
+ }
+]

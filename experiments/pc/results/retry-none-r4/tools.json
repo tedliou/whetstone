@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3936,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json README.md CLAUDE.md 2>/dev/null; git ls-files | grep -E '\\.(js|ts|mjs|py)$' | head -30 | xargs tail -n +1"
+ },
+ {
+  "at": 32333,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.mjs <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('src/client.js','utf8').replace(/\\r\\n/g,'\\n');\ns=s.slice(0,s.indexOf('/** Returns'))+`const MAX_ATTEMPTS = 4;\nconst FIRST_WAIT_MS = 1000;\nconst MAX_RETRY_AFTER_MS = 30_000;\n\n/**\n * Returns the parsed JSON body, or throws HttpError "
+ },
+ {
+  "at": 35347,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

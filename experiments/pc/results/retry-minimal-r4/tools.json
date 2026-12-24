@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3053,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json pyproject.toml README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4595,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -200 src/* test/*; git log --stat | head -20; node -v"
+ },
+ {
+  "at": 27977,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.mjs <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('src/client.js','utf8');\nconst i=s.indexOf('/** Returns');\ns=`import { setTimeout as sleep } from 'node:timers/promises';\n\nconst MAX_ATTEMPTS = 4;\nconst MAX_RETRY_AFTER_MS = 30_000;\n\n`+s.slice(0,i)+`/**\n * Returns the parsed JSON b"
+ },
+ {
+  "at": 80636,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/^import { setTimeout as sleep } from/import timers from/; s/await sleep(/await timers.setTimeout(/; s/sleep rejects with its own/The timer rejects with its own/\" src/client.js\ncat > real.mjs <<'E'\nimport {getJson} from './src/index.js';\nconst t=Date.now();const c=new AbortController();setT"
+ },
+ {
+  "at": 83548,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

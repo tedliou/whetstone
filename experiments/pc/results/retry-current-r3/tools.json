@@ -1,0 +1,80 @@
+[
+ {
+  "at": 4296,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json pyproject.toml README* CLAUDE.md GLOSSARY.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 6145,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -30; node --version; git status --short; file src/* test/* SPEC.md; git config core.autocrlf"
+ },
+ {
+  "at": 45763,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Testing\nTime is a system boundary: tests replace `setTimeout` with the mock timers of `node:test`, and `fetch` is passed in as a fake.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `getJson(url, options)` | small | R1, R2, R3 (T1) | C1: a 503, then a 200, returns t"
+ },
+ {
+  "at": 168194,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat \"<home>/AppData/Local/Temp/claude/2fa39241ec4e153e/2ddb4c72-2f09-4024-aac3-9f79e7dea059/tasks/b7y8pm7w2.output\"; git status --short; cat src/client.js; tail -8 test/client.test.js"
+ },
+ {
+  "at": 168479,
+  "sub": false,
+  "name": "Bash",
+  "what": "type -a python; ps | tail -20"
+ },
+ {
+  "at": 172130,
+  "sub": false,
+  "name": "Bash",
+  "what": "tr '\\0' ' ' </proc/4635/cmdline | grep -c 'RED C1' && tr '\\0' ' ' </proc/4661/cmdline && [ \"$(cat /proc/4661/ppid)\" = 4635 ] && kill -9 4635 && kill 4661; sleep 1; ps | grep -E ' (4635|4661) '; git status --short"
+ },
+ {
+  "at": 176089,
+  "sub": false,
+  "name": "Bash",
+  "what": "tr '\\0' ' ' </proc/4635/cmdline | head -c 600; echo; tr '\\0' ' ' </proc/4661/cmdline; echo; readlink /proc/4635/cwd /proc/4661/cwd /proc/4661/fd/0 /proc/4661/fd/1 /proc/4635/fd/1; date; ls -la --time-sync 2>/dev/null; ls -la --time-style=full-iso test src"
+ },
+ {
+  "at": 183887,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 4635; kill -9 4661; \nS=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"; mkdir -p \"$S\"\ncat > \"$S/t.sh\" <<'EOF'\necho \"== $1\"; node --test 2>&1 </dev/null | sed '/failing tests/,$!d;/^$/d' | head -${2:-14}; node --test 2>&1 </dev/null| grep -E '^ℹ (pass|fail)'\nEOF\nimpl(){ node -e '"
+ },
+ {
+  "at": 199909,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log --oneline | head -3; grep -c \"C2:\" test/client.test.js; grep -c '## Testing' SPEC.md\nS=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"\ncat > \"$S/impl.js\" <<'EOF'\nconst fs=require(\"fs\"),p=\"src/client.js\";let s=fs.readFileSync(p,\"utf8\");\nconst m=s.includes(\"const canSucceedLater\")"
+ },
+ {
+  "at": 210755,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"\ncat >> README.md <<'EOF'\n\n`getJson(url)` makes up to 4 attempts when `fetch` rejects or the status is 429 or 5xx. It waits 1, 2, and 4 s between them, then throws the last error.\nEOF\nnpm test 2>&1 </dev/null | grep -E '^ℹ (pass|fail)' &&"
+ },
+ {
+  "at": 229805,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"\ncat > \"$S/r.js\" <<'EOF'\nconst fs=require(\"fs\");const [,,p,a,b]=process.argv;const s=fs.readFileSync(p,\"utf8\");\nif(s.split(a).length!==2){console.error(\"NO UNIQUE MATCH\",a);process.exit(1)}fs.writeFileSync(p,s.replace(a,()=>b));\nEOF\nnode "
+ },
+ {
+  "at": 244035,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"\nnode \"$S/r.js\" src/client.js 'const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });' \"/** Resolves after ms, or rejects with the signal's reason as soon as it aborts. */\nconst wait = (ms, signal) => new Promise((re"
+ },
+ {
+  "at": 257350,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/661636447913/scratchpad\"\nnode \"$S/r.js\" src/client.js \"  signal?.throwIfAborted();\n  for (let attempt = 0; ; attempt++) {\" \"  for (let attempt = 0; ; attempt++) {\n    signal?.throwIfAborted();\"\nnode \"$S/r.js\" src/client.js \"then throws the last error.\n */\" \"then"
+ }
+]

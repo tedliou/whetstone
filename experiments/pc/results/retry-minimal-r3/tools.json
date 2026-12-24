@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2902,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -e SPEC.md -e lock | xargs wc -c"
+ },
+ {
+  "at": 4926,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; node -v; git grep -n getJson"
+ },
+ {
+  "at": 28013,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'E' || true\nE\ncat > new.tmp <<'E'\nconst MAX_ATTEMPTS = 4;\nconst MAX_RETRY_AFTER_SECONDS = 30;\n\n/**\n * Returns the parsed JSON body, or throws HttpError on a status outside 2xx.\n * A rejected fetch, a 429 and a 5xx are tried again, up to 4 attempts in total.\n * Abor"
+ },
+ {
+  "at": 80268,
+  "sub": false,
+  "name": "Bash",
+  "what": "rm -f \"$TMPDIR/e.py\"\nsed -i \"s/^import { setTimeout as sleep } from/import timers from/; s/await sleep(/await timers.setTimeout(/\" src/client.js\nnpm test 2>&1 | tail -40; git diff --stat"
+ },
+ {
+  "at": 83711,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git show --stat --oneline HEAD"
+ }
+]

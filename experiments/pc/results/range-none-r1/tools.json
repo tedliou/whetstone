@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2927,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat README* package.json CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4332,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 15548,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/dates.js <<'E'\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\n/**\n * Whether `iso` falls on a day from `from` to `to`, both days included in full.\n * `from` and `to` are calendar days in UTC, such as '2026-03-01'; a missing one leaves that side open.\n */\nexport function inRange(iso, from, to) {\n  co"
+ }
+]

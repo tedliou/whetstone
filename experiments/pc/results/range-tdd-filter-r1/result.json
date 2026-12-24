@@ -1,0 +1,40 @@
+{
+  "id": "range-tdd-filter-r1",
+  "task": "range",
+  "arm": "tdd-filter",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 35748,
+  "durationMs": 34545,
+  "apiMs": 26775,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.19549680000000003,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 14333,
+    "cacheRead": 73564,
+    "output": 3304
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 14333,
+      "cacheRead": 73564,
+      "output": 3304,
+      "usd": 0.19549680000000003
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): count orders placed on the last day of the range",
+    "docs(spec): add the Testing section"
+  ]
+}

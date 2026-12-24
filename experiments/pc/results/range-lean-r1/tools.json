@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3866,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5433,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -20"
+ },
+ {
+  "at": 17249,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/report.test.js <<'E'\n\ntest('the report and the export both cover whole days, first and last included', () => {\n  const cases = [\n    ['2026-02-28T23:59:59.999Z', false],\n    ['2026-03-01T00:00:00Z', true],\n    ['2026-03-31T18:20:00Z', true],\n    ['2026-03-31T23:59:59.999Z', true],\n    ['"
+ },
+ {
+  "at": 22020,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"fix(report): count orders placed on the last day of the range\n\nThe report and the CSV export now share one range check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

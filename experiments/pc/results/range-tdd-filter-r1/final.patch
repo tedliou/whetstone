@@ -1,0 +1,94 @@
+diff --git a/SPEC.md b/SPEC.md
+index e59d385..aa57ab6 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,9 @@ Finance ran the March report on 1 April. The total was lower than the bank's. Ev
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Include the whole last day | R1, R2 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `revenueReport` and `exportCsv`, from `src/index.js` | small | R1, R2 (T1) | For the same range, both include an order at the first instant of the first day and orders during and at the last millisecond of the last day; both leave out orders in the last millisecond before the range and at midnight after it. |
++| `revenueReport` and `exportCsv`, from `src/index.js` | small | R2 (T1) | A range with only a first day or only a last day is open on the other side, in both. |
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..207e720 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,14 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/**
++ * Whether `iso` falls in the range, from the start of day `from` through the end of day `to`.
++ * `from` and `to` are calendar days in UTC, such as '2026-03-01'. A missing one leaves that side open.
++ */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const at = Date.parse(iso);
++  const start = from ? Date.parse(from) : -Infinity;
++  const end = to ? Date.parse(to) + DAY_MS : Infinity;
++  return at >= start && at < end;
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/range.test.js b/test/range.test.js
+new file mode 100644
+index 0000000..da12da6
+--- /dev/null
++++ b/test/range.test.js
+@@ -0,0 +1,32 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { revenueReport, exportCsv } from '../src/index.js';
++
++const placedAt = [
++  '2026-02-28T23:59:59.999Z',
++  '2026-03-01T00:00:00Z',
++  '2026-03-31T18:20:00Z',
++  '2026-03-31T23:59:59.999Z',
++  '2026-04-01T00:00:00Z',
++];
++// Each amount is a different power of ten, so a total shows which orders are in it.
++const orders = placedAt.map((at, i) => ({ id: `o${i}`, placedAt: at, amount: 10 ** i, status: 'paid' }));
++
++const ranges = [
++  { name: 'whole first and last day', from: '2026-03-01', to: '2026-03-31', total: 1110, ids: ['o1', 'o2', 'o3'] },
++  { name: 'only a first day', from: '2026-03-31', total: 11100, ids: ['o2', 'o3', 'o4'] },
++  { name: 'only a last day', to: '2026-03-31', total: 1111, ids: ['o0', 'o1', 'o2', 'o3'] },
++];
++
++for (const { name, from, to, total } of ranges) {
++  test(`the report covers the range: ${name}`, () => {
++    assert.equal(revenueReport(orders, from, to).total, total);
++  });
++}
++
++for (const { name, from, to, ids } of ranges) {
++  test(`the export covers the range: ${name}`, () => {
++    const rows = exportCsv(orders, { from, to }).split('\n').slice(1);
++    assert.deepEqual(rows.map((row) => row.split(',')[0]), ids);
++  });
++}

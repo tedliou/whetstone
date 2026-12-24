@@ -1,0 +1,26 @@
+[
+ {
+  "at": 4561,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; head -c 6000 \"$f\"; done"
+ },
+ {
+  "at": 23573,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\ncat >> SPEC.md <<'E'\n\n## Design\n| ID | Decision | Check |\n|---|---|---|\n| D1 | A range is whole UTC days, from the start of `from` up to but not including the day after `to`. A bound left out is open. `inRange` in `src/dates.js` is the only code that decides this; no other m"
+ },
+ {
+  "at": 36160,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|AssertionError|^ +[+-] '; }\ncat > src/export.js <<'E'\nimport { inRange } from './dates.js';\n\n/** CSV of the orders placed in the days `from` to `to`, whatever their status. */\nexport function exportCsv(orders, { from, to } = {}) {\n  const rows = ord"
+ },
+ {
+  "at": 41907,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/dates.js src/export.js test/report.test.js test/medium/dates-rule.test.js && git commit -q -F - <<'E'\nfix(report): count orders placed on the last day of the range\n\nThe end of a range was compared as midnight at the start of its last\nday. A range is now whole UTC days, decided on"
+ }
+]

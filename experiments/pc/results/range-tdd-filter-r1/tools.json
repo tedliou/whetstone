@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2191,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; git ls-files | head -100; cat SPEC.md; cat package.json *.toml README.md GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 3879,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 25023,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>\ncat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `revenueReport` and `exportCsv`, from `src/index.js` | small | R1, R2 (T1) | For the same range, both include an order at the first instant of the first day and orde"
+ },
+ {
+  "at": 32683,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>\ngit add src/dates.js src/export.js test/range.test.js && git commit -qm \"fix(report): count orders placed on the last day of the range\n\nThe end of a range was compared as midnight at the start of the last day.\nThe export had its own copy of that rule,"
+ }
+]

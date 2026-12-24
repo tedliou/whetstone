@@ -16,3 +16,7 @@
 ## 確認用的區塊
 
 `setting` 第 1 輪，五組都完成，`isError` 是 false，`permissionDenials` 是 0。
+
+## 執行中的處理
+
+- `range` 第 1 輪後停過一次：`tools.json` 出現 Git Bash 寫法的本機路徑（`/e/…`），沒有推送。`run.mjs` 已補上這種寫法的過濾，`range-tdd-filter-r1/tools.json` 的路徑事後換成 `<repo>`，因此那一份的指令在 300 字截斷處比其他份短一點。實驗的執行方式沒有改變。

@@ -1,0 +1,42 @@
+{
+  "id": "money-tdd-filter-r2",
+  "task": "money",
+  "arm": "tdd-filter",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 82462,
+  "durationMs": 81235,
+  "apiMs": 67354,
+  "turns": 7,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.37070460000000005,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 22648,
+    "cacheRead": 114163,
+    "output": 8332
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 22648,
+      "cacheRead": 114163,
+      "output": 8332,
+      "usd": 0.37070460000000005
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "refactor(store): save version 2 in cents, convert version 1 on load",
+    "refactor(money): compute every amount in integer cents",
+    "docs(spec): add design, ADR 1, and testing sections"
+  ]
+}

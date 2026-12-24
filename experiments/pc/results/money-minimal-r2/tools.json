@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2946,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -e SPEC.md -e lock | head -60 | xargs tail -n +1"
+ },
+ {
+  "at": 28783,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Rounds to whole cents, half a cent up. toFixed first drops float noise, so 100.49999999999999 counts as 100.5. */\nexport function roundCents(cents) {\n  return Math.round(Number(cents.toFixed(6)));\n}\n\n/** Cents as dollars with two decimals, without a currency sign. */\nexp"
+ },
+ {
+  "at": 31989,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nSaved files are now version 2, in cents; version 1 files still load.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

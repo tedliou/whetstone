@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2363,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; wc -l $(git ls-files)"
+ },
+ {
+  "at": 4257,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/*.js test/*.js; node --version; git config core.autocrlf; file src/*"
+ },
+ {
+  "at": 44377,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Rounds to a whole cent, half a cent up. The toFixed drops float noise, so 31.499999999999996 counts as 31.5. */\nexport function roundCents(cents) {\n  return Math.round(Number(cents.toFixed(6)));\n}\n\n/** 2363 -> '23.63' */\nexport function toDollars(cents) {\n  return (cents"
+ },
+ {
+  "at": 57065,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/order.test.js'\ns=open(p,newline='').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"['pen', 25, 4.6, 250, 12, 12, 250], // 11.5 cents off, 11.499999999999998 in floating point\",\"['pen', 5, 29, 50, 15, 2, 37], // 14.5 cents off, but 50 * 0.29 "
+ }
+]

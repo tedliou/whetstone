@@ -1,0 +1,38 @@
+[
+ {
+  "at": 5261,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -60); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 29632,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\nnode -e '\nconst {round}=Math;let n=0;\nfor(let q=1;q<=20;q++)for(const [s,p] of [[\"mug\",1250],[\"pen\",10],[\"bag\",3995]])for(let b=1;b<=1000;b++){const a=p*q,exact=Math.floor((a*b+500)/1000);\nconst naive=round(a*(b/10)/100), fix=round(Number((a*(b/10)/100).toPrecision(15)));\nif"
+ },
+ {
+  "at": 46779,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='SPEC.md'\ns=open(p,encoding='utf-8',newline='').read()\nassert '\\r' not in s\ns=s.replace(\"## Tickets\\n\",\"\"\"## Domain changes\nADR, project-wide: money is an integer number of cents everywhere inside the app. Dollars exist only in displayed or exported text and in version 1 files. Chec"
+ },
+ {
+  "at": 59365,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/tax.js <<'E'\nimport { percentOf } from './money.js';\n\nexport const TAX_PERCENT = 5;\n\nexport function taxOn(cents) {\n  return percentOf(cents, TAX_PERCENT);\n}\nE\ncat >> src/money.js <<'E'\n\nexport function percentOf(cents, percent) {\n  return Math.round((cents * percent) / 100);\n}\nE\nnpm test "
+ },
+ {
+  "at": 79997,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"refactor(money): keep prices and order amounts in integer cents\n\nDiscount and tax are rounded half up when computed; invoice text and CSV\nconvert back to dollars.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nt(){ npm test 2>&1 | grep -E \"^✖|a"
+ },
+ {
+  "at": 89195,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(store): save version 2 files in cents and load version 1\n\nVersion 1 amounts are each rounded to the nearest cent. Unknown versions\nare refused, since their unit is unknown.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git status --short"
+ }
+]

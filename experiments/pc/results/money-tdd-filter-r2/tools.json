@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2458,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 33503,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\nnode -e '\nfor(const a of [10,1250,3995,2500,30,70,110])for(let p=1;p<1000;p++){const q=p/10;if((a*p)%1000===500){const e=(a*p+500)/1000;if(Math.round(a*q/100)!==e||Math.round(a*(q/100))!==e)console.log(a,q,Math.round(a*q/100),Math.round(a*(q/100)),e)}}' | head -20\ncat >> SPE"
+ },
+ {
+  "at": 46477,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nsed -i 's/half a cent that floating point puts just below the half goes up/half a cent that floating point puts just below the half goes up (1 mug with 57% off)/' SPEC.md\ngit add SPEC.md; git commit -qm \"docs(spec): add design, ADR 1, and testing sections\n\nCo-Authored-By: Claude Opus 5.6 <nor"
+ },
+ {
+  "at": 53520,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\npython - <<'E'\np='test/order.test.js'; s=open(p,newline='').read()\na=s.index(\"test('the invoice shows\"); b=s.index(\"test('saved orders load\")\ns=s[:a]+\"\"\"test('the invoice shows dollars with two decimals', () => {\n  const mugs = invoiceText(createOrder('A1', [{ sku: 'mug', quantity: 2 }], { pe"
+ },
+ {
+  "at": 73040,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ngit add src test\ngit commit -qm \"refactor(money): compute every amount in integer cents\n\nDiscount and tax round to the nearest cent, half up, in src/money.js.\nInvoice and CSV convert back to dollars only when writing text.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\npyt"
+ },
+ {
+  "at": 79813,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"refactor(store): save version 2 in cents, convert version 1 on load\n\nFiles of any other version are refused, since their unit is unknown.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline"
+ }
+]

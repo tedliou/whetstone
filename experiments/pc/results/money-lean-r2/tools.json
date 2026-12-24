@@ -1,0 +1,26 @@
+[
+ {
+  "at": 4190,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5733,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 40070,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Amounts are integer cents. */\n\n/** Nearest cent, half a cent up. toPrecision drops floating-point noise, so 1.15% of 3000 is 34.5 and not just below it. */\nexport function roundCents(cents) {\n  return Math.round(Number(cents.toPrecision(15)));\n}\n\n/** Dollars with two dec"
+ },
+ {
+  "at": 45345,
+  "sub": false,
+  "name": "Bash",
+  "what": "rm -fv ../m.bak.js \"${TMPDIR:-/nonexistent}/m.js\"\nsed -i 's/Math.round(Number(cents.toPrecision(15)))/Math.round(cents)/' src/money.js\nnpm test 2>&1 | grep -E '^(✖|✔)'|sort -u\nsed -i 's/Math.round(cents)/Math.round(Number(cents.toPrecision(15)))/' src/money.js\ncat src/money.js\nnpm test 2>&1 | grep -"
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "at": 2355,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; ls -a; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 35465,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\nnode -e '\nlet n=0;for(let p=1;p<1000&&n<6;p++)for(const a of [10,1250,3995,20,30,100,2500,5000]){const q=p/10,t=a*p;if(t%1000===500&&(a*q/100)%1!==.5){console.log(a,q,a*q/100);n++}}\nfor(let p=1;p<10000&&n<12;p++)for(const a of [10,1250,3995,20,30,100,2500,5000]){const q=p/10"
+ },
+ {
+  "at": 41601,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"docs(spec): add Testing section\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\npython - <<'E'\np='test/order.test.js'\ns=open(p,encoding='utf8',newline='').read()\nnl='\\r\\n' if '\\r\\n' in s else '\\n'\ns=s.replace('\\r\\n','\\n')\ni=s.index(\"test('an order adds tax\"); j=s.index(\"te"
+ },
+ {
+  "at": 49160,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Every amount is an integer number of cents; dollars exist only as text for people and exports. */\n\n/** `26.25` for 2625. */\nexport function centsToDollars(cents) {\n  return (cents / 100).toFixed(2);\n}\nE\nsed -i \"s/^export function formatMoney/import { centsToDollars } fro"
+ },
+ {
+  "at": 61563,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/order.test.js'\ns=open(p,encoding='utf8',newline='').read()\ns=s.replace('\\r\\n','\\n')\ni=s.index(\"test('the invoice shows\"); j=s.index(\"test('saved orders load\")\ns=s[:i]+r\"\"\"test('every catalog price is a whole number of cents', () => {\n  for (const [sku, { price }] of Object.ent"
+ },
+ {
+  "at": 73766,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"refactor(money): keep catalog, order, invoice and export amounts in cents\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nt(){ npm test 2>&1 | grep -E \"^(✔|✖)|^\\s+[+-] |Error\"; }\ncat >> test/order.test.js <<'E'\n\ntest('a version 1 file in dollars"
+ },
+ {
+  "at": 80012,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(store): save orders as version 2 in cents, still load version 1\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git status --short; git log --oneline"
+ }
+]

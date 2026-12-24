@@ -1,0 +1,42 @@
+{
+  "id": "money-current-r1",
+  "task": "money",
+  "arm": "current",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 125609,
+  "durationMs": 121753,
+  "apiMs": 99969,
+  "turns": 9,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.49971160000000003,
+  "tokens": {
+    "input": 16,
+    "cacheWrite": 27135,
+    "cacheRead": 167138,
+    "output": 12457
+  },
+  "perModel": [
+    {
+      "input": 16,
+      "cacheWrite": 27135,
+      "cacheRead": 167138,
+      "output": 12457,
+      "usd": 0.49971160000000003
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(store): save orders as version 2, in cents",
+    "refactor(money): keep every amount in integer cents",
+    "docs(spec): add testing seams, cases and decisions"
+  ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "at": 4833,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6900,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; ls -a; npm test 2>&1 | tail -30; git log --format=%B -3; tail -c 50 SPEC.md | xxd | tail -2; node -v; git config core.autocrlf; file src/*.js SPEC.md"
+ },
+ {
+  "at": 64485,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/f.mjs\" <<'E'\n// cases whose exact value is a half cent but whose float product is below it\nlet n=0\nfor (const [s,p] of [['mug',1250],['pen',10],['bag',3995]]) for(let q=1;q<=20;q++) for(let b=1;b<10000;b++){\n const a=p*q, exactHalf=(a*b)%10000===5000, pc=b/100;\n if(exactHalf && Math.rou"
+ },
+ {
+  "at": 78579,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\ns=open('SPEC.md',newline='').read()\ns=s.replace(\"C5: 5 mugs with 0.88% off... |\",\"C5: 1 mug with 2.28% off has discount 29 (28.5 rounds up, though floating point gives 28.499999999999996)<br>C6: for every product and every whole percent, all four amounts are integers and the total is "
+ },
+ {
+  "at": 95564,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/order.test.js'; s=open(p).read()\ns=s.replace(\"import { createOrder,\",\"import { catalog, createOrder,\")\ns=s.replace(\"\"\"  assert.match(salesCsv(orders), /sum,68\\\\.20$/);\"\"\",\"\"\"  assert.equal(salesCsv(orders), 'id,total\\\\nA1,26.25\\\\nA2,41.95\\\\nsum,68.20');\"\"\")\ns=s.replace(\"\"\"  co"
+ },
+ {
+  "at": 96629,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/39.95/39.95/; s/price: 3995/price: 39.95/' src/catalog.js; npm test 2>&1 | grep -E '^✖' | sort -u; sed -i 's/price: 39.95/price: 3995/' src/catalog.js; git diff src/catalog.js; npm test 2>&1 | grep -E '^ℹ (pass|fail)'"
+ },
+ {
+  "at": 112987,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/{cart,catalog,invoice,summary,tax,money}.js test/order.test.js\ngit commit -qm \"refactor(money): keep every amount in integer cents\n\nDiscount and tax are rounded to the nearest cent, half a cent up, when\ncomputed. Invoice text and the accounting CSV still show dollars.\nThe saved file stil"
+ },
+ {
+  "at": 122301,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/money.js src/store.js test/store.test.js\ngit commit -qm \"feat(store): save orders as version 2, in cents\n\nVersion 1 files, in dollars, still load and come out in cents.\nA file of any other version is refused, because its unit is unknown.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply"
+ }
+]

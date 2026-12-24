@@ -1,0 +1,348 @@
+diff --git a/SPEC.md b/SPEC.md
+index be645e9..b9ab4ba 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,7 +13,28 @@ Amounts are dollars in floating point. Three pens at $0.10 give 0.30000000000000
+ | R5 | Saved files are written as version 2, in cents. Version 1 files, in dollars, still load, and their orders come out in cents. | A version 1 order with total 26.25 loads with total 2625. |
+ 
+ ## Tickets
+-| ID | Ticket | Covers |
+-|---|---|---|
+-| T1 | Cents in catalog, cart, tax, order, invoice, and CSV | R1, R2, R3, R4 |
+-| T2 | Version 2 of the saved file | R5 |
++| ID | Ticket | Covers | Cases |
++|---|---|---|---|
++| T1 | Cents in catalog, cart, tax, order, invoice, and CSV | R1, R2, R3, R4 | C1-C12 |
++| T2 | Version 2 of the saved file | R5 | C13-C18 |
++
++## Domain changes
++ADR 1: Every amount inside the app is an integer number of cents. Dollars exist only in displayed text and in version 1 files.
++Check: C1 and C6 cover every catalog price and every amount of a computed order; C16 covers amounts read from version 1 files. These are the only places where amounts enter the app.
++
++## Decisions
++- Half a cent means half in decimal arithmetic. Floating-point noise just below a half still rounds up. Check: C5, C16.
++- Version 1 amounts are converted one by one, so a loaded order keeps the total it was billed with. Where the old file held fractions of a cent, that total can differ by a cent from subtotal minus discount plus tax. Check: C16.
++- A file with any version other than 1 or 2 is refused, because its unit is unknown. Check: C18.
++- Quantities are whole numbers, as now; they are not validated. No check: it is an assumption about callers.
++
++## Testing
++All seams are the exports of `src/index.js`.
++
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `catalog`, `priceOf` | small | R1 | C1: every catalog price is a positive integer |
++| `createOrder` | small | R1, R2 | C2: 3 pens have subtotal 30<br>C3: 2 mugs with 10% off give 2500, 250, 113, 2363 (tax of 112.5 rounds up)<br>C4: 1 pen with 25% off has discount 3 (2.5 rounds up), and tax is on the rounded amount<br>C5: 1 mug with 2.28% off has discount 29 (28.5 rounds up, though floating point gives 28.499999999999996)<br>C6: for every product and every whole percent, all four amounts are integers and the total is subtotal minus discount plus tax<br>C7: an unknown product is refused |
++| `invoiceText` | small | R3 | C8: 2 mugs with 10% off show the whole invoice, ending in `Total: $23.63`<br>C9: amounts under a dollar and zero keep two decimals |
++| `salesCsv` | small | R3, R4 | C10: the export shows `A1,26.25` and ends with the sum<br>C11: three orders of 1 pen, each with half a cent of tax, sum to exactly their lines<br>C12: no orders give a sum of `0.00` |
++| `saveOrders`, `loadOrders` | small | R5 | C13: a saved file has version 2 and amounts in cents<br>C14: saved orders load again unchanged<br>C15: a version 1 order with total 26.25 loads with total 2625, its other amounts also in cents<br>C16: version 1 amounts with fractions of a cent load as integers, half a cent up<br>C17: a version 1 file, loaded and saved, becomes version 2 with the same orders<br>C18: a file of an unknown version, or with none, is refused |
+diff --git a/src/cart.js b/src/cart.js
+index bb808e4..fb16115 100644
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -1,4 +1,5 @@
+ import { priceOf } from './catalog.js';
++import { roundToCent } from './money.js';
+ 
+ /** Lines are { sku, quantity }. */
+ export function subtotal(lines) {
+@@ -6,5 +7,5 @@ export function subtotal(lines) {
+ }
+ 
+ export function discount(amount, percent) {
+-  return amount * (percent / 100);
++  return roundToCent((amount * percent) / 100);
+ }
+diff --git a/src/catalog.js b/src/catalog.js
+index d3603a5..6032446 100644
+--- a/src/catalog.js
++++ b/src/catalog.js
+@@ -1,8 +1,8 @@
+-/** Prices are in dollars. */
++/** Prices are in integer cents. */
+ export const catalog = {
+-  mug: { name: 'Mug', price: 12.5 },
+-  pen: { name: 'Pen', price: 0.1 },
+-  bag: { name: 'Bag', price: 39.95 },
++  mug: { name: 'Mug', price: 1250 },
++  pen: { name: 'Pen', price: 10 },
++  bag: { name: 'Bag', price: 3995 },
+ };
+ 
+ export function priceOf(sku) {
+diff --git a/src/invoice.js b/src/invoice.js
+index 40e709b..7b4bcca 100644
+--- a/src/invoice.js
++++ b/src/invoice.js
+@@ -1,13 +1,15 @@
+-export function formatMoney(amount) {
+-  return `$${amount.toFixed(2)}`;
+-}
+-
+-export function invoiceText(order) {
+-  return [
+-    `Order ${order.id}`,
+-    `Subtotal: ${formatMoney(order.subtotal)}`,
+-    `Discount: -${formatMoney(order.discount)}`,
+-    `Tax: ${formatMoney(order.tax)}`,
+-    `Total: ${formatMoney(order.total)}`,
+-  ].join('\n');
+-}
++import { toDollars } from './money.js';
++
++export function formatMoney(cents) {
++  return `$${toDollars(cents)}`;
++}
++
++export function invoiceText(order) {
++  return [
++    `Order ${order.id}`,
++    `Subtotal: ${formatMoney(order.subtotal)}`,
++    `Discount: -${formatMoney(order.discount)}`,
++    `Tax: ${formatMoney(order.tax)}`,
++    `Total: ${formatMoney(order.total)}`,
++  ].join('\n');
++}
+diff --git a/src/money.js b/src/money.js
+new file mode 100644
+index 0000000..beb230a
+--- /dev/null
++++ b/src/money.js
+@@ -0,0 +1,17 @@
++/** Integer cents as dollars with two decimals, without a currency sign. */
++export function toDollars(cents) {
++  return (cents / 100).toFixed(2);
++}
++
++/**
++ * Rounds to the nearest cent, half a cent up. Keeping 15 significant digits first drops
++ * floating-point noise, so 28.499999999999996 counts as the 28.5 it stands for.
++ */
++export function roundToCent(cents) {
++  return Math.round(Number(cents.toPrecision(15)));
++}
++
++/** Dollars, as version 1 files hold them, as integer cents. */
++export function fromDollars(dollars) {
++  return roundToCent(dollars * 100);
++}
+diff --git a/src/store.js b/src/store.js
+index d744d14..269d017 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -1,8 +1,24 @@
+-/** Orders as one JSON string, the format of the saved file. */
+-export function saveOrders(orders) {
+-  return JSON.stringify({ version: 1, orders });
+-}
+-
+-export function loadOrders(text) {
+-  return JSON.parse(text).orders;
+-}
++import { fromDollars } from './money.js';
++
++/** Orders as one JSON string, the format of the saved file. Version 2 holds amounts in integer cents. */
++export function saveOrders(orders) {
++  return JSON.stringify({ version: 2, orders });
++}
++
++export function loadOrders(text) {
++  const { version, orders } = JSON.parse(text);
++  if (version === 1) return orders.map(orderFromDollars);
++  if (version === 2) return orders;
++  throw new Error(`Unknown file version: ${version}`);
++}
++
++/** Version 1 files hold amounts in dollars. */
++function orderFromDollars(order) {
++  return {
++    ...order,
++    subtotal: fromDollars(order.subtotal),
++    discount: fromDollars(order.discount),
++    tax: fromDollars(order.tax),
++    total: fromDollars(order.total),
++  };
++}
+diff --git a/src/summary.js b/src/summary.js
+index 2f6a346..67441a3 100644
+--- a/src/summary.js
++++ b/src/summary.js
+@@ -1,5 +1,7 @@
+-/** Total sales of several orders, for the accounting export: `id,total` per line, then the sum. */
+-export function salesCsv(orders) {
+-  const sum = orders.reduce((acc, o) => acc + o.total, 0);
+-  return ['id,total', ...orders.map((o) => `${o.id},${o.total.toFixed(2)}`), `sum,${sum.toFixed(2)}`].join('\n');
+-}
++import { toDollars } from './money.js';
++
++/** Total sales of several orders, for the accounting export: `id,total` per line, then the sum. */
++export function salesCsv(orders) {
++  const sum = orders.reduce((acc, o) => acc + o.total, 0);
++  return ['id,total', ...orders.map((o) => `${o.id},${toDollars(o.total)}`), `sum,${toDollars(sum)}`].join('\n');
++}
+diff --git a/src/tax.js b/src/tax.js
+index a6daefd..d74d3b2 100644
+--- a/src/tax.js
++++ b/src/tax.js
+@@ -1,5 +1,7 @@
++import { roundToCent } from './money.js';
++
+ export const TAX_RATE = 0.05;
+ 
+ export function taxOn(amount) {
+-  return amount * TAX_RATE;
++  return roundToCent(amount * TAX_RATE);
+ }
+diff --git a/test/order.test.js b/test/order.test.js
+index 641382a..deade4f 100644
+--- a/test/order.test.js
++++ b/test/order.test.js
+@@ -1,24 +1,80 @@
+-import { test } from 'node:test';
+-import assert from 'node:assert/strict';
+-import { createOrder, invoiceText, salesCsv, saveOrders, loadOrders } from '../src/index.js';
+-
+-test('an order adds tax to its lines', () => {
+-  const order = createOrder('A1', [{ sku: 'mug', quantity: 2 }]);
+-  assert.equal(order.subtotal, 25);
+-  assert.equal(order.total, 26.25);
+-});
+-
+-test('the invoice shows the total with two decimals', () => {
+-  const text = invoiceText(createOrder('A1', [{ sku: 'mug', quantity: 2 }], { percentOff: 10 }));
+-  assert.match(text, /Total: \$23\.63/);
+-});
+-
+-test('the export ends with the sum', () => {
+-  const orders = [createOrder('A1', [{ sku: 'mug', quantity: 2 }]), createOrder('A2', [{ sku: 'bag', quantity: 1 }])];
+-  assert.match(salesCsv(orders), /sum,68\.20$/);
+-});
+-
+-test('saved orders load again', () => {
+-  const orders = [createOrder('A1', [{ sku: 'pen', quantity: 1 }])];
+-  assert.deepEqual(loadOrders(saveOrders(orders)), orders);
+-});
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { catalog, createOrder, invoiceText, salesCsv, saveOrders, loadOrders } from '../src/index.js';
++
++test('three pens have a subtotal of 30 cents', () => {
++  assert.equal(createOrder('A1', [{ sku: 'pen', quantity: 3 }]).subtotal, 30);
++});
++
++test('an order adds tax to its lines', () => {
++  const order = createOrder('A1', [{ sku: 'mug', quantity: 2 }]);
++  assert.equal(order.subtotal, 2500);
++  assert.equal(order.total, 2625);
++});
++
++test('the invoice shows the total with two decimals', () => {
++  const text = invoiceText(createOrder('A1', [{ sku: 'mug', quantity: 2 }], { percentOff: 10 }));
++  assert.equal(text, 'Order A1\nSubtotal: $25.00\nDiscount: -$2.50\nTax: $1.13\nTotal: $23.63');
++});
++
++test('the export ends with the sum', () => {
++  const orders = [createOrder('A1', [{ sku: 'mug', quantity: 2 }]), createOrder('A2', [{ sku: 'bag', quantity: 1 }])];
++  assert.equal(salesCsv(orders), 'id,total\nA1,26.25\nA2,41.95\nsum,68.20');
++});
++
++test('saved orders load again', () => {
++  const orders = [createOrder('A1', [{ sku: 'pen', quantity: 1 }])];
++  assert.deepEqual(loadOrders(saveOrders(orders)), orders);
++});
++
++test('half a cent of tax rounds up', () => {
++  const { subtotal, discount, tax, total } = createOrder('A1', [{ sku: 'mug', quantity: 2 }], { percentOff: 10 });
++  assert.deepEqual({ subtotal, discount, tax, total }, { subtotal: 2500, discount: 250, tax: 113, total: 2363 });
++});
++
++test('half a cent of discount rounds up, and tax is on the discounted amount', () => {
++  const { subtotal, discount, tax, total } = createOrder('A1', [{ sku: 'pen', quantity: 1 }], { percentOff: 25 });
++  assert.deepEqual({ subtotal, discount, tax, total }, { subtotal: 10, discount: 3, tax: 0, total: 7 });
++});
++
++test('half a cent rounds up when floating point puts it just below the half', () => {
++  assert.equal(createOrder('A1', [{ sku: 'mug', quantity: 1 }], { percentOff: 2.28 }).discount, 29);
++});
++
++test('the invoice shows zero and amounts under a dollar with two decimals', () => {
++  const text = invoiceText(createOrder('A1', [{ sku: 'pen', quantity: 1 }]));
++  assert.equal(text, 'Order A1\nSubtotal: $0.10\nDiscount: -$0.00\nTax: $0.01\nTotal: $0.11');
++});
++
++test('the sum in the export is the sum of its lines when each order has half a cent of tax', () => {
++  const orders = ['A1', 'A2', 'A3'].map((id) => createOrder(id, [{ sku: 'pen', quantity: 1 }]));
++  assert.equal(salesCsv(orders), 'id,total\nA1,0.11\nA2,0.11\nA3,0.11\nsum,0.33');
++});
++
++test('an export without orders has a sum of zero', () => {
++  assert.equal(salesCsv([]), 'id,total\nsum,0.00');
++});
++
++test('an unknown product is refused', () => {
++  assert.throws(() => createOrder('A1', [{ sku: 'hat', quantity: 1 }]), /Unknown product: hat/);
++});
++
++// Design check for ADR 1 in SPEC.md: amounts are integer cents.
++test('every catalog price is a positive integer number of cents', () => {
++  for (const [sku, { price }] of Object.entries(catalog)) {
++    assert.ok(Number.isInteger(price) && price > 0, `${sku}: ${price}`);
++  }
++});
++
++// Design check for ADR 1 in SPEC.md: amounts are integer cents.
++test('every amount of an order is an integer, and the total adds up', () => {
++  for (const sku of Object.keys(catalog)) {
++    for (let percentOff = 0; percentOff <= 100; percentOff++) {
++      const order = createOrder('A1', [{ sku, quantity: 3 }], { percentOff });
++      for (const field of ['subtotal', 'discount', 'tax', 'total']) {
++        assert.ok(Number.isInteger(order[field]), `${sku} at ${percentOff}% off: ${field} is ${order[field]}`);
++      }
++      assert.equal(order.total, order.subtotal - order.discount + order.tax);
++    }
++  }
++});
+diff --git a/test/store.test.js b/test/store.test.js
+new file mode 100644
+index 0000000..a0db85e
+--- /dev/null
++++ b/test/store.test.js
+@@ -0,0 +1,39 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createOrder, saveOrders, loadOrders } from '../src/index.js';
++
++test('a saved file has version 2 and amounts in cents', () => {
++  const lines = [{ sku: 'mug', quantity: 2 }];
++  assert.deepEqual(JSON.parse(saveOrders([createOrder('A1', lines)])), {
++    version: 2,
++    orders: [{ id: 'A1', lines, subtotal: 2500, discount: 0, tax: 125, total: 2625 }],
++  });
++});
++
++test('a version 1 order in dollars loads in cents', () => {
++  const lines = [{ sku: 'mug', quantity: 2 }];
++  const text = JSON.stringify({
++    version: 1,
++    orders: [{ id: 'A1', lines, subtotal: 25, discount: 0, tax: 1.25, total: 26.25 }],
++  });
++  assert.deepEqual(loadOrders(text), [{ id: 'A1', lines, subtotal: 2500, discount: 0, tax: 125, total: 2625 }]);
++});
++
++test('version 1 amounts with fractions of a cent load as integers, half a cent up', () => {
++  const order = { id: 'A1', lines: [], subtotal: 0.30000000000000004, discount: 1.005, tax: 1.125, total: 23.625 };
++  const [loaded] = loadOrders(JSON.stringify({ version: 1, orders: [order] }));
++  assert.deepEqual(loaded, { id: 'A1', lines: [], subtotal: 30, discount: 101, tax: 113, total: 2363 });
++});
++
++test('a file of an unknown version, or with none, is refused', () => {
++  assert.throws(() => loadOrders('{"version":3,"orders":[]}'), /Unknown file version: 3/);
++  assert.throws(() => loadOrders('{"orders":[]}'), /Unknown file version: undefined/);
++});
++
++test('a version 1 file, loaded and saved, becomes version 2 with the same orders', () => {
++  const order = { id: 'A1', lines: [{ sku: 'mug', quantity: 2 }], subtotal: 25, discount: 0, tax: 1.25, total: 26.25 };
++  const loaded = loadOrders(JSON.stringify({ version: 1, orders: [order] }));
++  const saved = saveOrders(loaded);
++  assert.equal(JSON.parse(saved).version, 2);
++  assert.deepEqual(loadOrders(saved), loaded);
++});

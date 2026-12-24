@@ -1,0 +1,42 @@
+{
+  "id": "money-tdd-filter-r1",
+  "task": "money",
+  "arm": "tdd-filter",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 82483,
+  "durationMs": 81149,
+  "apiMs": 67200,
+  "turns": 8,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.37136800000000003,
+  "tokens": {
+    "input": 14,
+    "cacheWrite": 22215,
+    "cacheRead": 137460,
+    "output": 8305
+  },
+  "perModel": [
+    {
+      "input": 14,
+      "cacheWrite": 22215,
+      "cacheRead": 137460,
+      "output": 8305,
+      "usd": 0.37136800000000003
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(store): save orders as version 2 in cents, still load version 1",
+    "refactor(money): keep catalog, order, invoice and export amounts in cents",
+    "docs(spec): add Testing section"
+  ]
+}

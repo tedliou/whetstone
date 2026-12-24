@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3932,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 5406,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git config core.autocrlf; file src/*.js"
+ },
+ {
+  "at": 41967,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/**\n * Rounds to a whole cent, half a cent up. The small addition keeps a half that\n * floating point holds as 0.49999999999999994 from rounding down.\n */\nexport function roundCents(cents) {\n  return Math.round(cents + 1e-6);\n}\n\n/** Cents as dollars with two decimals, withou"
+ },
+ {
+  "at": 47273,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nSaved files are now version 2, in cents; version 1 files still load.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

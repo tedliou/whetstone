@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1820,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -1"
+ },
+ {
+  "at": 3865,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/*.js test/*.js; ls -a; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 36832,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Amounts are integer cents everywhere in the app. Dollars only appear in text output and version 1 files. */\n\n/** Nearest cent, half a cent up. Drops floating point noise first, so that 11.499999999999998 counts as 11.5. */\nexport function roundCents(cents) {\n  return Mat"
+ },
+ {
+  "at": 47708,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep '^ℹ [pf]a' && git commit -qm \"refactor(money): keep every amount in integer cents\n\nSaved files are now version 2, in cents. Version 1 files still load; each\namount is converted on its own, so an order keeps the total it was charged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anth"
+ }
+]

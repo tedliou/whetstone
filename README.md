@@ -44,7 +44,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 | 步驟 | 結果 |
 |---|---|
 | align | 用提問把方向講清楚，寫成 `SPEC.md`，放在這個改動自己的分支上 |
-| implement | 同一個 session 從頭做到尾：先想好整體再寫，補值得的測試，請沒看過過程的審查者看一次，最後交出一條可以合併的分支和一份摘要 |
+| implement | 同一個 session 從頭做到尾：照規格做，補值得的測試，請沒看過過程的審查者看一次，最後交出一條可以合併的分支和一份摘要 |
 
 - 規格和進度都在分支裡。對話太長時 `/clear`，再執行 `/implement <分支>` 就能接著做，換一台機器也一樣。
 - `SPEC.md` 只在施工期間存在，完成時移除，不會留在你的專案裡。

@@ -1,0 +1,42 @@
+{
+  "id": "cron-current-r4",
+  "task": "cron",
+  "arm": "current",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 370023,
+  "durationMs": 367153,
+  "apiMs": 199774,
+  "turns": 11,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.9340064000000001,
+  "tokens": {
+    "input": 22,
+    "cacheWrite": 42945,
+    "cacheRead": 295292,
+    "output": 26565
+  },
+  "perModel": [
+    {
+      "input": 22,
+      "cacheWrite": 42945,
+      "cacheRead": 295292,
+      "output": 26565,
+      "usd": 0.9340064000000001
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cron): find the next run",
+    "feat(cron): read the expression",
+    "docs(spec): add decisions and testing section"
+  ]
+}

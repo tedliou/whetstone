@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2315,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -1"
+ },
+ {
+  "at": 4247,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/*.js test/*.js; node -v; git log --stat | head -20"
+ },
+ {
+  "at": 84979,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/zone.js'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace('''/** The wall''','''const formats = new Map(); // time zone -> its formatter, which is slow to create\n\nfunction formatFor(timeZone) {\n  if (!formats.has(timeZone)) {\n    formats.set(timeZone, new Intl.DateTimeF"
+ },
+ {
+  "at": 111656,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/next.js'\ns=open(p,encoding='utf-8',newline='').read()\na=s.index(\"  for (let day = today\"); b=s.index(\"/** The instants\")\ns=s[:a]+'''  let next = Infinity;\n  for (let day = today - DAY; day <= limit.getTime() + DAY; day += DAY) {\n    const found = next < Infinity;\n    for (const"
+ },
+ {
+  "at": 128534,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"/a leap day more than 5 years away/a\\\\\n  ['just more than 5 years away', '0 0 29 2 *', '2099-02-28T12:00:00Z', 'UTC', [null]],\\\\\n  ['just less than 5 years away', '0 0 29 2 *', '2099-03-01T00:00:00Z', 'UTC', ['2104-02-29T00:00Z']],\" test/next.test.js\nnpm test 2>&1 | grep -E \"ℹ (pass|fail)\"\ns"
+ }
+]

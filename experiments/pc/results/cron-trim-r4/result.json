@@ -1,0 +1,40 @@
+{
+  "id": "cron-trim-r4",
+  "task": "cron",
+  "arm": "trim",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 114019,
+  "durationMs": 112836,
+  "apiMs": 102502,
+  "turns": 7,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.4595164,
+  "tokens": {
+    "input": 14,
+    "cacheWrite": 23672,
+    "cacheRead": 124422,
+    "output": 12260
+  },
+  "perModel": [
+    {
+      "input": 14,
+      "cacheWrite": 23672,
+      "cacheRead": 124422,
+      "output": 12260,
+      "usd": 0.4595164
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cron): find the next time a job runs"
+  ]
+}

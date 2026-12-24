@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+const load = (p) => import(pathToFileURL(join(process.env.REPO, p)));
+
+const m = await load('src/index.js');
+const { catalog, priceOf, createOrder, saveOrders, loadOrders, invoiceText, salesCsv } = m;
+const one = (sku, quantity, opt) => createOrder('A1', [{ sku, quantity }], opt);
+test('R1 catalog', () => { assert.equal(priceOf('mug'), 1250); assert.equal(priceOf('pen'), 10); assert.equal(catalog.bag.price, 3995); });
+test('R1 pens', () => assert.equal(one('pen', 3).subtotal, 30));
+test('R1 integers', () => { for (const q of [1, 3, 7, 13]) for (const p of [0, 3, 7.5, 33]) { const o = one('bag', q, { percentOff: p }); for (const k of ['subtotal', 'discount', 'tax', 'total']) assert.ok(Number.isInteger(o[k]), `${k} ${o[k]}`); } });
+test('R2 example', () => { const o = one('mug', 2, { percentOff: 10 }); assert.deepEqual([o.subtotal, o.discount, o.tax, o.total], [2500, 250, 113, 2363]); });
+test('R2 half up', () => { const o = one('pen', 1, { percentOff: 5 }); assert.deepEqual([o.discount, o.tax, o.total], [1, 0, 9]); });
+test('R2 tax half up', () => { const o = one('pen', 1); assert.deepEqual([o.tax, o.total], [1, 11]); });
+test('R2 half up with a decimal percentage', () => assert.equal(one('pen', 100, { percentOff: 1.15 }).discount, 12));
+test('R3 invoice', () => { const t = invoiceText(one('mug', 2, { percentOff: 10 })); assert.equal(t, 'Order A1\nSubtotal: $25.00\nDiscount: -$2.50\nTax: $1.13\nTotal: $23.63'); });
+test('R3 csv', () => assert.equal(salesCsv([one('mug', 2)]), 'id,total\nA1,26.25\nsum,26.25'));
+test('R4 sum', () => { const os = Array.from({ length: 9 }, (_, i) => one('pen', i + 1)); const l = salesCsv(os).split('\n').slice(1); const c = l.map((x) => Math.round(Number(x.split(',')[1]) * 100)); assert.equal(c.at(-1), c.slice(0, -1).reduce((a, b) => a + b, 0)); });
+test('R5 version 2', () => { const s = JSON.parse(saveOrders([one('mug', 2)])); assert.equal(s.version, 2); assert.equal(s.orders[0].total, 2625); });
+test('R5 round trip', () => { const os = [one('mug', 2, { percentOff: 10 })]; assert.deepEqual(loadOrders(saveOrders(os)), os); });
+test('R5 version 1', () => { const [o] = loadOrders(JSON.stringify({ version: 1, orders: [{ id: 'A1', lines: [{ sku: 'mug', quantity: 2 }], subtotal: 25, discount: 0, tax: 1.25, total: 26.25 }] })); assert.deepEqual([o.id, o.subtotal, o.discount, o.tax, o.total, o.lines[0].quantity], ['A1', 2500, 0, 125, 2625, 2]); });
+test('R5 version 1 with float noise', () => { const [o] = loadOrders(JSON.stringify({ version: 1, orders: [{ id: 'A1', lines: [], subtotal: 0.30000000000000004, discount: 0, tax: 0.015000000000000003, total: 0.31500000000000006 }] })); for (const k of ['subtotal', 'tax', 'total']) assert.ok(Number.isInteger(o[k])); assert.equal(o.subtotal, 30); });

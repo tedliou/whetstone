@@ -13,7 +13,6 @@ Agree with the user on what to build, and write it down so that a session that k
 - Look facts up in the code and the docs yourself. Ask only what is the user's to decide, with the AskUserQuestion tool and your recommendation first.
 - Direction before details: the goal, who it is for, what is left out, and the approach; then only details whose answer would change the spec. The rest is decided while building.
 - Say so when the plan has a hole, a simpler way exists, or a word means something else in GLOSSARY.md.
-- Ask nothing that is already settled.
 
 ## Write the spec
 
@@ -41,6 +40,5 @@ Create a branch from the base, named the way the project names them, and commit 
 
 - Write the content in the user's language, and leave out sections that would be empty.
 - One spec by default, with as few tickets as it needs. Split it only when the parts are worth reviewing or releasing apart.
-- A spec that builds on one that is not merged yet starts from that branch.
 
 Show the user the spec and ask one question: change something, or build it now? On build, invoke implement. When the conversation is long, suggest `/clear` and `/implement <branch>`; the spec carries everything.

@@ -10,14 +10,14 @@ Take the spec on a branch (`SPEC.md`, written by align) to a branch that is read
 
 ## Build
 
-1. Read the spec. Ticked tickets are done; go on with the next one. Run the project's checks once, so that failures from before are not taken for yours.
+1. Read the spec. Ticked tickets are done; go on with the next one.
 2. Read all the code the spec touches and settle the design of the whole change before writing any of it.
 3. Build each ticket in the simplest form that meets its requirements, in the style of the code around it. Fix a bug at its cause, everywhere it occurs, starting from a test that shows it.
 4. Add the tests that earn their place, run the checks, tick the ticket in `SPEC.md`, and commit all of it together.
 
 Build what the spec asks and no more. Where it leaves something open, take the choice that is easy to change and mention it at the end. Ask only when the answer would change a requirement; with `unattended`, stop there instead, and say what is needed.
 
-When two fixes for one failure did not work, stop guessing: undo them, find the cause, then fix that.
+When two fixes for one failure did not work, undo them and find the cause first.
 
 ## Tests that earn their place
 

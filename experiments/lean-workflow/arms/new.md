@@ -6,7 +6,7 @@
 
 Build what the spec asks and no more. Where it leaves something open, take the choice that is easy to change and mention it at the end.
 
-When two fixes for one failure did not work, stop guessing: undo them, find the cause, then fix that.
+When two fixes for one failure did not work, undo them and find the cause first.
 
 ## Tests that earn their place
 

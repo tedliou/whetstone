@@ -16,6 +16,18 @@ main: ci again -> release job -> tag vX.Y.Z + GitHub Release, only when the vers
 - Merging is releasing. A release PR bumps the version in the project's manifest and adds its `CHANGELOG.md` section. After the merge, the `release` job runs on main once `ci` passes there. When tag `vX.Y.Z` does not exist yet, it creates the tag on that commit and a GitHub Release with the CHANGELOG section as notes, plus any build artifacts. A merge that does not change the version releases nothing.
 - Version tags cannot be deleted or moved, so a published version never changes. Fix a mistake with a new version.
 
+## Who merges
+
+The skills work the same way in every project: the direction is agreed in align, and deliver ends with a ready PR. Only the last step differs, and GitHub enforces it, so no skill has to know which kind of project it is in.
+
+| Project | Who merges | Setup |
+|---|---|---|
+| Personal, experiment | Nobody: the gate merges what it approves and asks the owner about L3 | `repo-setup.sh OWNER/REPO 'ci,gate / gate'`, with the gate installed |
+| A person keeps watch | You press merge. With the gate installed, set its input `merge: manual` and it only reviews | `repo-setup.sh OWNER/REPO ci`, or with `gate / gate` added |
+| Someone else has to approve | A reviewer, such as a manager, approves; GitHub does not count the author's own approval | `repo-setup.sh OWNER/REPO ci 1` |
+
+To hold back one PR in an automatic project, add the `hold` label or keep it a draft.
+
 ## Apply the settings
 
 `scripts/repo-setup.sh` applies the merge settings and the two rulesets with `gh api` (REST). It needs `gh auth login` with admin rights on the repo. Run it after the repo's `ci` job exists on the default branch, because a required check that never reports blocks every PR.

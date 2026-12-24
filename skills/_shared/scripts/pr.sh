@@ -4,10 +4,8 @@
 # spec, then the notes deliver adds after a "<!-- whetstone:notes -->" line.
 #
 # Usage (markdown arrives on stdin where noted):
-#   pr.sh open <branch> <base> [proposal]
-#                                 spec on stdin; empty commit on origin/<base>, push, draft PR;
-#                                 "proposal" adds the label that holds it out of the queue
-#   pr.sh queue                   open draft spec PRs without the proposal label, oldest first
+#   pr.sh open <branch> <base>    spec on stdin; empty commit on origin/<base>, push, draft PR
+#   pr.sh queue                   open draft spec PRs, oldest first
 #   pr.sh view <branch|number>    prints the PR line, then the spec
 #   pr.sh edit <number>           spec on stdin; replaces the spec, keeps the notes
 #   pr.sh notes <number>          notes on stdin; replaces the notes, keeps the spec
@@ -103,12 +101,10 @@ case "$cmd" in
 open)
     branch="$arg"
     base="${3:-}"
-    label="${4:-}"
-    [ -n "$branch" ] && [ -n "$base" ] || fail 'usage: pr open <branch> <base> [proposal], with the spec on stdin'
-    case "$label" in ''|proposal) ;; *) fail 'the only label pr open adds is proposal' ;; esac
+    [ -n "$branch" ] && [ -n "$base" ] || fail 'usage: pr open <branch> <base>, with the spec on stdin'
     split_spec "$(read_md)"
     if [ -n "$offline" ]; then
-        printf 'would\topen\t%s\t%s\t%s\t%s\n' "$branch" "$base" "${label:--}" "$title"
+        printf 'would\topen\t%s\t%s\t%s\n' "$branch" "$base" "$title"
         printf 'body\n%s\n' "$body"
         exit 0
     fi
@@ -121,10 +117,6 @@ open)
     out="$(git push -q origin "$sha:refs/heads/$branch" 2>&1)" || fail "git push failed: $(oneline "$out")"
     num="$(printf '%s\n' "$body" | gh api "repos/{owner}/{repo}/pulls" -f title="$title" -f head="$branch" \
         -f base="$base" -F draft=true -F body=@- --jq .number 2>&1)" || fail "creating the PR failed: $(oneline "$num")"
-    if [ -n "$label" ]; then
-        out="$(gh api "repos/{owner}/{repo}/issues/$num/labels" -f "labels[]=$label" 2>&1)" ||
-            fail "PR $num opened, but adding the $label label failed: $(oneline "$out")"
-    fi
     pr_line "$num"
     ;;
 queue)
@@ -132,9 +124,8 @@ queue)
         printf 'would\tqueue\n'
         exit 0
     fi
-    # A spec PR is a draft whose body has a Tickets section; the proposal label holds it back.
+    # A spec PR is a draft whose body has a Tickets section.
     for n in $(gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100" --jq '.[] | select(.draft) | .number' 2>/dev/null | sort -n); do
-        gh api "repos/{owner}/{repo}/issues/$n/labels" --jq '.[].name' 2>/dev/null | grep -qx 'proposal' && continue
         pr_body "$n" | grep -q '^## Tickets' || continue
         pr_line "$n"
     done

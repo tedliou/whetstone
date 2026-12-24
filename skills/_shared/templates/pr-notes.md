@@ -1,18 +1,12 @@
 # PR notes template
 
-Used by deliver, which passes the notes to `pr notes <number>` on stdin. They go in the PR body after the spec.
+Used by deliver, which passes the notes to `pr notes <number>` on stdin. They go in the PR body after the spec. Leave out Look at when there is nothing.
 
 ````markdown
 ## Verification
-- [x] `<command actually run>`: <result>
-- [x] CI: <passed in N minutes, or "no CI in this repo">
-- Left to CI: <large tests this machine could not run, or omit the line>
-<before and after evidence when the change is visible>
+- `<command actually run>`: <result>
+- CI: <passed in N minutes, or "no CI in this repo">
 
-## Review notes
-| Axis | Note |
-|---|---|
-| <Code, Spec, or CI> | <a judgement finding left for a human> |
+## Look at
+- <a choice the spec did not settle, a finding left open, or a risk no check covers>
 ````
-
-Write `None` under Review notes, instead of the table, when nothing is left.

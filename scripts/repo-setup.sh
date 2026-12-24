@@ -9,11 +9,15 @@
 # A ruleset with the same name is replaced; other rulesets are listed, not
 # touched. Run it again at any time; the result is the same.
 # Usage: repo-setup.sh OWNER/REPO [required checks, comma-separated, default ci]
+#                     [approvals a PR needs before it can merge, default 0]
 #   e.g. repo-setup.sh OWNER/REPO 'ci,gate / gate'
+#        repo-setup.sh OWNER/REPO ci 1
 set -eu
 repo="${1:-}"
 check="${2:-ci}"
-case "$repo" in */*) ;; *) echo "usage: repo-setup.sh OWNER/REPO [required-checks]"; exit 2 ;; esac
+approvals="${3:-0}"
+case "$repo" in */*) ;; *) echo "usage: repo-setup.sh OWNER/REPO [required-checks] [approvals]"; exit 2 ;; esac
+case "$approvals" in [0-6]) ;; *) echo "approvals is a number from 0 to 6"; exit 2 ;; esac
 
 gh api -X PATCH "repos/$repo" \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
@@ -40,8 +44,8 @@ main_rules="$(cat <<JSON
     { "type": "deletion" },
     { "type": "non_fast_forward" },
     { "type": "pull_request", "parameters": {
-        "required_approving_review_count": 0,
-        "dismiss_stale_reviews_on_push": false,
+        "required_approving_review_count": $approvals,
+        "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
         "required_review_thread_resolution": false,

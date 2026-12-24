@@ -4,9 +4,9 @@
 
 | Trigger | Runs | Rule |
 |---|---|---|
-| `pull_request` | build, lint, type-check, small and medium tests, one OS and version | Under 10 minutes. One job named `ci` is the only required check |
-| `push` to base | the full matrix and large tests | Not required; a failure is fixed forward |
-| `schedule` | large tests too slow for every merge | Not required |
+| `pull_request` | build, lint, type-check, and every test that runs on one machine in seconds, one OS and version | Under 10 minutes. One job named `ci` is the only required check |
+| `push` to base | the full matrix and the tests that need deployed services or a full browser run | Not required; a failure is fixed forward |
+| `schedule` | tests too slow for every merge | Not required |
 | `merge_group` | the same jobs as `pull_request` | Only when the base requires a merge queue |
 
 ## Rows
@@ -24,7 +24,8 @@ Each row: what passes, and the source. Sources are GitHub's Actions and reposito
 | cache | the `setup-*` action's own cache, keyed on the lockfile; no hand-rolled dependency cache | Dependency caching, setup-node |
 | checkout | `persist-credentials: false` unless a step pushes | actions/checkout README |
 | required check | the `ci` job from the tier table runs unless the run was cancelled (`if: ${{ !cancelled() }}`, `needs` on the others), so a run superseded by a newer push is not reported red; no path, branch, or message skip on a required workflow, because a skipped required check stays pending | Troubleshooting required status checks |
-| tiers | checks run where the tier table puts them, and the project has a command that runs only the small tests | DORA CI: about 10 minutes at most |
+| slow tests | no test waits for real time; tests that start a process, server, or browser cover only the few paths that need one, and the rest run in process. Evidence: the runner's own timing (`--durations`, `--reporter`) or the step times of a slow and a fast run | Test size, Software Engineering at Google |
+| tiers | checks run where the tier table puts them, and the project has a command that runs only the fast tests | DORA CI: about 10 minutes at most |
 | matrix | the PR gate runs one OS and version unless the product itself is cross-platform | Workflow syntax |
 | parallel | over about 10 minutes, the gate's checks run as parallel jobs (lint, type-check, tests) and the test job is split with the runner's own sharding (for example `--shard`), joined by the `ci` job | Workflow syntax (jobs run in parallel by default) |
 | design checks | the project's design checks (dependency rules, architecture tests) run in the PR gate | Thoughtworks Tech Radar, architectural fitness function |

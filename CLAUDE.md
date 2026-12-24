@@ -5,7 +5,7 @@ Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base
 ## Layout
 
 - `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
+- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, what earns a test, branches, commits, safety, questions, and output style. `stacks.md` is read only for stacked PRs. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
 - `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI. `release.sh` publishes a new version from CI. `repo-setup.sh` applies the standard repo settings (`docs/repo-setup.md`).
 - `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
 - `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against a sandbox repo (default `tedliou/whetstone-sandbox`, private; pass another `owner/repo` as the second argument), opening real PRs there.
@@ -32,7 +32,6 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 | seam | The interface a test drives; where behaviour is observed. (seam) |
 | base | The branch PRs target. (base) |
 | slug | A spec's kebab-case name; names its branch. (slug) |
-| size | What a test needs to run: small, medium, or large. (size) |
 | stack | Two or more specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. (stack) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
@@ -42,6 +41,8 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
 - Fix the root cause, never the symptom. When a run fails or a rule needs a patch, find which design choice let it happen and change that, even if it means removing a file, a script, or a step.
+- State the goal and the limits, not every step. The model already knows how to build software; a skill holds only what it cannot know or gets wrong without being told. Fix an order of steps only where the order matters.
+- A rule about how to build needs evidence: run `experiments/lean-workflow` with and without it. When the result is the same, the rule goes.
 - A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
 
 - Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.
@@ -57,7 +58,7 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 - Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md and its `allowed-tools`, never in reference files or the shell, so every SKILL.md that runs scripts carries the Shared scripts block with the full bash and PowerShell commands, and pre-approves them with `allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)`.
 - Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
-- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; so the rules for working unattended live in the dispatch brief, `skills/implement/briefs.md`.
+- A subagent sees only its brief. Use one for a review by a fresh reader or a search that would fill the context, not for splitting one piece of work.
 
 ## Scripts
 

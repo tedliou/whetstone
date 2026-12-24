@@ -1,0 +1,86 @@
+[
+ {
+  "at": 2237,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json pyproject.toml CLAUDE.md README.md GLOSSARY.md 2>/dev/null"
+ },
+ {
+  "at": 3853,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; file SPEC.md src/*; npm test 2>&1 | tail -20; git config core.autocrlf"
+ },
+ {
+  "at": 38273,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `createCache` from `src/index.js`, with a fake `load` and `now` | small | R1, R2, R3, R6, R7 (T1) | C1: ten requests at once share one load. C2: a failed load, rejected or thrown, rejects every waiting request, and"
+ },
+ {
+  "at": 47726,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js';s=open(p).read()\na=s.index(\"  async function run(key)\");b=s.index(\"  return {\\n    /**\")\ns=s[:a]+\"\"\"  /** Registered before `load` is called, so a `load` that throws at once is cleaned up too. */\n  function start(key) {\n    const run = {};\n    loading.set(key, run);\n "
+ },
+ {
+  "at": 49612,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js';s=open(p).read()\ns=s.replace(\"\"\"      entries.set(key, { value, at: now() });\n      return value;\n    } finally\"\"\",\"\"\"      if (loading.has(key)) entries.set(key, { value, at: now() });\n      return value;\n    } finally\"\"\")\ns=s.replace(\"\"\"    set(key, value) {\n\"\"\",\"\"\""
+ },
+ {
+  "at": 62346,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/if (loading.has(key)) entries.set/if (loading.get(key) === run) entries.set/; s/finish(key);/finish(key, run);/; s/async function finish(key)/async function finish(key, run)/' src/cache.js\necho GREEN; npm test 2>&1 | grep -E '^(✔|✖)|Error|!=='\ncat >> test/cache.test.js <<'E'\n\nfor (const en"
+ },
+ {
+  "at": 184556,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat \"<home>/AppData/Local/Temp/claude/783d7b25421ea76a/56ca2187-4002-4347-8239-d3a0cc0ba1d9/tasks/bpodbvvsz.output\"; cat src/cache.js; git status --short; tail -30 test/cache.test.js; ps -W | grep -i node"
+ },
+ {
+  "at": 189924,
+  "sub": false,
+  "name": "Bash",
+  "what": "date; powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process -Filter \"name=\\\"node.exe\\\" or name=\\\"bash.exe\\\"\" | select ProcessId,ParentProcessId,CreationDate,CommandLine | fl' | cut -c1-260; ps -ef"
+ },
+ {
+  "at": 194934,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill 3216; MSYS_NO_PATHCONV=1 taskkill /PID 8636 /T /F 2>&1 | iconv -f cp950 -t utf8; kill 3262 3264 2>/dev/null; sleep 1; ps -ef | awk '{print $2,$3,$6,$7}' | cut -c1-80; git status --short; grep -c '^test\\|^for' test/cache.test.js; grep -n finally -A3 src/cache.js"
+ },
+ {
+  "at": 203492,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ timeout 30 node --test --test-timeout=3000 2>&1 | grep -E '^(✔|✖)|Error|!==|ℹ (pass|fail|canc)'; }\ncat >> test/cache.test.js <<'E'\n\nfor (const end of ['resolve', 'reject']) {\n  test(`an overtaken load that ends with ${end} leaves the newer load shared`, async () => {\n    const { load, calls } ="
+ },
+ {
+  "at": 217296,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ timeout 30 node --test --test-timeout=3000 2>&1 | grep -E '^✖|Error|!==|ℹ (pass|fail|canc)'; }\nB=\"<home>/AppData/Local/Temp/claude/s/593137852794/scratchpad\"; mkdir -p \"$B\"\ncat >> test/cache.test.js <<'E'\n\ntest('undefined is stored like any other value', async () => {\n  let loads = 0;\n  const c"
+ },
+ {
+  "at": 225336,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ timeout 30 node --test --test-timeout=3000 2>&1 | grep -E '^✖|Error|!==|ℹ (pass|fail|canc)'; }\ncat >> test/cache.test.js <<'E'\n\n/** Lets everything that can already run finish; it waits for no real time. */\nconst settle = () => new Promise((resolve) => setImmediate(resolve));\n\ntest('a stale val"
+ },
+ {
+  "at": 244431,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ timeout 30 node --test --test-timeout=3000 2>&1 | grep -E '^✖|Error|!==|^ *[+-] |ℹ (pass|fail|canc)'; }\ncat >> test/cache.test.js <<'E'\n\n/** The given keys that are stored. Removes them, because only `delete` tells without loading. */\nconst takeStored = (cache, keys) => keys.filter((key) => cac"
+ },
+ {
+  "at": 255756,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js';s=open(p).read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"\"\"      if (loading.get(key) === run) storeAsLastUsed(key, { value, at: now() });\n\"\"\",\"\"\"      if (loading.get(key) === run) storeLoaded(key, { value, at: now() }, run.awaited"
+ }
+]

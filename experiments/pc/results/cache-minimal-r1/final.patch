@@ -1,0 +1,160 @@
+diff --git a/src/cache.js b/src/cache.js
+index b63b3e3..9235030 100644
+--- a/src/cache.js
++++ b/src/cache.js
+@@ -1,26 +1,63 @@
+ /**
+- * createCache({ load, ttl, now }): `load(key)` returns a promise of the value,
++ * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of the value,
+  * `ttl` is in milliseconds, `now()` returns the time in milliseconds.
++ * For `stale` milliseconds after the ttl, the old value is served while a new one loads.
++ * `max` is the number of entries to keep; the one used longest ago goes first.
+  */
+-export function createCache({ load, ttl, now = Date.now }) {
++export function createCache({ load, ttl, stale = 0, max = Infinity, now = Date.now }) {
++  // Ordered by use, the entry used longest ago first.
+   const entries = new Map();
++  // The running load of each key. A load that is no longer in here must not store its result.
++  const loads = new Map();
++
++  function store(key, value) {
++    entries.set(key, { value, at: now() });
++    if (entries.size > max) entries.delete(entries.keys().next().value);
++  }
++
++  function sharedLoad(key) {
++    if (loads.has(key)) return loads.get(key);
++    const promise = (async () => load(key))().then(
++      (value) => {
++        if (loads.get(key) === promise) {
++          loads.delete(key);
++          store(key, value);
++        }
++        return value;
++      },
++      (error) => {
++        if (loads.get(key) === promise) loads.delete(key);
++        throw error;
++      },
++    );
++    loads.set(key, promise);
++    return promise;
++  }
+ 
+   return {
+     /** The value for a key, loaded when it is missing or older than the ttl. */
+     async get(key) {
+       const entry = entries.get(key);
+-      if (entry && now() - entry.at < ttl) return entry.value;
+-      const value = await load(key);
+-      entries.set(key, { value, at: now() });
+-      return value;
++      // Taken out here and put back below when it is still usable, which makes it the last used.
++      entries.delete(key);
++      const age = entry && now() - entry.at;
++      if (!entry || age >= ttl + stale) return sharedLoad(key);
++      entries.set(key, entry);
++      // A failed background load keeps the old value, and a later get tries again.
++      if (age >= ttl) sharedLoad(key).catch(() => {});
++      return entry.value;
+     },
+     set(key, value) {
+-      entries.set(key, { value, at: now() });
++      loads.delete(key);
++      entries.delete(key);
++      store(key, value);
+     },
+     delete(key) {
++      loads.delete(key);
+       return entries.delete(key);
+     },
+     clear() {
++      loads.clear();
+       entries.clear();
+     },
+     get size() {
+diff --git a/test/cache.test.js b/test/cache.test.js
+index 8126a33..f8c8033 100644
+--- a/test/cache.test.js
++++ b/test/cache.test.js
+@@ -12,3 +12,80 @@ test('a value is loaded again after the ttl', async () => {
+   time = 100;
+   assert.equal(await cache.get('a'), 2);
+ });
++
++test('requests share one load, and a failed load is not remembered', async () => {
++  let loads = 0;
++  const cache = createCache({
++    load: async () => {
++      if (++loads === 1) throw new Error('down');
++      return loads;
++    },
++    ttl: 100,
++    now: () => 0,
++  });
++  const results = await Promise.allSettled([cache.get('a'), cache.get('a')]);
++  assert.deepEqual(results.map((r) => r.status), ['rejected', 'rejected']);
++  assert.equal(loads, 1);
++  assert.equal(await cache.get('a'), 2);
++});
++
++test('set, delete, and clear win over a running load', async () => {
++  const running = [];
++  const cache = createCache({
++    load: () => new Promise((resolve) => running.push(resolve)),
++    ttl: 100,
++    now: () => 0,
++  });
++  for (const drop of [() => cache.set('a', 'set'), () => cache.delete('a'), () => cache.clear()]) {
++    cache.clear();
++    running.length = 0;
++    const before = cache.get('a');
++    drop();
++    const after = cache.get('a');
++    running[0]('old');
++    assert.equal(await before, 'old');
++    const joined = cache.get('a');
++    assert.ok(running.length <= 2);
++    running[1]?.('new');
++    const expected = running.length === 1 ? 'set' : 'new';
++    assert.deepEqual(await Promise.all([after, joined, cache.get('a')]), [expected, expected, expected]);
++  }
++});
++
++test('a stale value is served while one load runs, also when that load fails', async () => {
++  let time = 0;
++  const running = [];
++  const cache = createCache({
++    load: () => new Promise((resolve, reject) => running.push({ resolve, reject })),
++    ttl: 100,
++    stale: 50,
++    now: () => time,
++  });
++  const settled = () => new Promise((resolve) => setImmediate(resolve));
++  cache.set('a', 'old');
++  time = 100;
++  assert.deepEqual(await Promise.all([cache.get('a'), cache.get('a')]), ['old', 'old']);
++  assert.equal(running.length, 1);
++  running[0].reject(new Error('down'));
++  await settled();
++  assert.equal(await cache.get('a'), 'old');
++  assert.equal(running.length, 2);
++  running[1].resolve('new');
++  await settled();
++  assert.equal(await cache.get('a'), 'new');
++  time = 250;
++  const expired = cache.get('a');
++  running[2].resolve('newest');
++  assert.equal(await expired, 'newest');
++});
++
++test('the entry used longest ago goes when the cache is full', async () => {
++  const cache = createCache({ load: async () => 'loaded', ttl: 100, max: 2, now: () => 0 });
++  cache.set('a', 1);
++  cache.set('b', 2);
++  await cache.get('a');
++  cache.set('c', 3);
++  assert.equal(cache.size, 2);
++  assert.equal(await cache.get('a'), 1);
++  assert.equal(await cache.get('b'), 'loaded');
++});

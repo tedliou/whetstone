@@ -1,0 +1,80 @@
+[
+ {
+  "at": 4580,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 6242,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -20"
+ },
+ {
+  "at": 53266,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/s.mjs\" <<'EOF'\nimport fs from 'node:fs';\nlet s = fs.readFileSync('SPEC.md','utf8').replace(/\\r\\n/g,'\\n');\ns = s.replace(/## Tickets[\\s\\S]*$/, `## Testing\nEvery case has one test in \\`test/cache.test.js\\`, driven through the public interface with a passed-in clock and loader.\n\n| Seam | S"
+ },
+ {
+  "at": 62596,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'EOF'\n/**\n * createCache({ load, ttl, now }): `load(key)` returns a promise of the value,\n * `ttl` is in milliseconds, `now()` returns the time in milliseconds.\n */\nexport function createCache({ load, ttl, now = Date.now }) {\n  const entries = new Map();\n  const loads = new Map("
+ },
+ {
+  "at": 81076,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E \"^(✔|✖|ℹ (pass|fail))|Error\" | sort -u; echo ----; }\nsub(){ python -c \"\nimport sys\np='src/cache.js';s=open(p,encoding='utf8').read();a,b=sys.argv[1:3]\nassert s.count(a)==1,('match',s.count(a),a)\nopen(p,'w',encoding='utf8',newline='\\n').write(s.replace(a,b))\" \"$1\" \"$2\"; }"
+ },
+ {
+  "at": 113219,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(cache): share running loads\n\nA load that set, delete, or clear has overtaken still answers its\nwaiting requests, but is neither stored nor joined.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nt(){ npm test 2>&1 | grep -E \"^(✖|ℹ (pass|fai"
+ },
+ {
+  "at": 235208,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat \"<home>/AppData/Local/Temp/claude/8151f2825a1644a6/f1332273-477f-459f-9a12-f3b10cf7bf0c/tasks/boeuhofl6.output\"; git log --oneline | head; grep -c ^test test/cache.test.js; tail -5 test/cache.test.js"
+ },
+ {
+  "at": 239999,
+  "sub": false,
+  "name": "Bash",
+  "what": "powershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { \\$_.Name -match 'node|bash' } | Select-Object ProcessId,ParentProcessId,CreationDate,CommandLine | Format-List\" | cut -c1-260; node --version; git status --short; git diff src | head -30"
+ },
+ {
+  "at": 244075,
+  "sub": false,
+  "name": "Bash",
+  "what": "powershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { \\$_.CommandLine -match '--test|npm-cli|cache.test' -and \\$_.Name -match 'node|cmd' } | ForEach-Object { '{0} parent={1} {2} :: {3}' -f \\$_.ProcessId,\\$_.ParentProcessId,\\$_.CreationDate.ToString('HH:mm:ss'),\\$_.Comman"
+ },
+ {
+  "at": 251225,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log -1 --format='%cd'; powershell.exe -NoProfile -Command \"\\$all=@{}; Get-CimInstance Win32_Process | % { \\$all[[int]\\$_.ProcessId]=\\$_ }; \\$p=20824; while(\\$all[\\$p]){ \\$c=\\$all[\\$p]; '{0} <- {1} {2} {3}' -f \\$p,\\$c.ParentProcessId,\\$c.CreationDate.ToString('HH:mm:ss'),\\$c.Name; \\$p=[int]\\$c.Pa"
+ },
+ {
+  "at": 255730,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 3377; MSYS_NO_PATHCONV=1 taskkill.exe /PID 20824 /T /F | iconv -f cp950 -t utf8 2>/dev/null | head; sleep 1\nps -ef | grep -E \"3377|npm-cli|cache.test\" | grep -v grep | cut -c1-150; git status --short; git diff --stat\nnode --test --test-timeout=4000 2>&1 | grep -E \"^(✖|ℹ (pass|fail))|Error|im"
+ },
+ {
+  "at": 291297,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test --test-timeout=1500 2>&1 | grep -E \"^(✖|ℹ (pass|fail))|Error|timed\" | sort -u; }\nsub(){ python -c \"\nimport sys\np='src/cache.js';s=open(p,encoding='utf8').read();a,b=sys.argv[1:3]\nassert s.count(a)==1,('match',s.count(a),a)\nopen(p,'w',encoding='utf8',newline='\\n').write"
+ },
+ {
+  "at": 304967,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='src/cache.js';s=open(p,encoding='utf8').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"\"\" * createCache({ load, ttl, now }): `load(key)` returns a promise of the value,\n * `ttl` is in milliseconds, `now()` returns the time in milliseconds.\n\"\"\","
+ }
+]

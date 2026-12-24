@@ -1,0 +1,40 @@
+{
+  "id": "cache-none-r1",
+  "task": "cache",
+  "arm": "none",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 53959,
+  "durationMs": 51766,
+  "apiMs": 48947,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2421998,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 13010,
+    "cacheRead": 64599,
+    "output": 6258
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 13010,
+      "cacheRead": 64599,
+      "output": 6258,
+      "usd": 0.2421998
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): share loads, serve stale values, and limit the size"
+  ]
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "at": 4005,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v lock | head -100; cat package.json; wc -c $(git ls-files | grep -v lock)|tail -60; ls"
+ },
+ {
+  "at": 5697,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md src/*.js test/*"
+ },
+ {
+  "at": 102525,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.py <<'E'\np='src/document.js'; s=open(p,newline='').read()\ncrlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a; s=s.replace(a,b)\nr(\"\"\"export function createDocument(text = '') {\n  return { text, selection: { start: text.length, end: text.length },"
+ },
+ {
+  "at": 114271,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/document.js'; s=open(p,newline='').read(); nl='\\r\\n' if '\\r\\n' in s else '\\n'\nfor a,b in [(\"Several edits run one after the other and are undone as one step.\",\"A list of edits runs one after the other and is undone as one step.\"),\n(\"apply(doc, ...edits) {\",\"apply(doc, edits) {\""
+ }
+]

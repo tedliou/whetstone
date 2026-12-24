@@ -1,0 +1,44 @@
+[
+ {
+  "at": 2706,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null; git ls-files | grep -Ev 'SPEC|README|package|lock|GLOSS|CLAUDE' | head -40 | xargs -d '\\n' tail -n +1 | head -c 60000"
+ },
+ {
+  "at": 111379,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -9\npython - <<'E'\ns=open('SPEC.md',encoding='utf-8',newline='').read()\nnl='\\r\\n' if '\\r\\n' in s else '\\n'\ns=s.rstrip()+'''\n\n## Decisions\n- The history is plain data in `doc.history`. A document saved without one can still be opened; it has nothing to undo.\n- `apply` also takes a"
+ },
+ {
+  "at": 125639,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\ns=open('src/document.js',encoding='utf-8',newline='').read()\ncrlf='\\r\\n' in s\ns=s.replace('\\r\\n','\\n')\na=s.index('/** Replaces the text between'); b=s.index('function moveMark')\ns=s[:a]+'''/**\n * Replaces the text between two offsets. The cursor goes to the end of the new text.\n * A l"
+ },
+ {
+  "at": 142041,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E \"undo.test.js:[0-9]+\" | head -3\npython - <<'E'\np='src/document.js'\ns=open(p,encoding='utf-8',newline='').read(); crlf='\\r\\n' in s\ns=s.replace('\\r\\n','\\n')\ns=s.replace('''  const edits = [edit].flat().filter(''','''  let length = doc.text.length;\n  for (const { start, end, ins"
+ },
+ {
+  "at": 156530,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/undo.test.js <<'E'\n\ntest('only the last 100 steps can be undone', () => {\n  let doc = createDocument();\n  for (let i = 0; i < 101; i += 1) doc = type(doc, '<>');\n  for (let i = 0; i < 101; i += 1) doc = undo(doc);\n  assert.equal(doc.text, '<>');\n});\nE\nnpm test 2>&1 | grep -aE \"Error|(pas"
+ },
+ {
+  "at": 180130,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test README.md && git commit -qm \"feat(undo): undo and redo\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\ncat >> test/undo.test.js <<'E'\n\nconst typeAll = (doc, ...texts) => texts.reduce(type, doc);\n\ntest('single characters typed directly after each other are one step"
+ },
+ {
+  "at": 187062,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/A direct call of `apply` is one step/Single characters typed directly after each other are one step. &/' README.md\nnpm test 2>&1 | grep -aE \"(pass|fail) [0-9]\"\ngit add README.md src test && git commit -qm \"feat(undo): typing as one step\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@an"
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "at": 4973,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md GLOSSARY.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 6836,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -15; git log --stat | head -20; git config core.autocrlf; file src/* SPEC.md"
+ },
+ {
+  "at": 118483,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nAll tests drive the exports of `src/index.js`.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `undo` / `redo` on text and selection | small | R1, R2, R4 | T1: C1 nothing to undo or redo returns the same document; C2 a step typed over a selection is undone with"
+ },
+ {
+  "at": 133951,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/history.js <<'E'\n/**\n * The history is part of the document, so it is plain data as well.\n * A step is `{ changes, before, after }`: the edits that take it back, in the order they were\n * recorded, and the selections before and after the step.\n */\nexport const emptyHistory = () => ({ undo:"
+ },
+ {
+  "at": 153397,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/document.js'; s=open(p,newline='').read()\ns=s.replace(\"{ start, end, insert }, record\",\"{ start, end, insert, lost = [] }, record\")\ns=s.replace(\"\"\" * `record` returns\"\"\",\"\"\" * `lost` lists marks to put back, as found in the inverse of an earlier edit.\n * `record` returns\"\"\")\ns="
+ },
+ {
+  "at": 167819,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/history.js'; s=open(p,newline='').read()\ns=s.replace(\"\"\"export const emptyHistory\"\"\",\"\"\"const MAX_STEPS = 100;\n\nexport const emptyHistory\"\"\")\ns=s.replace(\"\"\"/** Records an\"\"\",\"\"\"/** Documents saved before there was a history have none. */\nexport const historyOf = (doc) => doc.h"
+ },
+ {
+  "at": 171979,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -A60 \"failing tests\" | head -90"
+ },
+ {
+  "at": 189393,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/undo.test.js'; s=open(p,newline='').read()\ns=s.replace(\"\"\"        doc = apply(before, { start, end, insert: 'xyz'.slice(random(4)) });\n        if (doc !== before) steps.push([state(before), state(doc)]);\n\"\"\",\"\"\"        const insert = 'xyz'.slice(random(4));\n        if (start ="
+ },
+ {
+  "at": 205954,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/history.js'; s=open(p,newline='').read()\ns=s.replace(\"\"\" * recorded, and the selections before and after the step.\n\"\"\",\"\"\" * recorded, and the selections before and after the step. `typing` is true while the next typed\n * character still belongs to the last step.\n\"\"\")\ns=s.repla"
+ },
+ {
+  "at": 214566,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/undo.test.js'; s=open(p,newline='').read()\ns=s.replace(\"\"\"  assert.equal(undo(type(undo(type(select(doc, 2), ' ')), 'c')).text, '');\n\"\"\",\"\"\"  assert.equal(undo(type(undo(typeEach(doc, ' c')), 'd')).text, 'ab ', 'undo');\n\"\"\")\nopen(p,'w',newline='').write(s)\nE\nnpm test 2>&1 | gr"
+ }
+]

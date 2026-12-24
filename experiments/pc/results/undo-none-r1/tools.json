@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3295,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v SPEC | xargs wc -l | tail -40"
+ },
+ {
+  "at": 4886,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js"
+ },
+ {
+  "at": 101287,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/change.js <<'E'\n/** Replaces the text between two offsets, without touching the history. */\nexport function change(doc, { start, end, insert }) {\n  const removed = end - start;\n  if (removed === 0 && insert === '') return doc;\n  const shift = insert.length - removed;\n  const cursor = start"
+ },
+ {
+  "at": 106126,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

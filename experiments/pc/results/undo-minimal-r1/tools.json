@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2564,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4055,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js; echo =======; cat test/*.js; git status --short; ls -a"
+ },
+ {
+  "at": 88742,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/history.js <<'E'\nconst LIMIT = 100;\n\n/**\n * A step is `{ edits, before, after, marks, known }`: its edits as `{ start, removed, inserted }`,\n * the selections around it, and the marks to bring back when it is undone (or redone, on the redo\n * stack). The first `known` marks of the document"
+ },
+ {
+  "at": 93094,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

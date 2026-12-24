@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2209,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; wc -c $(git ls-files) | tail -1"
+ },
+ {
+  "at": 3970,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git log --stat | head -20; node -v"
+ },
+ {
+  "at": 55755,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of\n * the value, `ttl` is in milliseconds, `stale` is how many milliseconds after the\n * ttl an old value is still served while a new one loads, `max` is the number of\n * entries to keep, `now("
+ },
+ {
+  "at": 178451,
+  "sub": false,
+  "name": "Bash",
+  "what": "sleep 45; tail -5 '<home>\\AppData\\Local\\Temp\\claude\\fb6091e392600cd0\\03eb3bf5-52de-465d-82be-6419469f30cc\\tasks\\b8h8q9sc1.output'; echo; git status --short; diff src/cache.js \"$TEMP/c.bak\" && echo same"
+ },
+ {
+  "at": 228139,
+  "sub": false,
+  "name": "Bash",
+  "what": "sleep 20; tail -4 '<home>\\AppData\\Local\\Temp\\claude\\fb6091e392600cd0\\03eb3bf5-52de-465d-82be-6419469f30cc\\tasks\\b8h8q9sc1.output'; echo; cmp src/cache.js \"$TEMP/c.bak\" && echo same; git status --short; sed -n 36,62p \"$TEMP/c.bak\""
+ },
+ {
+  "at": 252276,
+  "sub": false,
+  "name": "Bash",
+  "what": "B=\"$TEMP/c.bak\"; cmp src/cache.js \"$B\" && echo same\ngrep -n 'entries.delete(key);' src/cache.js\nsed -i '0,/^      entries.delete(key);$/{/^      entries.delete(key);$/d}' src/cache.js; diff src/cache.js \"$B\"\ntimeout 20 node test/cache.test.js > \"$TEMP/m.out\" 2>&1; echo \"exit $?\"; grep -E '✖|^ℹ (pass"
+ },
+ {
+  "at": 283360,
+  "sub": false,
+  "name": "Bash",
+  "what": "B=\"$TEMP/c.bak\"\ncat > \"$TEMP/fix.mjs\" <<'E'\nimport fs from 'node:fs';\nconst p='test/cache.test.js';let s=fs.readFileSync(p,'utf8');\nconst i=s.indexOf(\"test('the entry used longest ago\"), j=s.indexOf(\"test('a refresh that ends does not\");\ns=s.slice(0,i)+`for (const { name, use, gone } of [\n  { name: "
+ },
+ {
+  "at": 286610,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(cache): share loads, serve stale values, and limit the size\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

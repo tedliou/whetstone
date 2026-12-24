@@ -1,0 +1,62 @@
+[
+ {
+  "at": 4052,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json pyproject.toml README.md GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5691,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; cat -A src/cache.js | head -3; git config core.autocrlf; npm test 2>&1 | tail -15; node -v"
+ },
+ {
+  "at": 48530,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `createCache`: loads (T1) | small | R1, R2, R3, R6, R7 | L1 ten requests at once share one load<br>L2 a failed load rejects every waiter, and the next `get` loads again<br>L3 a loader that throws instead of rejec"
+ },
+ {
+  "at": 54521,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/cache.test.js <<'EOF'\n\ntest('a failed load rejects every waiting request and the next one loads again', async () => {\n  const { load, loads } = manualLoader();\n  const cache = createCache({ load, ttl: 100, now: () => 0 });\n  const requests = [cache.get('a'), cache.get('a')];\n  loads[0].r"
+ },
+ {
+  "at": 67349,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.py <<'EOF'\nimport sys\np,old,new=sys.argv[1:4]\ns=open(p,newline='',encoding='utf-8').read()\nassert s.count(old)==1,(s.count(old),old)\nopen(p,'w',newline='',encoding='utf-8').write(s.replace(old,new))\nEOF\nt(){ echo \"== $1\"; npm test 2>&1 | grep -E '^(✔|✖)|Error' | sort -u | grep -vE '^✔ ' ;"
+ },
+ {
+  "at": 78742,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u | grep -vE '^✔ ' ; }\ncat >> test/cache.test.js <<'EOF'\n\ntest('delete during a load keeps its result out, and later requests do not join it', async () => {\n  const { load, loads } = manualLoader();\n  const cache = crea"
+ },
+ {
+  "at": 107040,
+  "sub": false,
+  "name": "Bash",
+  "what": "S='<home>/AppData/Local/Temp/claude/s/121635252205/scratchpad'; mkdir -p \"$S\"; mv edit.py \"$S/edit.py\"\ne(){ python \"$S/edit.py\" \"$@\"; }\nt(){ echo \"== $1\"; npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u | grep -vE '^✔ ' ; }\ne src/cache.js \"    /** The value for a key, loaded when it "
+ },
+ {
+  "at": 122783,
+  "sub": false,
+  "name": "Bash",
+  "what": "S='<home>/AppData/Local/Temp/claude/s/121635252205/scratchpad'\ne(){ python \"$S/edit.py\" \"$@\"; }\nt(){ echo \"== $1\"; timeout 60 npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u | grep -vE '^✔ ' ; }\ncat >> test/cache.test.js <<'EOF'\n\n/** Which of the keys are stored. Asking uses them and"
+ },
+ {
+  "at": 228434,
+  "sub": false,
+  "name": "Bash",
+  "what": "S='<home>/AppData/Local/Temp/claude/s/121635252205/scratchpad'\ne(){ python \"$S/edit.py\" \"$@\"; }\nt(){ echo \"== $1\"; timeout 60 npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u | grep -vE '^✔ ' ; }\nmkdir -p \"$S/hang\"; echo \"import {test} from 'node:test'; test('x', async()=>{await new P"
+ },
+ {
+  "at": 249083,
+  "sub": false,
+  "name": "Bash",
+  "what": "S='<home>/AppData/Local/Temp/claude/s/121635252205/scratchpad'\ne(){ python \"$S/edit.py\" \"$@\"; }\nt(){ echo \"== $1\"; timeout 60 npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u | grep -vE '^✔ ' ; }\ncat >> test/cache.test.js <<'EOF'\n\ntest('set called by the loader itself wins over its ba"
+ }
+]

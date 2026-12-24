@@ -1,0 +1,62 @@
+[
+ {
+  "at": 4062,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 64550,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\ns=open('SPEC.md',encoding='utf-8',newline='').read()\ncrlf='\\r\\n' in s\ns=s.replace('\\r\\n','\\n')\nt='''## Decisions\nWhere the requirements leave something open:\n- A day field is unrestricted (R3) only when it is exactly `*`; `*/2` restricts it.\n- `sun` that ends a weekday range which sta"
+ },
+ {
+  "at": 78003,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/expression.test.js <<'E'\n\ntest('C3 months and weekdays can be names, in any letter case and in ranges', () => {\n  const expression = '0 0 * jan,JUL,Oct-dec Mon-FRI/2';\n  assert.deepEqual(values(expression, 'month'), [1, 7, 10, 11, 12]);\n  assert.deepEqual(values(expression, 'weekday'), ["
+ },
+ {
+  "at": 97100,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/expression.test.js <<'E'\n\n/** Every field rejects its text with an error that names the field. */\nfunction assertRejected(cases) {\n  for (const [expression, name] of cases) {\n    assert.throws(() => parseExpression(expression), new RegExp(`^Error: ${name}: `), expression);\n  }\n}\n\ntest('C"
+ },
+ {
+  "at": 129162,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/expression.js'; s=open(p).read()\na=s.index(\"/** `*`, `n`\"); b=s.index(\"/**\\n * Reads\")\ns=s[:a]+'''/** Either a single `n`, or `*` or `a-b` with an optional `/s`: single, from, to, step. */\nconst ITEM = /^(?:([a-z0-9]+)|(?:\\\\*|([a-z0-9]+)-([a-z0-9]+))(?:\\\\/(\\\\d+))?)$/i;\n\n'''+s[b"
+ },
+ {
+  "at": 152466,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/next-run.js <<'E'\nimport { parseExpression } from './expression.js';\nimport { zoneOffset } from './zone.js';\n\nconst MINUTE = 60_000;\nconst DAY = 24 * 60 * MINUTE;\n\nexport function nextRun(expression, after, timeZone) {\n  const { hour, minute } = parseExpression(expression);\n  const now = a"
+ },
+ {
+  "at": 176828,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/zone.js'; s=open(p).read()\na=s.index(\"/** How far\")\ns=s[:a]+'''const DAY = 24 * 60 * 60_000;\n\n/** How far the wall clock in a time zone is ahead of UTC at an instant, both in milliseconds. */\nexport function zoneOffset(instant, timeZone) {\n  const at = wallClock(new Date(instan"
+ },
+ {
+  "at": 210050,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/next-run.test.js <<'E'\n\ntest('C18 clocks can change by half an hour, at midnight, or by a whole day', () => {\n  const lordHowe = 'Australia/Lord_Howe'; // 02:00 goes to 02:30 in October and to 01:30 in April\n  assert.deepEqual(runs('15 2 * * *', '2026-10-03T15:00:00Z', lordHowe), ['2026-"
+ },
+ {
+  "at": 244680,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/next-run.js'; s=open(p).read()\ns=s.replace('''next 5 years. Throws when the expression or the time zone\n * cannot be read.''','''next 5 years. Throws when the expression or the time zone cannot be read.''')\ns=s.replace('''start of the next. Hence the search starts at yesterday "
+ },
+ {
+  "at": 295470,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md src test/next-run.test.js && git diff --cached --check; git commit -qm \"feat(cron): find the next time a job runs\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git status --short; git log --stat --oneline -3"
+ }
+]

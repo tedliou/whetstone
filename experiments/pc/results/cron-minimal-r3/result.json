@@ -1,0 +1,40 @@
+{
+  "id": "cron-minimal-r3",
+  "task": "cron",
+  "arm": "minimal",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 66977,
+  "durationMs": 65241,
+  "apiMs": 62287,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2776194,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 14711,
+    "cacheRead": 67257,
+    "output": 7322
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 14711,
+      "cacheRead": 67257,
+      "output": 7322,
+      "usd": 0.2776194
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cron): find the next time a job runs"
+  ]
+}

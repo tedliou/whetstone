@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2226,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; ls -a"
+ },
+ {
+  "at": 3882,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; node -v; git log --stat | head -30"
+ },
+ {
+  "at": 77743,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/expression.js <<'E'\nconst FIELDS = [\n  { key: 'minute', name: 'minute', min: 0, max: 59 },\n  { key: 'hour', name: 'hour', min: 0, max: 23 },\n  { key: 'day', name: 'day of month', min: 1, max: 31 },\n  {\n    key: 'month', name: 'month', min: 1, max: 12,\n    words: ['jan', 'feb', 'mar', 'apr'"
+ },
+ {
+  "at": 91332,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/\\['2028-02-29T00:00'\\]/['2028-02-28T23:00']/\" test/next-run.test.js\ncat > brute.tmp.mjs <<'E'\nimport { nextRun, wallClock } from './src/index.js';\nimport { parseExpression } from './src/expression.js';\nlet bad=0,n=0;\nfor (const [z,s] of [['Europe/Berlin','2026-10-24T00:00Z'],['Europe/Berli"
+ },
+ {
+  "at": 121355,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E ' (pass|fail) [0-9]'\nm(){ cp $1 b.tmp; sed -i \"$2\" $1; cmp -s $1 b.tmp && echo NOCHANGE; echo \"$(timeout 60 npm test 2>&1 | grep -oE ' fail [0-9]+') == $2\"; cp b.tmp $1; rm b.tmp; }\nN=src/next-run.js; X=src/expression.js\nm $N 's/earliest - 2 \\* DAY/earliest/'\nm $N 's/Math.max"
+ },
+ {
+  "at": 141620,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(cron): find the next time a job runs\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --stat -1"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2213,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -c | tail -1"
+ },
+ {
+  "at": 4305,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; node -v; ls -a; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 30553,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of the value,\n * `ttl` is in milliseconds, `stale` is how many milliseconds after the ttl the old value is\n * still served while a new one loads, `max` is the number of entries to keep,\n * `now"
+ },
+ {
+  "at": 56304,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/p.py\" 2>/dev/null <<'E' || true\nE\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('src/cache.js','utf8');\nconst a=s.indexOf('    if (!loading.has(key)) {'), end='    return loading.get(key)?.promise;\\n', b=s.indexOf(end)+end.length;\ns=s.slice(0,a)+`    const running = loadin"
+ },
+ {
+  "at": 86661,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's|/\\*\\* The value for a key, loaded when it is missing or older than the ttl. \\*/|/** The value for a key, loaded when it is missing or older than the ttl and the stale time. */|' src/cache.js\nls -la \"$TMPDIR/p.py\" ../../../cache.bak 2>&1; [ -f \"$TMPDIR/p.py\" ] && [ ! -s \"$TMPDIR/p.py\" ] && "
+ }
+]

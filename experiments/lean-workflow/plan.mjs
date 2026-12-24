@@ -9,5 +9,7 @@ export function* blocks(rounds) {
     const tasks = TASKS.map((_, i) => TASKS[(i + round - 1) % TASKS.length]);
     for (const task of tasks) yield { round, task, arms: ARMS };
     yield { round, task: 'board', arms: ['lean', 'parallel'] };
+    // Five specs one after another in the same repository, a new session for each.
+    yield { round, task: 'desk', arms: ['current', 'lean', 'minimal', 'none'], steps: 5 };
   }
 }

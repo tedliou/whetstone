@@ -1,5 +1,5 @@
 // Creates one clean git repository for a run: node setup.mjs <task> <target dir>
-import { cpSync, mkdirSync, existsSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,9 @@ export function setup(task, target) {
   if (existsSync(target)) throw new Error(`${target} exists`);
   mkdirSync(target, { recursive: true });
   cpSync(join(here, 'tasks', task), target, { recursive: true });
+  // The specs of a chain stay outside the repository, so a run cannot see the later ones.
+  const first = join(here, 'chains', task, '1.md');
+  if (existsSync(first)) copyFileSync(first, join(target, 'SPEC.md'));
   const git = (...args) => execFileSync('git', args, { cwd: target, stdio: 'pipe' });
   git('init', '-q', '-b', 'main');
   git('config', 'user.name', 'lab');

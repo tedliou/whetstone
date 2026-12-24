@@ -115,7 +115,7 @@ async function score(id) {
   const testFiles = files.filter((f) => TEST_FILE.test(f));
   const src = files.filter((f) => /\.[cm]?js$/.test(f) && !TEST_FILE.test(f));
   const env = { REPO: repo };
-  const hiddenFile = join(hidden, `${meta.task}.test.mjs`);
+  const hiddenFile = join(hidden, `${meta.task}${meta.step ? `-${meta.step}` : ''}.test.mjs`);
   const accept = await test(tmp, [hiddenFile], env);
   const runs = [];
   for (let i = 0; i < 3; i++) runs.push(await test(repo, []));
@@ -135,7 +135,8 @@ async function score(id) {
     wording = own.pass.filter((n) => !w.pass.includes(n));
   }
 
-  const list = mutants(repo, src);
+  // In a chain only the last step gets seeded faults, over everything the chain wrote.
+  const list = meta.step && meta.step < 5 ? [] : mutants(repo, src);
   const both = await pool(list, Math.max(2, Math.floor(availableParallelism() / 2)), async (m, k) => {
     const dir = join(tmp, `m${k}`);
     cpSync(repo, dir, { recursive: true, filter: (s) => !s.endsWith('.git') });

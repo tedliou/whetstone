@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2859,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v lock | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; git ls-files | grep -Ev 'lock|SPEC' | xargs wc -c"
+ },
+ {
+  "at": 4721,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; node --version; git status --short --ignored"
+ },
+ {
+  "at": 46434,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\nconst PRIORITIES = ['high', 'normal', 'low'];\n\n/** Turns arguments into a command: { name, title, due, priority, tags } | { name, id } | { name, filters }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { words, options } ="
+ },
+ {
+  "at": 51475,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): add due dates, priorities, and tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

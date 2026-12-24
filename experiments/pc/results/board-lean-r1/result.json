@@ -1,0 +1,40 @@
+{
+  "id": "board-lean-r1",
+  "task": "board",
+  "arm": "lean",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 54220,
+  "durationMs": 52842,
+  "apiMs": 48311,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2628262,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 15934,
+    "cacheRead": 69771,
+    "output": 6068
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 15934,
+      "cacheRead": 69771,
+      "output": 6068,
+      "usd": 0.2628262
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(board): add due dates, priorities, and tags"
+  ]
+}

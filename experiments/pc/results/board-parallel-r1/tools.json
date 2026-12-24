@@ -1,0 +1,122 @@
+[
+ {
+  "at": 2179,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3886,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git worktree list; cat .gitignore; git rev-parse HEAD origin/HEAD"
+ },
+ {
+  "at": 26868,
+  "sub": false,
+  "name": "Agent",
+  "what": "T1 due dates"
+ },
+ {
+  "at": 37693,
+  "sub": false,
+  "name": "Agent",
+  "what": "T2 priorities"
+ },
+ {
+  "at": 48987,
+  "sub": false,
+  "name": "Agent",
+  "what": "T3 tags"
+ },
+ {
+  "at": 51156,
+  "sub": true,
+  "name": "Bash",
+  "what": "git log --oneline | head -3; git ls-files; for f in SPEC.md README.md package.json src/* test/*; do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 51217,
+  "sub": true,
+  "name": "Bash",
+  "what": "git log --oneline | head -3; git ls-files; cat SPEC.md README.md package.json; tail -n +1 src/* test/*"
+ },
+ {
+  "at": 51366,
+  "sub": true,
+  "name": "Bash",
+  "what": "git log --oneline | head -3; git ls-files; cat SPEC.md package.json README.md; for f in $(git ls-files src test); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 68379,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/t2.py\" <<'E'\ndef sub(p, prs):\n    s=open(p,encoding='utf-8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in prs:\n        assert s.count(a)==1,a\n        s=s.replace(a,b)\n    if crlf: s=s.replace('\\n','\\r\\n')\n    open(p,'w',encoding='utf-8',newline='').write("
+ },
+ {
+  "at": 71467,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\n/**\n * Turns arguments into a command: { name: 'add', title, tags } | { name: 'done', id } | { name: 'list', tags }.\n * Tags are lower-case names without `#`.\n */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { words } = read"
+ },
+ {
+  "at": 71660,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/t1.py\" <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert a in s,a\n        s=s.replace(a,b,1)\n    open(p,'w',encoding='utf8',newline='').write(s.replace('\\n','\\r\\n') if crlf else s)\nsub('src"
+ },
+ {
+  "at": 74853,
+  "sub": true,
+  "name": "Bash",
+  "what": "sed -i \"s/?? 'normal'/?? 'x'/\" src/board.js; npm test 2>&1 | grep -E '(pass|fail) [0-9]'\nsed -i \"s/?? 'x'/?? 'normal'/\" src/board.js; npm test 2>&1 | grep -E '(pass|fail) [0-9]'\ngit add README.md src test && git commit -qm \"feat(board): task priorities\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthr"
+ },
+ {
+  "at": 75716,
+  "sub": true,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(board): tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git log --oneline -1; git status -sb"
+ },
+ {
+  "at": 75943,
+  "sub": true,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E 'pass|fail'; git commit -qam \"feat(board): due dates\" -m \"Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git log -1 --format='%h %D%n%B'; git status --short"
+ },
+ {
+  "at": 80895,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 81681,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 82110,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 86477,
+  "sub": false,
+  "name": "Bash",
+  "what": "git merge --no-edit worktree-agent-a7c25ada41b3cd005 2>&1 | tail -3; git merge --no-edit worktree-agent-ad0ae42e1ad4f7a55 | tail -5; cat src/parse.js src/board.js README.md test/board.test.js; echo =======T3; git show worktree-agent-a7bead8821067f736; git status --short"
+ },
+ {
+  "at": 104840,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nT2=worktree-agent-ad0ae42e1ad4f7a55; T3=worktree-agent-a7bead8821067f736\ngit merge --abort\ngit merge -s ours --no-commit $T2 $T3\n{ git show HEAD:test/board.test.js; git show $T2:test/board.test.js | sed '1,10d'; git show $T3:test/board.test.js | sed '1,10d'\ncat <<'E'\n\ntest('marks show as due,"
+ },
+ {
+  "at": 110006,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ngit commit -qm \"feat(board): due dates, priorities, and tags\n\nMerges the three ticket branches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nfor id in a7c25ada41b3cd005 ad0ae42e1ad4f7a55 a7bead8821067f736; do\n  git -C .claude/worktrees/agent-$id status --short\n  git worktree remo"
+ }
+]

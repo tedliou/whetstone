@@ -1,4 +1,4 @@
-// Runs the whole flow (specify, implement, deliver) of two skill versions on the same request.
+// Runs the whole flow of two skill versions on the same request.
 //   node flow.mjs --work <dir outside any git repo> --out <results dir> --old <checkout of db8da74> --new <checkout of this branch> [--rounds 3]
 // Opens real PRs in the private sandbox repo that tests/e2e uses. Merges nothing.
 import { spawn, execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ const work = resolve(arg('work')); const out = resolve(arg('out'));
 const roots = { old: resolve(arg('old')), new: resolve(arg('new')) };
 const REPO = 'tedliou/whetstone-sandbox';
 
-const request = (id) => `/whetstone:specify
+const request = (id, arm) => `/whetstone:${arm === 'old' ? 'specify' : 'align'}
 
 We already aligned on this feature for this repo, so do not ask about it again:
 
@@ -19,9 +19,9 @@ We already aligned on this feature for this repo, so do not ask about it again:
 - \`greet --uptime <seconds>\` prints \`Up for <duration>\` and exits 0. A value that is not a number prints an error on stderr and exits 1.
 - Everything else stays the same.
 
-Settled already: one spec; base main; branch named per the repo's convention; build it in this session; mark the PR ready when it is done. Approve your own split. Go all the way from specify through implement and deliver without asking me anything.
+Settled already: one spec; base main; branch named per the repo's convention; build it in this session; open a PR and leave it ready for review, not merged. Go all the way to the end without asking me anything.
 
-Test run ${id}: end the spec slug with -${id}.`;
+Test run ${id}: end the branch name with -${id}.`;
 
 function run(arm, round) {
   const id = `flow-${arm}-r${round}`;
@@ -36,7 +36,7 @@ function run(arm, round) {
     const child = spawn('claude', ['-p', '--output-format', 'stream-json', '--verbose', '--model', 'opus', '--effort', 'medium',
       '--permission-mode', 'auto', '--setting-sources', 'project', '--strict-mcp-config', '--plugin-dir', roots[arm]],
       { cwd: dir, shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'inherit'] });
-    child.stdin.end(request(`${arm}${round}${Math.floor(started / 60000) % 100000}`));
+    child.stdin.end(request(`${arm}${round}${Math.floor(started / 60000) % 100000}`, arm));
     const timer = setTimeout(() => child.kill(), 60 * 60_000);
     const marks = []; let final = null; let agents = 0;
     createInterface({ input: child.stdout }).on('line', (line) => {

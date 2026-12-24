@@ -4,8 +4,8 @@
 
 ## 內容
 
-- 五組：`current`（現行版的實作規則）、`lean`（精簡版）、`minimal`（只留目標與必要界線，兩段話）、`none`（不給規則）、`tdd-filter`（現行版加上「哪些不值得測」）。
-- 九題各跑五組（`cache`、`undo`、`cron` 較難，用來分辨正確率，2026-12-25 02:15 補上），另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。另有一串 `desk`：同一個專案連續做五份 spec，每份都是新的 session，看測試累積後的影響（四組各五步）。一輪共 67 次，預設跑 6 輪。
+- 六組：`current`（現行版的實作規則）、`lean`（精簡版）、`minimal`（只留目標與必要界線，兩段話）、`none`（不給規則）、`new`（改寫後的 implement 原文）、`tdd-filter`（只跑前三輪；現行版加上「哪些不值得測」）。
+- 九題各跑五到六組（`cache`、`undo`、`cron` 較難，用來分辨正確率，2026-12-25 02:15 補上），另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。另有一串 `desk`：同一個專案連續做五份 spec，每份都是新的 session，看測試累積後的影響（五組各五步）。一輪約 70 次，預設跑 6 輪；時間不夠時，優先完成前 4 輪與第二部分。
 - 順序：一題的所有組別同時開跑，算一個區塊。任何一個區塊結束後停下，資料都能比較。
 - 模型 opus、effort medium，與 repo 的 `.claude/settings.json` 相同。
 
@@ -53,7 +53,7 @@ done; echo "ended with $code"
 
 ## 第二部分：整段流程，新舊版各三次
 
-`run.mjs` 的計畫至少跑完第 2 輪之後再做這部分，做完再接著跑剩下的輪次。它量的是從 specify 到 PR 轉成 ready 的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
+`run.mjs` 的計畫至少跑完第 2 輪之後再做這部分，做完再接著跑剩下的輪次。它量的是從寫規格到 PR 可以合併的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
 
 ```bash
 cd /e/whetstone-lab

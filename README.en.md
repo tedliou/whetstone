@@ -2,19 +2,13 @@
 
 [正體中文](README.md)
 
-Personal Claude Code skills, GitHub only. Forked from [mattpocock/skills](https://github.com/mattpocock/skills) and rewritten. See [UPSTREAM.en.md](UPSTREAM.en.md) for what came from where.
+Personal Claude Code skills. Forked from [mattpocock/skills](https://github.com/mattpocock/skills) and rewritten. See [UPSTREAM.en.md](UPSTREAM.en.md) for what came from where.
 
-Design points:
-
-- No project config and no memory. Call a skill when you need it; repo facts come from scripts and project docs, and anything they cannot tell is asked.
-- A spec is a draft PR: its title and body are the spec and its tickets. No GitHub issues and no files on disk, so every worktree, subagent, machine, and cloud session reads the same copy.
-- Specs, tickets, PRs, ADRs, and the glossary have fixed templates: headings and structure stay in English, content is in whatever language you write.
-- Questions use Claude Code's question tool, at most 4 per round, direction before details.
-- Works locally and in Claude Code cloud sessions: GitHub operations live in scripts and use REST; only marking a PR ready falls back to the cloud sessions' own route.
+Two steps: agree first, then build it to the end. It needs nothing but git; a project with no remote, an old self-hosted GitLab, and GitHub all work the same way.
 
 ## Install
 
-You need Claude Code, git, and the GitHub CLI logged in (`gh auth login`).
+Needs Claude Code and git.
 
 Option 1, link into `~/.claude/skills`. Commands are short (`/align`) and `git pull` updates them:
 
@@ -39,52 +33,53 @@ Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/wh
 /plugin install whetstone@whetstone
 ```
 
-## Main flow
+## Flow
 
 ```
-/align -> /specify -> /implement -> /deliver -> merge
-you decide  spec PR     build it       review, CI   repo setting
+/align                          /implement                        merge
+agree, and write SPEC.md   ->   build, test, one review      ->   project setting
+you decide                      runs on its own                   automatic, or a person
 ```
 
 | Step | Result |
 |---|---|
-| align | Settles the direction with questions and ends with a table of decisions. This is where you are needed |
-| specify | Writes the spec as a draft PR, with its tickets and the risks worth a test |
-| implement | Builds it in this session from start to finish: settle the whole design, write the code, add the tests that earn their place, one commit per ticket |
-| deliver | One review by a fresh reader, a push, the CI wait, and a ready PR |
+| align | Settles the direction with questions and writes it as `SPEC.md` on the change's own branch |
+| implement | Builds it in one session: settles the whole design, writes the code, adds the tests worth keeping, has a fresh reviewer look once, and leaves a branch ready to merge with a summary |
 
-Principles:
+- The spec and the progress are on the branch. When a conversation gets long, `/clear` and run `/implement <branch>`; another machine can go on the same way.
+- `SPEC.md` exists only while the work goes on. It is removed at the end and never stays in your project.
+- A test has to earn its place: rules, boundaries, data, permissions, fixed bugs. Wording, styles, constants, and the framework itself are not tested, so CI stays fast.
+- One agent builds a spec, and several specs are built one after another. There are no conflicts between parallel agents to resolve.
+- With a remote it pushes; where the project uses pull or merge requests it opens one; where it cannot, it gives you the text and the link.
+- Only the safety lines are fixed: no force-push, no skipped hooks, no secrets, no changed repository settings, no merging on its own.
 
-- One agent builds a spec. Several specs are built one after another, not by parallel subagents, so there are no conflicts to resolve.
-- A test has to earn its place: rules, boundaries, data, permissions, fixed bugs. Wording, styles, constants, and the framework itself are not tested.
-- The work is in the PR and the progress is in the commits. When a conversation gets long, `/clear` and run `/implement <PR number>`; another machine can go on the same way.
-- Only the safety lines are fixed: no force-push, no skipped hooks, no secrets, no merging on its own. The rest is left to the model's judgement.
-
-A spec that depends on another waits for its merge by default. To start sooner, build them as a [stack](skills/_shared/stacks.md) of GitHub's native stacked pull requests, with any number of layers.
+`/implement all unattended` builds every branch that holds a spec, one after another, without asking. It can run as a scheduled task.
 
 ## Who merges
 
-One setting per project, in its own repo: with the [PR gate](docs/gate.md) it merges on its own; without it, or with `merge: manual`, it stops at a ready PR for a person. Who reviews is up to the project's GitHub settings. The flow is the same everywhere.
+One setting per project. With this line in the project's `CLAUDE.md`, finished work is merged automatically:
+
+```
+Merge: auto
+```
+
+Without it, the work stops at a finished branch and waits for a person. Who reviews is the project's own rule.
+
+A GitHub project can also use the [PR gate](docs/gate.md), which reviews and merges on its own. It is optional.
 
 ## Skills
 
-Start any of them with `/name`; Claude also invokes them when they fit:
-
 | Skill | Purpose |
 |---|---|
-| [align](skills/align/SKILL.md) | Question a plan until it is clear, direction before details |
-| [specify](skills/specify/SKILL.md) | Write the outcome as a spec with tickets, in a draft PR |
-| [implement](skills/implement/SKILL.md) | Build the spec in this session, one commit per ticket |
-| [deliver](skills/deliver/SKILL.md) | One review, a push, the CI wait, then ready |
-| [inspect](skills/inspect/SKILL.md) | A fresh reviewer checks a range of changes, and its fit with the spec |
-| [commit](skills/commit/SKILL.md) | Stage only this change and write a Conventional Commits message |
-| [define](skills/define/SKILL.md) | Maintain GLOSSARY.md and ADRs |
-| [architect](skills/architect/SKILL.md) | Review architecture when asked; `/architect overhaul` plans a change of stack or architecture |
-| [gate](skills/gate/SKILL.md) | Audit GitHub Actions and merge settings when asked, and find where CI spends its time |
+| [align](skills/align/SKILL.md) | Agree on the direction and write the spec |
+| [implement](skills/implement/SKILL.md) | Take a spec to a branch that is ready to merge |
+| [define](skills/define/SKILL.md) | When needed: maintain GLOSSARY.md and ADRs |
+| [architect](skills/architect/SKILL.md) | When needed: review architecture; `/architect overhaul` plans a big change |
+| [gate](skills/gate/SKILL.md) | When needed: audit GitHub Actions and find where CI spends its time |
 
-## Unattended
+## Where the rules come from
 
-`/implement all unattended` builds every open spec PR in order and takes each to ready without asking. It can run as a Claude Code scheduled task. Where it needs your decision it stops with `BLOCKED`, pushes what is finished, and goes on with the next spec.
+The building rules were chosen by experiment: the same tasks with the rules, with fewer, and with none. Method and data are in [issue #27](https://github.com/tedliou/whetstone/issues/27) and [experiments](experiments/).
 
 ## License
 

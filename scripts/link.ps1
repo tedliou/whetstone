@@ -1,4 +1,4 @@
-# Link every whetstone skill (and skills/_shared) into ~/.claude/skills
+# Link every whetstone skill into ~/.claude/skills
 # using directory junctions (no admin rights or developer mode needed).
 # Re-run after adding, removing, or renaming a skill.
 # Output: one line per entry, tab separated: <status> <name> [detail]
@@ -25,7 +25,7 @@ function Test-UnderSrc($path) {
 
 foreach ($dir in Get-ChildItem -Path $src -Directory) {
     $name = $dir.Name
-    if ($name -ne '_shared' -and -not (Test-Path (Join-Path $dir.FullName 'SKILL.md'))) { continue }
+    if (-not (Test-Path (Join-Path $dir.FullName 'SKILL.md'))) { continue }
     $link = Join-Path $dest $name
     $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
     if ($item) {

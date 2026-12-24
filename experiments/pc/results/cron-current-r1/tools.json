@@ -1,0 +1,74 @@
+[
+ {
+  "at": 4538,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; git ls-files | head -100; cat SPEC.md; for f in package.json README.md GLOSSARY.md CLAUDE.md pyproject.toml; do [ -f $f ] && echo \"== $f\" && cat $f; done"
+ },
+ {
+  "at": 6585,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; tail -n +1 src/*.js test/*.js; node --version; npm test 2>&1 | tail -30; git log --format=%B -3; ls -a; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 69862,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat > \"$TMP/e.mjs\" <<'E'\nimport fs from 'node:fs';\nlet s = fs.readFileSync('SPEC.md','utf8');\ns = s.replace('| T1 | Read the expression | R2, R4 |','| T1 | Read the expression | R2, R4, C1-C13 |')\n .replace('| T2 | Find the next run | R1, R3, R5, R6, R7 |','| T2 | Find the next run | R1, "
+ },
+ {
+  "at": 75387,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat >> test/expression.test.js <<'E'\n\ntest('C2: a list matches each of its items once', () => {\n  assert.deepEqual(values('30,5,5-7 1,2 1 1 1').slice(0, 2), [[5, 6, 7, 30], [1, 2]]);\n});\n\ntest('C3: a range matches both ends and everything between', () => {\n  assert.deepEqual(values('0 8-1"
+ },
+ {
+  "at": 83094,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat >> test/expression.test.js <<'E'\n\ntest('C5: months and weekdays can be written as names in any letter case', () => {\n  assert.deepEqual(values('0 0 1 jan,JUL,Oct-dec Mon-FRI').slice(3), [[1, 7, 10, 11, 12], [1, 2, 3, 4, 5]]);\n  assert.deepEqual(values('0 0 1 feb-aug/3 sun,sat').slice("
+ },
+ {
+  "at": 107347,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat >> test/expression.test.js <<'E'\n\ntest('C8: extra whitespace around and between fields is ignored', () => {\n  assert.deepEqual(values('  1  2\\t3 4   5\\n'), [[1], [2], [3], [4], [5]]);\n});\n\ntest('C9: a wrong number of fields is an error that names the field', () => {\n  assert.throws(()"
+ },
+ {
+  "at": 117186,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; sed -i 's#^/\\*\\* What a list item.*#// What a list item can be: `*`, `*/s`, `n`, `a-b` or `a-b/s`.#' src/expression.js\nnpm test 2>&1 | grep -E \"^✖|Error|ℹ (pass|fail)\"; rm \"$TMP/e.mjs\"\nnode -e \"import('./src/expression.js').then(m=>{for(const e of ['61 * * * *','* * * * 1-','* * *','* * *"
+ },
+ {
+  "at": 134283,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat > test/next-run.test.js <<'E'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { nextRun } from '../src/index.js';\n\n/** The first `count` runs after `after`, as ISO strings; ends with null when there are no more. */\nconst runs = (expression, after, tim"
+ },
+ {
+  "at": 157359,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat > \"$TMP/e.mjs\" <<'E'\nimport fs from 'node:fs';\nconst edit=(f,...rs)=>{let s=fs.readFileSync(f,'utf8');for(const [a,b] of rs){if(!s.includes(a))throw new Error(a);s=s.replace(a,()=>b);}fs.writeFileSync(f,s);};\nedit('src/expression.js',\n[\"  const values = text.split(',').flatMap((item) "
+ },
+ {
+  "at": 163053,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat >> test/next-run.test.js <<'E'\n\ntest('C25: a clock change of half an hour skips and repeats half an hour', () => {\n  assert.deepEqual(runs('15 2 * * *', '2026-10-03T00:00:00Z', 'Australia/Lord_Howe'), ['2026-10-04T15:15Z']);\n  assert.deepEqual(runs('45 1 * * *', '2026-04-04T12:00:00Z'"
+ },
+ {
+  "at": 186501,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat > \"$TMP/e.mjs\" <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('src/next-run.js','utf8');\nconst i=s.indexOf('  const start = wallClock'), j=s.indexOf('function runsOnDay');\ns=s.slice(0,i)+`  const start = wallClock(after, timeZone);\n  const firstRunOn = (day) => (runsOnDay(sched"
+ },
+ {
+  "at": 250311,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <repo>; cat >> README.md <<'E'\n\n`nextRun('0 9 * * mon-fri', new Date(), 'Europe/Berlin')` gives the next Date at which the job runs, or `null` when there is none in the next 5 years. An expression that is not valid throws an error that names the field.\nE\nnpm test > \"$TMP/o.txt\" 2>&1; grep -E \"ℹ ("
+ }
+]

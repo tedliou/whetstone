@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2353,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3947,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; node --version; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 69432,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\nconst FIELDS = [\n  { name: 'minute', min: 0, max: 59 },\n  { name: 'hour', min: 0, max: 23 },\n  { name: 'day of month', min: 1, max: 31 },\n  { name: 'month', min: 1, max: 12, words: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] },\n  { na"
+ },
+ {
+  "at": 77270,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(cron): find the next time a job runs\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

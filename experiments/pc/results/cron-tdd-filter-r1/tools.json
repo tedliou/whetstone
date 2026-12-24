@@ -1,0 +1,56 @@
+[
+ {
+  "at": 2839,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 4470,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; npm test 2>&1 | tail -15; node -v; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 56297,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `parseExpression(expression)` in `src/expression.js` | small | R2, R4 (T1) | C1: every form of a list item gives its values, including names in any case and in ranges. C2: 0, 7 and `sun` are the same Sunday, also a"
+ },
+ {
+  "at": 70810,
+  "sub": false,
+  "name": "Bash",
+  "what": "# cycle 2: Sunday\ncat >> test/expression.test.js <<'E'\n\ntest('0, 7 and sun are the same Sunday', () => {\n  const cases = [\n    ['0', [0]],\n    ['7', [0]],\n    ['SUN', [0]],\n    ['5-7', [0, 5, 6]],\n    ['fri-sun', [0, 5, 6]],\n    ['sun-tue', [0, 1, 2]],\n    ['sun-sun', [0]],\n    ['0-7', [0, 1, 2, 3, "
+ },
+ {
+  "at": 90931,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/expression.js test/expression.test.js && git commit -qm \"feat(cron): read a cron expression\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nr(){ timeout 100 node --test test/next-run.test.js 2>&1 | grep -E \"Error|expected|actual|^[+-] |^ℹ (pass|fail)|^✖\" | head -${1:-9"
+ },
+ {
+  "at": 112626,
+  "sub": false,
+  "name": "Bash",
+  "what": "r(){ timeout 100 node --test test/next-run.test.js 2>&1 | grep -E \"Error|expected|actual|^    [+-] |^ℹ (pass|fail)|^✖\" | head -${1:-12}; }\necho \"--- C7\"\ncat >> test/next-run.test.js <<'E'\n\ntest('a wall time skipped when the clocks go forward does not run', () => {\n  const cases = [\n    ['30 2 * * *'"
+ },
+ {
+  "at": 121777,
+  "sub": false,
+  "name": "Bash",
+  "what": "r(){ timeout 60 node --test --test-timeout=20000 test/next-run.test.js 2>&1 | grep -E \"Error|expected|actual|^    [+-] |^ℹ (pass|fail|dur)|^✖|^✔\" | head -${1:-12}; }\necho \"--- C9\"\ncat >> test/next-run.test.js <<'E'\n\ntest('a rare date is found, and one that does not come within 5 years gives null, wi"
+ },
+ {
+  "at": 132858,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/zone.js';s=open(p).read()\ns=s.replace(\"\"\"    new Intl.DateTimeFormat('en-US', {\n      timeZone, hourCycle: 'h23', weekday: 'short',\n      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',\n    }).formatToParts(date)\"\"\",\"\"\" "
+ },
+ {
+  "at": 136104,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md src test/next-run.test.js && git commit -qm \"feat(cron): find the next time a job runs\n\nReuse one Intl formatter per zone: building one per call made a search\non a clock-change day take almost half a second.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git st"
+ }
+]

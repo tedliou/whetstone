@@ -1,0 +1,249 @@
+diff --git a/README.md b/README.md
+index c28642e..1ba0b71 100644
+--- a/README.md
++++ b/README.md
+@@ -3,5 +3,10 @@
+ A to-do list on the command line. `npm test` runs the tests.
+ 
+     add <title>     add a task
++      --due <YYYY-MM-DD>              set the due day
++      --priority <high|normal|low>    how important it is (normal when not given)
++      '#home'                         tag it; any word that starts with # (quote it in a shell)
+     done <id>       finish a task
+-    list            show open tasks
++    list            show open tasks, high priority first
++      --due-by <YYYY-MM-DD>           only tasks due on or before that day
++      --tag <name>                    only tasks with this tag
+diff --git a/src/board.js b/src/board.js
+index bc65f9e..4ea6dac 100644
+--- a/src/board.js
++++ b/src/board.js
+@@ -1,4 +1,11 @@
+-/** A board is { nextId, tasks }; a task is { id, title, done }. */
++/** All priorities, in list order. */
++export const PRIORITIES = ['high', 'normal', 'low'];
++
++/**
++ * A board is { nextId, tasks }; a task is { id, title, done, due?, priority, tags }.
++ * `due` is YYYY-MM-DD; `tags` holds lower-case names without `#`.
++ * Tasks saved by older versions may lack priority, which means 'normal', and tags.
++ */
+ export function emptyBoard() {
+   return { nextId: 1, tasks: [] };
+ }
+@@ -6,7 +13,9 @@ export function emptyBoard() {
+ export function run(board, command) {
+   switch (command.name) {
+     case 'add': {
+-      const task = { id: board.nextId, title: command.title, done: false };
++      const { title, due, priority, tags } = command;
++      const task = { id: board.nextId, title, done: false, priority, tags };
++      if (due) task.due = due;
+       return { board: { nextId: board.nextId + 1, tasks: [...board.tasks, task] }, output: `Added ${task.id}` };
+     }
+     case 'done': {
+@@ -15,8 +24,25 @@ export function run(board, command) {
+       return { board: { ...board, tasks }, output: `Done ${command.id}` };
+     }
+     case 'list': {
+-      const open = board.tasks.filter((t) => !t.done);
+-      return { board, output: open.map((t) => `${t.id}. ${t.title}`).join('\n') };
++      const open = board.tasks
++        .filter((t) => !t.done)
++        .filter((t) => command.dueBy.every((day) => t.due && t.due <= day))
++        .filter((t) => command.tags.every((tag) => t.tags?.includes(tag)))
++        .sort((a, b) => priorityRank(a) - priorityRank(b));
++      return { board, output: open.map(formatTask).join('\n') };
+     }
+   }
+ }
++
++function priorityRank(task) {
++  return PRIORITIES.indexOf(task.priority ?? 'normal');
++}
++
++function formatTask(task) {
++  let line = `${task.id}. ${task.title}`;
++  if (task.due) line += ` (due ${task.due})`;
++  if (task.priority === 'high') line += ' !';
++  if (task.priority === 'low') line += ' ~';
++  for (const tag of task.tags ?? []) line += ` #${tag}`;
++  return line;
++}
+diff --git a/src/parse.js b/src/parse.js
+index d198b8d..791abda 100644
+--- a/src/parse.js
++++ b/src/parse.js
+@@ -1,16 +1,70 @@
+-/** Turns arguments into a command: { name, title } | { name, id } | { name }. */
++import { PRIORITIES } from './board.js';
++
++/**
++ * Turns arguments into a command:
++ * { name: 'add', title, due?, priority, tags } | { name: 'done', id } | { name: 'list', dueBy, tags }.
++ * Tags are lower-case names without `#`.
++ */
+ export function parse(argv) {
+   const [name, ...rest] = argv;
+   if (name === 'add') {
+-    const title = rest.join(' ').trim();
++    const { words, options } = readOptions(rest, ['due', 'priority']);
++    const { title, tags } = splitTags(words.join(' '));
+     if (!title) throw new Error('add needs a title');
+-    return { name, title };
++    for (const value of options.priority) {
++      if (!PRIORITIES.includes(value)) throw new Error(`Not a priority: ${value}`);
++    }
++    const command = { name, title, priority: options.priority.at(-1) ?? 'normal', tags };
++    if (options.due.length) command.due = options.due.map(parseDate).at(-1);
++    return command;
+   }
+   if (name === 'done') {
+-    const id = Number(rest[0]);
++    const { words } = readOptions(rest, []);
++    const id = Number(words[0]);
+     if (!Number.isInteger(id)) throw new Error('done needs a task id');
+     return { name, id };
+   }
+-  if (name === 'list') return { name };
++  if (name === 'list') {
++    const { options } = readOptions(rest, ['due-by', 'tag']);
++    return { name, dueBy: options['due-by'].map(parseDate), tags: options.tag.map((tag) => tag.toLowerCase()) };
++  }
+   throw new Error(`Unknown command: ${name}`);
+ }
++
++/** Takes the words that start with `#` out of a text; a lone `#` stays in the title. */
++function splitTags(text) {
++  const tags = new Set();
++  const title = text.replace(/(?<!\S)#(\S+)\s*/g, (_, tag) => {
++    tags.add(tag.toLowerCase());
++    return '';
++  });
++  return { title: title.trim(), tags: [...tags] };
++}
++
++/** Returns the value if it is a real calendar date as YYYY-MM-DD, otherwise throws. */
++function parseDate(value) {
++  const date = new Date(value);
++  // Date rolls 02-30 over into March, so the day has to survive the round trip.
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) || !date.toISOString().startsWith(value)) {
++    throw new Error(`Not a date (YYYY-MM-DD): ${value}`);
++  }
++  return value;
++}
++
++/** Splits arguments into plain words and the values given for each allowed option. */
++function readOptions(args, allowed) {
++  const words = [];
++  const options = Object.fromEntries(allowed.map((name) => [name, []]));
++  for (let i = 0; i < args.length; i++) {
++    if (!args[i].startsWith('--')) {
++      words.push(args[i]);
++      continue;
++    }
++    const name = args[i].slice(2);
++    if (!allowed.includes(name)) throw new Error(`Unknown option: ${args[i]}`);
++    const value = args[++i];
++    if (value === undefined || value.startsWith('--')) throw new Error(`--${name} needs a value`);
++    options[name].push(value);
++  }
++  return { words, options };
++}
+diff --git a/test/board.test.js b/test/board.test.js
+index e9569fa..c751d4b 100644
+--- a/test/board.test.js
++++ b/test/board.test.js
+@@ -8,3 +8,92 @@ test('a finished task leaves the list', () => {
+   ({ board } = execute(board, ['done', '1']));
+   assert.equal(execute(board, ['list']).output, '2. Call Sam');
+ });
++
++test('a due date can stand anywhere in add and shows in the list', () => {
++  const { board } = execute(emptyBoard(), ['add', 'Pay', '--due', '2028-02-29', 'rent']);
++  assert.equal(execute(board, ['list']).output, '1. Pay rent (due 2028-02-29)');
++});
++
++test('--due-by keeps tasks due on or before the day', () => {
++  // The first task was saved before due dates existed.
++  let board = { nextId: 2, tasks: [{ id: 1, title: 'Old', done: false }] };
++  for (const due of ['2026-03-04', '2026-03-05', '2026-03-06']) {
++    ({ board } = execute(board, ['add', 'Task', '--due', due]));
++  }
++  const ids = execute(board, ['list', '--due-by', '2026-03-05']).output.split('\n').map((line) => parseInt(line, 10));
++  assert.deepEqual(ids, [2, 3]);
++});
++
++test('bad options throw', () => {
++  const { board } = execute(emptyBoard(), ['add', 'Task']);
++  const cases = [
++    [['add', 'Task', '--due', '2026-02-30'], /Not a date/],
++    [['add', 'Task', '--due', '2026-13-01'], /Not a date/],
++    [['add', 'Task', '--due', '2026-3-5'], /Not a date/],
++    [['list', '--due-by', '2026-02-30'], /Not a date/],
++    [['add', 'Task', '--due'], /needs a value/],
++    [['add', '--due', '--due', '2026-03-05', 'Task'], /needs a value/],
++    [['add', 'Task', '--nope', 'x'], /Unknown option/],
++    [['done', '1', '--nope'], /Unknown option/],
++    [['list', '--nope'], /Unknown option/],
++  ];
++  for (const [argv, error] of cases) assert.throws(() => execute(board, argv), error, argv.join(' '));
++});
++
++test('the list puts high first and low last, and keeps the id order inside each', () => {
++  let board = { nextId: 3, tasks: [{ id: 1, title: 'Old', done: false }, { id: 2, title: 'Older', done: true }] };
++  for (const line of ['--priority low A', 'B --priority high b', 'C', 'D --priority low', 'E --priority normal', 'F --priority high']) {
++    ({ board } = execute(board, ['add', ...line.split(' ')]));
++  }
++  assert.equal(
++    execute(board, ['list']).output,
++    ['4. B b !', '8. F !', '1. Old', '5. C', '7. E', '3. A ~', '6. D ~'].join('\n'),
++  );
++});
++
++test('add rejects anything but the three priorities', () => {
++  for (const value of ['urgent', 'High', '', 'constructor']) {
++    assert.throws(() => execute(emptyBoard(), ['add', 'A', '--priority', value]), /priority/, value);
++  }
++});
++
++test('words that start with # become tags and leave the title', () => {
++  const cases = [
++    [['Fix', 'sink', '#Home'], '1. Fix sink #home'],
++    [['#b', 'Fix', '#a', '#B', 'sink'], '1. Fix sink #b #a'],
++    [['Call Sam #home #urgent now'], '1. Call Sam now #home #urgent'],
++    [['Fix  issue#4', '#', 'today'], '1. Fix  issue#4 # today'],
++  ];
++  for (const [words, line] of cases) {
++    const { board } = execute(emptyBoard(), ['add', ...words]);
++    assert.equal(execute(board, ['list']).output, line);
++  }
++  assert.throws(() => execute(emptyBoard(), ['add', '#home']), /title/);
++});
++
++test('list --tag shows only tasks with every given tag', () => {
++  // The first task was saved before tags existed.
++  let board = { nextId: 2, tasks: [{ id: 1, title: 'Old', done: false }] };
++  ({ board } = execute(board, ['add', 'Fix sink #home #urgent']));
++  ({ board } = execute(board, ['add', 'Paint #homework #home']));
++  ({ board } = execute(board, ['add', 'Study #homework']));
++  const cases = [
++    [[], ['1', '2', '3', '4']],
++    [['--tag', 'HOME'], ['2', '3']],
++    [['--tag', 'home', '--tag', 'urgent'], ['2']],
++  ];
++  for (const [options, ids] of cases) {
++    const lines = execute(board, ['list', ...options]).output.split('\n');
++    assert.deepEqual(lines.map((line) => line.split('.')[0]), ids);
++  }
++});
++
++test('marks show as due, priority, tags, and a task must pass every filter', () => {
++  let { board } = execute(emptyBoard(), ['add', '#Home', 'Fix', '--priority', 'high', 'sink', '--due', '2026-03-05']);
++  ({ board } = execute(board, ['add', 'Late #home', '--due', '2026-03-06']));
++  ({ board } = execute(board, ['add', 'Untagged', '--due', '2026-03-05']));
++  assert.equal(
++    execute(board, ['list', '--tag', 'home', '--due-by', '2026-03-05']).output,
++    '1. Fix sink (due 2026-03-05) ! #home',
++  );
++});

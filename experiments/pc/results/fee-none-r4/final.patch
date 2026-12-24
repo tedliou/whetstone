@@ -1,0 +1,106 @@
+diff --git a/README.md b/README.md
+index 1b2ea0f..8c28f8b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,5 @@
+ # parking
+ 
+ Fee rules for a car park. `npm test` runs the tests.
++
++`parkingFee(entry, exit, { member })` returns the fee in whole dollars. All times are UTC.
+diff --git a/src/fee.js b/src/fee.js
+new file mode 100644
+index 0000000..e3db9e2
+--- /dev/null
++++ b/src/fee.js
+@@ -0,0 +1,38 @@
++import { minutesBetween } from './duration.js';
++
++const HOUR = 3_600_000;
++const DAY = 24 * HOUR;
++const FREE_MINUTES = 15;
++const HOURLY_RATE = 40;
++const DAILY_CAP = 200;
++const MEMBER_DISCOUNT_PERCENT = 10;
++
++/**
++ * Parking fee in whole dollars. Days are UTC calendar days.
++ * Throws a RangeError if a date is invalid or the exit is before the entry.
++ */
++export function parkingFee(entry, exit, { member = false } = {}) {
++  const start = entry.getTime();
++  // Negated so that invalid dates (NaN) are rejected too.
++  if (!(exit.getTime() >= start)) {
++    throw new RangeError('exit must be a valid date that is not before entry');
++  }
++
++  const minutes = minutesBetween(entry, exit);
++  if (minutes <= FREE_MINUTES) return 0;
++
++  // Each started hour belongs to the day in which it starts.
++  const hoursPerDay = new Map();
++  for (let hour = 0; hour < Math.ceil(minutes / 60); hour++) {
++    const day = Math.floor((start + hour * HOUR) / DAY);
++    hoursPerDay.set(day, (hoursPerDay.get(day) ?? 0) + 1);
++  }
++
++  let total = 0;
++  for (const hours of hoursPerDay.values()) {
++    total += Math.min(hours * HOURLY_RATE, DAILY_CAP);
++  }
++
++  // Integer arithmetic until the division keeps the rounding exact.
++  return member ? Math.floor((total * (100 - MEMBER_DISCOUNT_PERCENT)) / 100) : total;
++}
+diff --git a/src/index.js b/src/index.js
+index 9411317..4910562 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { minutesBetween } from './duration.js';
++export { parkingFee } from './fee.js';
+diff --git a/test/fee.test.js b/test/fee.test.js
+new file mode 100644
+index 0000000..c735a8d
+--- /dev/null
++++ b/test/fee.test.js
+@@ -0,0 +1,39 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { parkingFee } from '../src/index.js';
++
++const at = (time, day = '02') => new Date(`2026-03-${day}T${time}Z`);
++
++const cases = [
++  ['no time at all is free', at('09:00:00'), at('09:00:00'), 0],
++  ['15 minutes are free', at('09:00:00'), at('09:15:00'), 0],
++  ['just over 15 minutes is charged', at('09:00:00'), at('09:15:01'), 40],
++  ['16 minutes cost one hour', at('09:00:00'), at('09:16:00'), 40],
++  ['60 minutes cost one hour', at('09:00:00'), at('10:00:00'), 40],
++  ['61 minutes cost two hours', at('09:00:00'), at('10:01:00'), 80],
++  ['90 minutes cost two hours', at('09:00:00'), at('10:30:00'), 80],
++  ['a day is capped', at('08:00:00'), at('20:00:00'), 200],
++  ['each calendar day is capped on its own', at('20:00:00'), at('06:00:00', '03'), 360],
++  ['an hour across midnight belongs to the day it starts in', at('18:30:00'), at('00:30:00', '03'), 200],
++  ['the next day starts with the first hour that starts in it', at('18:30:00'), at('01:00:00', '03'), 240],
++  ['a full day in the middle is capped', at('23:00:00'), at('01:00:00', '04'), 280],
++];
++
++for (const [name, entry, exit, fee] of cases) {
++  test(name, () => assert.equal(parkingFee(entry, exit), fee));
++}
++
++test('members get 10% off after caps', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00'), { member: true }), 36);
++  assert.equal(parkingFee(at('08:00:00'), at('20:00:00'), { member: true }), 180);
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00'), { member: false }), 40);
++});
++
++test('an exit before the entry throws, even by less than a minute', () => {
++  assert.throws(() => parkingFee(at('10:00:00'), at('09:00:00')), RangeError);
++  assert.throws(() => parkingFee(at('10:00:01'), at('10:00:00')), RangeError);
++});
++
++test('an invalid date throws', () => {
++  assert.throws(() => parkingFee(new Date(NaN), at('09:00:00')), RangeError);
++});

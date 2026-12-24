@@ -1,0 +1,32 @@
+[
+ {
+  "at": 4138,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 24021,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `parkingFee` from `src/index.js`, stay within one day (T1) | small | R1, R2, R3, R4, R7 | C1: 09:00 to 10:30 costs 80. C2: exit equal to entry costs 0. C3: 15 minutes costs 0, 16 minutes costs 40. C4: one second pa"
+ },
+ {
+  "at": 35212,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E \"!==|Missing expected|(pass|fail) [0-9]\"; }\ncat > src/fee.js <<'E'\nimport { minutesBetween } from './duration.js';\n\nconst FREE_MINUTES = 15;\nconst HOURLY_PRICE = 40;\n\n/** Parking fee in whole dollars for a stay between two Dates. */\nexport function parkingFee(entry, exit"
+ },
+ {
+  "at": 54786,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E \"!==|Missing expected|(pass|fail) [0-9]\"; }\ngit add src test && git commit -qm \"feat(fee): calculate the fee for one day\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\ncat >> test/fee.test.js <<'E'\n\ntest('a stay across midnight is capped per calendar "
+ },
+ {
+  "at": 62006,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(fee): cap stays per calendar day and add the member discount\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && npm test 2>&1 | grep -E \"(pass|fail) [0-9]\"; git status --short; git log --oneline"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2321,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json *.toml CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 3831,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -50 src/* test/*; git log --stat | head -20"
+ },
+ {
+  "at": 20660,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/fee.js <<'E'\nimport { minutesBetween } from './duration.js';\n\nconst HOUR = 3_600_000;\nconst FREE_MINUTES = 15;\nconst HOURLY_RATE = 40;\nconst DAILY_CAP = 200;\nconst MEMBER_PERCENT = 90;\n\n/** Parking fee in whole dollars. Hours count from the entry; days are UTC calendar days. */\nexport func"
+ },
+ {
+  "at": 29911,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\ncp src/fee.js \"$TMP/fee.bak\"\nm(){ sed -i \"$1\" src/fee.js; cmp -s src/fee.js \"$TMP/fee.bak\" && echo NOCHANGE; node --test >/dev/null 2>&1 && echo \"SURVIVED $1\" || echo \"caught $1\"; cp \"$TMP/fee.bak\" src/fee.js; }\nm 's/minutes <= FREE/minutes < FREE/'\nm 's/FREE_MINUTES = 15/FR"
+ },
+ {
+  "at": 34471,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(fee): calculate the parking fee\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2399,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -e SPEC.md -e lock | head -40 | xargs tail -n +1 | head -c 60000"
+ },
+ {
+  "at": 15728,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/fee.js <<'E'\nimport { minutesBetween } from './duration.js';\n\nconst HOUR = 3_600_000;\nconst DAY = 24 * HOUR;\nconst FREE_MINUTES = 15;\nconst HOUR_PRICE = 40;\nconst DAY_CAP = 200;\n\n/** Parking fee in whole dollars; hours and calendar days are UTC. */\nexport function parkingFee(entry, exit, o"
+ },
+ {
+  "at": 18116,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(fee): calculate the parking fee\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

@@ -1,0 +1,63 @@
+diff --git a/src/fee.js b/src/fee.js
+new file mode 100644
+index 0000000..b4dd944
+--- /dev/null
++++ b/src/fee.js
+@@ -0,0 +1,26 @@
++import { minutesBetween } from './duration.js';
++
++const HOUR = 3_600_000;
++const FREE_MINUTES = 15;
++const HOUR_RATE = 40;
++const DAY_CAP = 200;
++
++/** Parking fee in whole dollars. Days are UTC calendar days. */
++export function parkingFee(entry, exit, { member = false } = {}) {
++  // Negated so that invalid dates throw too, instead of parking for free.
++  if (!(exit >= entry)) throw new RangeError('exit must not be before entry');
++
++  const minutes = minutesBetween(entry, exit);
++  if (minutes <= FREE_MINUTES) return 0;
++
++  // An hour belongs to the day in which it starts.
++  const costByDay = new Map();
++  for (let hour = 0; hour < Math.ceil(minutes / 60); hour++) {
++    const day = new Date(entry.getTime() + hour * HOUR).toISOString().slice(0, 10);
++    costByDay.set(day, Math.min((costByDay.get(day) ?? 0) + HOUR_RATE, DAY_CAP));
++  }
++
++  let total = 0;
++  for (const cost of costByDay.values()) total += cost;
++  return member ? Math.floor((total * 9) / 10) : total;
++}
+diff --git a/src/index.js b/src/index.js
+index 9411317..4910562 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { minutesBetween } from './duration.js';
++export { parkingFee } from './fee.js';
+diff --git a/test/fee.test.js b/test/fee.test.js
+new file mode 100644
+index 0000000..3b699f6
+--- /dev/null
++++ b/test/fee.test.js
+@@ -0,0 +1,18 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { parkingFee } from '../src/index.js';
++
++const at = (time, day = '02') => new Date(`2026-03-${day}T${time}Z`);
++
++test('a stay past the free minutes pays for every started hour', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('09:15:00')), 0);
++  assert.equal(parkingFee(at('09:00:00'), at('09:16:00')), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00')), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('10:01:00')), 80);
++});
++
++test('the cap applies to each calendar day, and the member discount after it', () => {
++  const stay = [at('20:00:00'), at('06:00:00', '03')];
++  assert.equal(parkingFee(...stay), 360);
++  assert.equal(parkingFee(...stay, { member: true }), 324);
++});

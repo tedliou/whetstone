@@ -1,0 +1,44 @@
+[
+ {
+  "at": 4000,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; cat package.json README.md CLAUDE.md GLOSSARY.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 5611,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -12; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 134986,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nAll seams are the functions exported from `src/index.js`. Each case is the name of a test in `test/`.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `undo` / `redo`, text and selection | small | T1: R1, R2, R6 | undo brings back the text and the selection from"
+ },
+ {
+  "at": 153445,
+  "sub": false,
+  "name": "Bash",
+  "what": "red(){ echo \"--- $1\"; npm test 2>&1 | grep -E \"^✖|Error|^ℹ (pass|fail)\" | sort -u; }\ncat >> test/undo.test.js <<'E'\n\ntest('redo brings back the state right after the step', () => {\n  const typed = type(select(createDocument('hello world'), 6, 11), 'x');\n  const doc = redo(select(undo(typed), 0));\n  "
+ },
+ {
+  "at": 182814,
+  "sub": false,
+  "name": "Bash",
+  "what": "red(){ echo \"--- $1\"; npm test 2>&1 | grep -E \"^✖|Error|^ℹ (pass|fail)\" | sort -u; }\npython - <<'E'\np='src/history.js'; s=open(p).read()\ns=s.replace(\"const { inverse, ...content } = run(doc, changes);\",\"const { inverse, lost, ...content } = run(doc, changes);\")\ns=s.replace(\"const { inverse, ...conte"
+ },
+ {
+  "at": 210321,
+  "sub": false,
+  "name": "Bash",
+  "what": "red(){ echo \"--- $1\"; npm test 2>&1 | grep -E \"^✖|Error|^ℹ (pass|fail)\" | sort -u; }\ncat >> README.md <<'E'\n- `history` holds the steps that `undo` and `redo` run, at most 100. It is plain data like the rest of the document; a document without it has nothing to undo. Undo and redo count as changes o"
+ },
+ {
+  "at": 233997,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=<home>/AppData/Local/Temp/claude/s/450247037024/scratchpad; mkdir -p $S/old\nfor f in commands document index; do git show 3aa1ff4:src/$f.js > $S/old/$f.js; done; echo '{\"type\":\"module\"}' > $S/package.json\ncat > $S/fuzz.mjs <<'E'\nimport assert from 'node:assert/strict';\nimport {pathToFileURL} from "
+ }
+]

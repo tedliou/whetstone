@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3541,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -i lock | xargs wc -c | tail -50; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5512,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git status --short --ignored"
+ },
+ {
+  "at": 116370,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/marks.js <<'E'\n/**\n * Moves marks through edits, `{ start, removed, inserted }` applied one after the other.\n *\n * Moving loses information: a mark can disappear or get shorter. `repairs` holds what is needed to\n * bring that back when the same edits are taken back, and is passed in again "
+ },
+ {
+  "at": 121634,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/doc = keys(doc, 'bcb');/doc = keys(doc, 'bc '); \\/\\/ the space ends the step/\" test/history.test.js\nnpm test 2>&1 | grep -v duration | head -60"
+ },
+ {
+  "at": 125041,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

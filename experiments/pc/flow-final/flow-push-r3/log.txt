@@ -1,0 +1,46 @@
+
+eb82ce4  (HEAD -> feat/due-dates, origin/feat/due-dates)
+chore(spec): remove the spec for due days
+
+What changed and why: tasks can now have a due day, so people can see what
+needs doing by a given day. `add ... --due 2026-03-05` sets it from anywhere
+among the title words, `list` shows it after the title, and
+`list --due-by 2026-03-05` shows only open tasks due on or before that day.
+A day that is missing or not a real calendar date is an error. The day is an
+optional string on the task, so boards saved before need no migration.
+
+How it was checked: `npm test` covers the option's positions, invalid dates,
+the filter's boundary and an old board. A fresh review against the spec had
+no findings.
+
+What the spec left open: when an option is repeated, the last one counts.
+
+What to look at: `takeDay` and `isDay` in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 24 ------------------------
+ 1 file changed, 24 deletions(-)
+
+add4a39 
+feat(board): set, show and filter by due day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  8 +++++---
+ SPEC.md            |  2 +-
+ src/board.js       |  8 +++++---
+ src/parse.js       | 31 +++++++++++++++++++++++++++----
+ test/board.test.js | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 81 insertions(+), 11 deletions(-)
+
+28f18d8 
+docs(spec): due days on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)

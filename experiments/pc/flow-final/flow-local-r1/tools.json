@@ -1,0 +1,68 @@
+[
+ {
+  "at": 3571,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; for f in $(git ls-files | grep -viE 'lock|\\.(png|jpg)$'); do echo \"=== $f\"; head -c 12000 \"$f\"; done"
+ },
+ {
+  "at": 13079,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep tasks on the board cannot record when a task is due, so they cannot see what needs doing by a given day.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values "
+ },
+ {
+  "at": 13464,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 31245,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.tmp.mjs <<'EOF'\nimport fs from 'node:fs';\nconst sub = (f, pairs) => { let s = fs.readFileSync(f, 'utf8'); for (const [a, b] of pairs) { if (!s.includes(a)) throw new Error(f + ': ' + a); s = s.replace(a, () => b); } fs.writeFileSync(f, s); };\nsub('src/parse.js', [\n[\"/** Turns arguments in"
+ },
+ {
+  "at": 34305,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md SPEC.md src test && git commit -q -F - <<'EOF'\nfeat(board): add, show and filter by due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nEOF\ngit status --short; git log --oneline -3"
+ },
+ {
+  "at": 36504,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-days branch"
+ },
+ {
+  "at": 38579,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd \"<lab>/flow/flow-local-r1/repo\"; git ls-files; cat SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; for f in $(git ls-files src) package.json README.md; do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 46973,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd \"<lab>/flow/flow-local-r1/repo\"; node --test 2>&1 | tail -9; node --input-type=module -e '\nimport {execute as x,emptyBoard} from \"./src/index.js\";\nconst D=\"2026-03-05\";\nconst t=(a,b=emptyBoard())=>{const s=JSON.stringify(b);let r;try{const o=x(b,a);r=[o.output,o.board.tasks]}catch(e){r=\"ERR \"+e.m"
+ },
+ {
+  "at": 53339,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 57491,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -q -F - <<'EOF'\nfeat(board): due days for tasks\n\nTasks could not record when they are due, so nobody could see what needs\ndoing by a given day.\n\n- `add ... --due 2026-03-05` sets a due day, anywhere among the title words.\n- `list` shows `(due 2026-03-05)` after the ti"
+ },
+ {
+  "at": 60301,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -14; git status --short --branch"
+ }
+]

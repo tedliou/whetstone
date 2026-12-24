@@ -1,0 +1,138 @@
+diff --git a/README.md b/README.md
+index c28642e..96ee3e9 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,8 @@
+ 
+ A to-do list on the command line. `npm test` runs the tests.
+ 
+-    add <title>     add a task
+-    done <id>       finish a task
+-    list            show open tasks
++    add <title> [--due <day>]   add a task, with the day it is due
++    done <id>                   finish a task
++    list [--due-by <day>]       show open tasks, or only those due on or before a day
++
++A day is written like `2026-03-05`.
+diff --git a/src/board.js b/src/board.js
+index bc65f9e..13fe4d0 100644
+--- a/src/board.js
++++ b/src/board.js
+@@ -1,4 +1,4 @@
+-/** A board is { nextId, tasks }; a task is { id, title, done }. */
++/** A board is { nextId, tasks }; a task is { id, title, done, due? }, with due as YYYY-MM-DD. */
+ export function emptyBoard() {
+   return { nextId: 1, tasks: [] };
+ }
+@@ -7,6 +7,7 @@ export function run(board, command) {
+   switch (command.name) {
+     case 'add': {
+       const task = { id: board.nextId, title: command.title, done: false };
++      if (command.due) task.due = command.due;
+       return { board: { nextId: board.nextId + 1, tasks: [...board.tasks, task] }, output: `Added ${task.id}` };
+     }
+     case 'done': {
+@@ -15,8 +16,14 @@ export function run(board, command) {
+       return { board: { ...board, tasks }, output: `Done ${command.id}` };
+     }
+     case 'list': {
+-      const open = board.tasks.filter((t) => !t.done);
+-      return { board, output: open.map((t) => `${t.id}. ${t.title}`).join('\n') };
++      let tasks = board.tasks.filter((t) => !t.done);
++      if (command.dueBy) tasks = tasks.filter((t) => t.due && t.due <= command.dueBy);
++      return { board, output: tasks.map(line).join('\n') };
+     }
+   }
+ }
++
++function line(task) {
++  const due = task.due ? ` (due ${task.due})` : '';
++  return `${task.id}. ${task.title}${due}`;
++}
+diff --git a/src/parse.js b/src/parse.js
+index d198b8d..0fa8c53 100644
+--- a/src/parse.js
++++ b/src/parse.js
+@@ -1,16 +1,39 @@
+-/** Turns arguments into a command: { name, title } | { name, id } | { name }. */
++/** Turns arguments into a command: { name, title, due? } | { name, id } | { name, dueBy? }. */
+ export function parse(argv) {
+   const [name, ...rest] = argv;
+   if (name === 'add') {
+-    const title = rest.join(' ').trim();
++    const { day: due, words } = takeDay(rest, '--due');
++    const title = words.join(' ').trim();
+     if (!title) throw new Error('add needs a title');
+-    return { name, title };
++    return due ? { name, title, due } : { name, title };
+   }
+   if (name === 'done') {
+     const id = Number(rest[0]);
+     if (!Number.isInteger(id)) throw new Error('done needs a task id');
+     return { name, id };
+   }
+-  if (name === 'list') return { name };
++  if (name === 'list') {
++    const { day: dueBy } = takeDay(rest, '--due-by');
++    return dueBy ? { name, dueBy } : { name };
++  }
+   throw new Error(`Unknown command: ${name}`);
+ }
++
++/** Takes an option and its day out of the arguments: { day, words }, where day is undefined without the option. */
++function takeDay(args, option) {
++  const at = args.indexOf(option);
++  if (at === -1) return { words: args };
++  const day = args[at + 1];
++  if (!isDay(day)) throw new Error(`${option} needs a real date like 2026-03-05`);
++  const words = args.toSpliced(at, 2);
++  if (words.includes(option)) throw new Error(`${option} can be given only once`);
++  return { day, words };
++}
++
++/** Whether a text is a calendar date written as YYYY-MM-DD. */
++function isDay(text) {
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
++  const date = new Date(`${text}T00:00:00Z`);
++  // Date can roll a day like 02-30 over into the next month.
++  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
++}
+diff --git a/test/board.test.js b/test/board.test.js
+index e9569fa..399559e 100644
+--- a/test/board.test.js
++++ b/test/board.test.js
+@@ -8,3 +8,34 @@ test('a finished task leaves the list', () => {
+   ({ board } = execute(board, ['done', '1']));
+   assert.equal(execute(board, ['list']).output, '2. Call Sam');
+ });
++
++test('--due can stand anywhere among the words of the title', () => {
++  for (const args of [
++    ['--due', '2026-03-05', 'Pay', 'rent'],
++    ['Pay', '--due', '2026-03-05', 'rent'],
++    ['Pay', 'rent', '--due', '2026-03-05'],
++  ]) {
++    const { board } = execute(emptyBoard(), ['add', ...args]);
++    assert.equal(execute(board, ['list']).output, '1. Pay rent (due 2026-03-05)');
++  }
++});
++
++test('a due day has to be a real calendar date', () => {
++  for (const day of [['2026-02-30'], ['2026-13-01'], ['2026-3-5'], ['tomorrow'], []]) {
++    assert.throws(() => execute(emptyBoard(), ['add', 'Pay', '--due', ...day]), /--due needs/, `--due ${day}`);
++    assert.throws(() => execute(emptyBoard(), ['list', '--due-by', ...day]), /--due-by needs/, `--due-by ${day}`);
++  }
++  execute(emptyBoard(), ['add', 'Pay', '--due', '2028-02-29']);
++});
++
++test('list --due-by shows open tasks due on or before the day', () => {
++  // A board saved before tasks had due days.
++  let board = { nextId: 2, tasks: [{ id: 1, title: 'Buy milk', done: false }] };
++  for (const day of ['2026-03-04', '2026-03-05', '2026-03-06']) {
++    ({ board } = execute(board, ['add', 'Pay', '--due', day]));
++  }
++  assert.equal(execute(board, ['list', '--due-by', '2026-03-05']).output, '2. Pay (due 2026-03-04)\n3. Pay (due 2026-03-05)');
++  ({ board } = execute(board, ['done', '2']));
++  assert.equal(execute(board, ['list', '--due-by', '2026-03-05']).output, '3. Pay (due 2026-03-05)');
++  assert.match(execute(board, ['list']).output, /^1\. Buy milk$/m);
++});

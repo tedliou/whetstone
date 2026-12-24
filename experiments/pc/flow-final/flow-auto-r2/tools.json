@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2463,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git log --stat | head -40; for f in $(git ls-files | grep -v lock); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 11031,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their to-do list on the board cannot record when a task is due, so they cannot see what is urgent.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|---"
+ },
+ {
+  "at": 13408,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 30960,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name, dueBy? }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, '--due');\n    const title = words.join(' ').t"
+ },
+ {
+  "at": 33809,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): set, show and filter by due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb"
+ },
+ {
+  "at": 35719,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-day branch"
+ },
+ {
+  "at": 37888,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r2/repo; git ls-files; cat SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; for f in $(git ls-files | grep -E '\\.(js|ts|mjs|py|json)$' | grep -v lock | grep -vi test); do echo \"=== $f\"; cat -n $f; done"
+ },
+ {
+  "at": 45994,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r2/repo; node -v; npm test 2>&1 | tail -12\ncat > \"<home>/AppData/Local/Temp/claude/s/309152484549/scratchpad/t.mjs\" <<'E'\nimport {execute as x,emptyBoard as e} from 'file:///<lab>/flow/flow-auto-r2/repo/src/index.js';\nconst t=(b,...a)=>{try{const r=x(b,a);console.log(a.join('"
+ },
+ {
+  "at": 52251,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 58095,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -qF - <<'EOF'\nchore: remove the spec for due days\n\nTasks can now have a due day, so people can see what is urgent.\n\nWhat changed:\n- `add ... --due 2026-03-05` sets a due day, anywhere among the title words.\n- `list` shows `(due 2026-03-05)` after the title.\n- `list --"
+ },
+ {
+  "at": 61660,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test && git switch main && git merge --ff-only feat/due-dates && npm test; echo \"exit $?\"; git status -sb; git log --oneline; git ls-files"
+ }
+]

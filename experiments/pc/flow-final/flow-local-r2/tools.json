@@ -1,0 +1,68 @@
+[
+ {
+  "at": 3201,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; for f in $(git ls-files | head -40); do echo \"=== $f\"; head -c 8000 \"$f\"; done"
+ },
+ {
+  "at": 12314,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-day && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep their to-do list in board cannot record when a task is due, so they cannot see what has to be finished by a given day.\n\n## Requirements\n| ID | What the user sees | How to check it, with r"
+ },
+ {
+  "at": 12862,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 32136,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.tmp.mjs <<'EOF'\nimport fs from 'node:fs';\nconst sub = (f, pairs) => { let s = fs.readFileSync(f,'utf8'); const crlf = s.includes('\\r\\n'); s = s.replaceAll('\\r\\n','\\n');\n  for (const [a,b] of pairs) { if (!s.includes(a)) throw new Error(f+': '+a); s = s.replace(a,()=>b); } fs.writeFileSync"
+ },
+ {
+  "at": 35174,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qa -F - <<'EOF'\nfeat(board): due days on tasks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nEOF\ngit status -sb; git log --oneline"
+ },
+ {
+  "at": 37604,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review diff against spec"
+ },
+ {
+  "at": 39618,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r2/repo; cat SPEC.md; git ls-files; git diff main...HEAD -- . ':!SPEC.md'"
+ },
+ {
+  "at": 40225,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r2/repo; for f in $(git ls-files | grep -vE 'SPEC|lock'); do echo \"=== $f\"; cat -n $f | head -300; done"
+ },
+ {
+  "at": 48730,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r2/repo; node -v; node --test 2>&1 | tail -12\nnode --input-type=module -e '\nimport {execute as x,emptyBoard as e} from \"./src/index.js\";\nconst t=(b,...a)=>{try{const r=x(b,a);console.log(a.join(\" \"),\"=>\",JSON.stringify(r))}catch(q){console.log(a.join(\" \"),\"=> ERR\",q.message)"
+ },
+ {
+  "at": 53048,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 57062,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && npm test 2>&1 | grep -E \"pass|fail\" && git commit -q -F - <<'EOF'\nchore: remove the spec, due days are ready for review\n\nWhat changed: `add ... --due <day>` stores a due day, `list` shows it\nafter the title, and `list --due-by <day>` keeps open tasks due on or\nbefore that day. B"
+ }
+]

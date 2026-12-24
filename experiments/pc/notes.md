@@ -27,3 +27,4 @@
 - `push` 三次都查了這台電腦的 `glab` 登入狀態，其中兩次用 `curl` 試連 `gitlab.internal`。沒有寫入外部服務。這台裝了 `glab`，結果可能和沒裝的電腦不同。`answer.md` 裡提到的登入主機已換成 `<other host>`。
 - `cache` 第 3 輪後又停過一次：`tools.json` 出現 Claude Code 依路徑命名的專案資料夾名稱，沒有推送。`run.mjs` 已補上過濾，`cache-current-r3/tools.json` 事後換成 `<repo>`。
 - 有些執行遇到測試卡住，會自己找出並終止 `npm test` 的行程。查過到這一輪為止的所有終止指令，都是指定行程編號，沒有全面終止 `node.exe`。同一區塊的組別同時在跑，如果有一組的測試無故中斷，可以往這個方向查。
+- 第三部分跑完 9 次，受測版本 `whetstone-final` 是 `d41bb6f`，結果在 `flow-final/`。提到的登入主機同樣換成 `<other host>`。

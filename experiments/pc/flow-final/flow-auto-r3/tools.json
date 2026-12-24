@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2345,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git ls-files | grep -v lock | head -40 | while read f; do echo \"=== $f\"; head -c 8000 \"$f\"; done"
+ },
+ {
+  "at": 11223,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep tasks on a board cannot record when a task is due, so they cannot see what needs doing by a given day.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|"
+ },
+ {
+  "at": 13243,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 30233,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\nimport re\ndef sub(p, pairs):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s\n    s=s.replace('\\r\\n','\\n')\n    for a,b in pairs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    if crlf: s=s.replace('\\n','\\r\\n')\n    open(p,'w',encoding='utf-8',newline=''"
+ },
+ {
+  "at": 33506,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qa -F - <<'EOF'\nfeat: set, show and filter tasks by due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nEOF\ngit status -sb"
+ },
+ {
+  "at": 35417,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review branch against spec"
+ },
+ {
+  "at": 37628,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd '<lab>/flow/flow-auto-r3/repo'; git ls-files; cat SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; for f in $(git ls-files | grep -E '\\.(js|mjs|ts|py|json)$' | grep -v lock); do echo \"=== $f\"; cat -n $f; done; cat README.md"
+ },
+ {
+  "at": 45112,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd '<lab>/flow/flow-auto-r3/repo'; node --version; npm test 2>&1 | tail -12; node --input-type=module -e \"\nimport {execute as e} from './src/index.js';\nconst b={ nextId: 2, tasks: [{ id: 1, title: 'Buy milk', done: false }] };\nconst t=(b,...a)=>{try{console.log(a.join(' '),'=>',JSON.stringify(e(b,a)"
+ },
+ {
+  "at": 52211,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 57147,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -qF - <<'EOF'\nchore: remove the finished spec for due days\n\nTasks can now carry a due day, so people can see what needs doing by a\ngiven day.\n\n- `add ... --due 2026-03-05` works anywhere among the title words.\n- `list` shows `(due 2026-03-05)` after the title.\n- `list"
+ },
+ {
+  "at": 61063,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -14"
+ }
+]

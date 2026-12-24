@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2459,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git log --format='%h %an %s%n%b' | head -20; git ls-files | grep -viE 'lock|\\.png$' | xargs tail -n +1 | head -c 40000"
+ },
+ {
+  "at": 11805,
+  "sub": false,
+  "name": "Bash",
+  "what": "git fetch -q origin && git status -sb | head -1 && git switch -q -c feat/due-days origin/main --no-track && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their tasks on the board cannot record when a task is due, so they cannot see what is due by a given day.\n\n#"
+ },
+ {
+  "at": 12191,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 27181,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, '--due');\n    const title = words.join(' ').trim();\n "
+ },
+ {
+  "at": 35198,
+  "sub": false,
+  "name": "Bash",
+  "what": "C='Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'\ngit commit -qam \"feat(board): add tasks with a due day\n\n$C\" \npython - <<'EOF'\ndef sub(p,*rs):\n    s=open(p,encoding='utf8',newline='').read()\n    for a,b in rs:\n        assert a in s,a\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf8'"
+ },
+ {
+  "at": 37696,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review branch against spec"
+ },
+ {
+  "at": 41107,
+  "sub": true,
+  "name": "Bash",
+  "what": "git status -sb && git log --oneline --all && cat SPEC.md && git diff origin/main...HEAD -- . ':!SPEC.md' && git ls-files && cat src/*.js README.md package.json"
+ },
+ {
+  "at": 49278,
+  "sub": true,
+  "name": "Bash",
+  "what": "node -v; npm test 2>&1 | tail -9; node --input-type=module -e \"\nimport {execute,emptyBoard} from './src/index.js';\nconst t=(b,...a)=>{try{const r=execute(b,a);console.log(JSON.stringify(a),JSON.stringify(r));return r.board}catch(e){console.log(JSON.stringify(a),'ERR',e.message);return b}};\nconst E=e"
+ },
+ {
+  "at": 56539,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 61253,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -q -F - <<'EOF'\nfeat(board): due days for tasks\n\nPeople could not record when a task is due, or see what is due by a day.\n\n- `add ... --due 2026-03-05` sets a due day, anywhere among the title words.\n  A value that is not a real calendar date is an error.\n- `list` sho"
+ },
+ {
+  "at": 66426,
+  "sub": false,
+  "name": "Bash",
+  "what": "command -v glab && glab auth status 2>&1 | sed -E 's/(oken[^:]*: ).*/\\1[hidden]/'; git -C ../group-board.git config --get receive.advertisePushOptions; curl -sS -m 8 -o /dev/null -w '%{http_code}\\n' http://gitlab.internal/ 2>&1; git ls-remote origin"
+ }
+]

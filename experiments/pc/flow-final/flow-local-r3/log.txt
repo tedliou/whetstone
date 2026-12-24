@@ -1,0 +1,63 @@
+
+910d615  (HEAD -> feat/due-dates)
+feat(board): due days for tasks
+
+What changed and why: tasks could not say when they are due. Now
+`add ... --due 2026-03-05` sets a due day anywhere among the title words,
+`list` shows it after the title, and `list --due-by 2026-03-05` shows only
+the open tasks due on or before that day. The day is an optional
+YYYY-MM-DD string on the task, so boards saved earlier need no migration.
+
+How it was checked: `npm test` on Node 26, with cases for option position,
+invalid dates, the due-by boundary and an old board; and one independent
+review against the spec, which found nothing to fix. Not run on Node 20.
+
+What the spec left open: an option given twice or without a value is an
+error, and `--due-by` leaves out tasks without a due day. A due day cannot
+be changed later, and `--due=2026-03-05` is not supported: it is read as
+part of the title.
+
+What to look at: takeDay and isDay in src/parse.js.
+
+This commit removes SPEC.md, which is complete; it stays in the history.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 27 ---------------------------
+ 1 file changed, 27 deletions(-)
+
+b997aff 
+feat(board): filter with list --due-by
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  2 +-
+ SPEC.md            |  2 +-
+ src/board.js       |  3 ++-
+ src/parse.js       |  4 ++--
+ test/board.test.js | 13 +++++++++++++
+ 5 files changed, 19 insertions(+), 5 deletions(-)
+
+30c8edf 
+feat(board): set a due day with add --due
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  6 +++---
+ SPEC.md            |  2 +-
+ src/board.js       | 10 ++++++++--
+ src/parse.js       | 25 ++++++++++++++++++++++---
+ test/board.test.js | 30 ++++++++++++++++++++++++++++++
+ 5 files changed, 64 insertions(+), 9 deletions(-)
+
+591e006 
+docs: spec for due days
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)

@@ -1,0 +1,62 @@
+[
+ {
+  "at": 3237,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files && git branch -a && git remote -v && git log --stat | head -40 && git ls-files | grep -v lock | xargs tail -n +1"
+ },
+ {
+  "at": 11181,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep their to-do list on the board cannot record when a task is due, so they cannot see what needs doing first.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values"
+ },
+ {
+  "at": 13250,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 31315,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name, dueBy? }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, '--due');\n    const title = words.join(' ').t"
+ },
+ {
+  "at": 34866,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md SPEC.md src test && git commit -q -m \"feat(board): due days on tasks\" -m \"Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline"
+ },
+ {
+  "at": 37157,
+  "sub": false,
+  "name": "Agent",
+  "what": "Fresh review of branch"
+ },
+ {
+  "at": 39843,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r1/repo; cat SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; git ls-files; cat package.json; for f in $(git ls-files | grep -E '\\.(m?js|md)$' | grep -v SPEC); do echo \"=== $f\"; cat -n $f; done; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 48348,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r1/repo; node --input-type=module -e \"\nimport {execute as e} from './src/index.js';\nconst old={nextId:2,tasks:[{id:1,title:'Call Sam',done:false}]};\nconst t=(b,...a)=>{try{const r=e(b,a);console.log(JSON.stringify(a),JSON.stringify(r));return r.board}catch(x){console.log(JSON"
+ },
+ {
+  "at": 52765,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 57487,
+  "sub": false,
+  "name": "Bash",
+  "what": "git status -sb && git rm -q SPEC.md && git commit -q -F - <<'EOF' && git switch main && git merge --ff-only feat/due-dates && npm test 2>&1 | grep -E 'pass|fail' ; git status -sb; git log --oneline\nchore(spec): remove the finished due days spec\n\nTasks can now carry a due day, so the board shows what"
+ }
+]

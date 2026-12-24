@@ -1,0 +1,32 @@
+{
+  "id": "flow-push-r1",
+  "kind": "push",
+  "round": 1,
+  "source": "claude -p, whole flow",
+  "wallMs": 74362,
+  "durationMs": 17180,
+  "turns": 3,
+  "apiPriceUsd": 0.45831940000000004,
+  "perModel": [
+    {
+      "input": 24,
+      "cacheWrite": 37061,
+      "cacheRead": 207552,
+      "output": 8451
+    }
+  ],
+  "skills": [
+    "whetstone:implement"
+  ],
+  "agents": 1,
+  "branch": "feat/due-days",
+  "specBranch": "feat/due-days",
+  "clean": true,
+  "merged": false,
+  "specLeft": false,
+  "pushed": [
+    "feat/due-days",
+    "main"
+  ],
+  "permissionDenials": 0
+}

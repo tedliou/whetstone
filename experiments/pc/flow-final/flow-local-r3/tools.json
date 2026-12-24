@@ -1,0 +1,62 @@
+[
+ {
+  "at": 3322,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; for f in $(git ls-files | grep -v -E 'lock|png'); do echo \"=== $f\"; head -c 9000 $f; done"
+ },
+ {
+  "at": 13529,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their tasks on the board cannot record when a task is due, so they cannot see what has to be finished by a given day.\n\n## Requirements\n| ID | What the user sees | How to check it, with"
+ },
+ {
+  "at": 15408,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 34430,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > /tmp/e.py <<'EOF'\nimport sys\ndef sub(p,*prs):\n    s=open(p,encoding='utf8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline='').write(s)\nif sys.argv[1]=='1':\n    sub('src/parse.js',\n     (\"{ name, title } | { nam"
+ },
+ {
+  "at": 40602,
+  "sub": false,
+  "name": "Agent",
+  "what": "Fresh review of the branch"
+ },
+ {
+  "at": 42151,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r3/repo; cat SPEC.md; git diff main...HEAD -- . ':!SPEC.md'; git ls-files; cat src/*.js package.json; node -v"
+ },
+ {
+  "at": 51952,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r3/repo; node --test 2>&1 | tail -12\ncat > \"<home>/AppData/Local/Temp/claude/s/392787540816/scratchpad/p.mjs\" <<'E'\nimport {execute as x,emptyBoard as e} from 'file:///<lab>/flow/flow-local-r3/repo/src/index.js';\nconst old={nextId:2,tasks:[{id:1,title:'Buy milk',done:false}]"
+ },
+ {
+  "at": 57284,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 61987,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nnpm test 2>&1 | grep -E '^. (pass|fail)'\ngit rm -q SPEC.md\ngit commit -q -F - <<'EOF'\nfeat(board): due days for tasks\n\nWhat changed and why: tasks could not say when they are due. Now\n`add ... --due 2026-03-05` sets a due day anywhere among the title words,\n`list` shows it after the title, an"
+ },
+ {
+  "at": 65685,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -14; git status --short; git ls-files"
+ }
+]

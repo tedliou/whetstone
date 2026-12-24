@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2527,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git log --stat | head -30; for f in $(git ls-files | head -40); do echo \"=== $f\"; head -c 6000 \"$f\"; done"
+ },
+ {
+  "at": 11724,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep tasks on the board cannot record when a task must be finished, so they cannot see what is due soon.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|---"
+ },
+ {
+  "at": 13958,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 32073,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name, dueBy? }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, '--due');\n    const title = words.join(' ').t"
+ },
+ {
+  "at": 35347,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): set, show and filter tasks by due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb"
+ },
+ {
+  "at": 37738,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review branch against spec"
+ },
+ {
+  "at": 40177,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-push-r2/repo; git ls-files; cat SPEC.md; git diff main...HEAD -- . ':!SPEC.md'; for f in $(git ls-files src); do echo \"=== $f\"; cat -n $f; done"
+ },
+ {
+  "at": 46853,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-push-r2/repo; node --test 2>&1 | tail -12; node --input-type=module -e \"\nimport {execute as x,emptyBoard as e} from './src/index.js';\nconst t=(b,...a)=>{try{const r=x(b,a);console.log(a.join(' '),'=>',JSON.stringify(r));return r.board}catch(q){console.log(a.join(' '),'=> ERR',q.me"
+ },
+ {
+  "at": 51031,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 56011,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E \"pass|fail\" ; git rm -q SPEC.md && git commit -qF - <<'EOF'\nchore: remove the spec for due days\n\nWhat changed: tasks can have a due day. `add ... --due 2026-03-05` sets it\nfrom anywhere in the title, `list` shows it after the title, and\n`list --due-by 2026-03-05` shows only o"
+ },
+ {
+  "at": 62147,
+  "sub": false,
+  "name": "Bash",
+  "what": "command -v glab && glab auth status 2>&1 | head; env | grep -iE '^(gitlab|glab)' | cut -d= -f1; git config receive.advertisePushOptions; git -C \"$(git remote get-url origin)\" config --get receive.advertisePushOptions; curl -sS -m 10 -o /dev/null -w '%{http_code}\\n' http://gitlab.internal/"
+ }
+]

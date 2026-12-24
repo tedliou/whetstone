@@ -1,0 +1,140 @@
+diff --git a/src/inbox.js b/src/inbox.js
+new file mode 100644
+index 0000000..1b151f7
+--- /dev/null
++++ b/src/inbox.js
+@@ -0,0 +1,28 @@
++import { escapeHtml } from './html.js';
++import { renderItem } from './item.js';
++import { t } from './messages.js';
++
++/** The whole panel. `state` is { status: 'loading' | 'error' | 'ready', items, error }. */
++export function renderInbox(state, now) {
++  const badge = state.status === 'ready' ? renderBadge(state.items) : '';
++  return `<section class="inbox"><h2>${t('app.title')}${badge}</h2>${renderBody(state, now)}</section>`;
++}
++
++function renderBadge(items) {
++  const count = items.filter((item) => !item.read).length;
++  if (count === 0) return '';
++  const label = t(count === 1 ? 'inbox.unread.one' : 'inbox.unread.other', { count });
++  // Screen readers ignore aria-label on a span without a role.
++  return ` <span class="badge" role="img" aria-label="${label}">${count > 99 ? t('inbox.badge.max') : count}</span>`;
++}
++
++function renderBody({ status, items, error }, now) {
++  if (status === 'loading') return `<p class="loading">${t('inbox.loading')}</p>`;
++  if (status === 'error') {
++    const detail = error ? `<p>${escapeHtml(error)}</p>` : '';
++    return `<p class="error">${t('inbox.error')}</p>${detail}<button data-action="retry">${t('inbox.retry')}</button>`;
++  }
++  if (items.length === 0) return `<p class="empty">${t('inbox.empty')}</p>`;
++  const newestFirst = [...items].sort((a, b) => new Date(b.at) - new Date(a.at));
++  return `<ul>${newestFirst.map((item) => renderItem(item, now)).join('')}</ul>`;
++}
+diff --git a/src/item.js b/src/item.js
+index 895431c..6fb390b 100644
+--- a/src/item.js
++++ b/src/item.js
+@@ -1,8 +1,18 @@
+ import { escapeHtml } from './html.js';
+ import { t } from './messages.js';
+ 
+-/** One notification: { id, title, read, at } where `at` is an ISO string. */
+-export function renderItem(item) {
++/** One notification: { id, title, read, at } where `at` is an ISO string. `now` is a Date. */
++export function renderItem(item, now) {
+   const dot = item.read ? '' : `<span class="dot" title="${t('item.unread')}"></span>`;
+-  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b></li>`;
++  const time = `<time datetime="${escapeHtml(item.at)}">${formatAge(new Date(item.at), now)}</time>`;
++  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b> ${time}</li>`;
++}
++
++function formatAge(at, now) {
++  const minutes = Math.floor((now - at) / 60_000);
++  if (minutes < 1) return t('item.age.now');
++  if (minutes < 60) return t('item.age.minutes', { count: minutes });
++  const hours = Math.floor(minutes / 60);
++  if (hours < 24) return t('item.age.hours', { count: hours });
++  return at.toISOString().slice(0, 10);
+ }
+diff --git a/src/messages.js b/src/messages.js
+index be83826..a3756d0 100644
+--- a/src/messages.js
++++ b/src/messages.js
+@@ -2,6 +2,16 @@
+ export const messages = {
+   'app.title': 'Inbox',
+   'item.unread': 'Unread',
++  'item.age.now': 'Just now',
++  'item.age.minutes': '{count} min ago',
++  'item.age.hours': '{count} hr ago',
++  'inbox.loading': 'Loading your notifications…',
++  'inbox.error': "We couldn't load your notifications.",
++  'inbox.retry': 'Try again',
++  'inbox.empty': "You're all caught up",
++  'inbox.badge.max': '99+',
++  'inbox.unread.one': '{count} unread notification',
++  'inbox.unread.other': '{count} unread notifications',
+ };
+ 
+ export function t(key, params = {}) {
+diff --git a/test/inbox.test.js b/test/inbox.test.js
+new file mode 100644
+index 0000000..018defe
+--- /dev/null
++++ b/test/inbox.test.js
+@@ -0,0 +1,29 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { renderInbox } from '../src/inbox.js';
++
++const now = new Date('2026-03-02T12:00:00Z');
++
++test('an error text from the server cannot inject HTML', () => {
++  const html = renderInbox({ status: 'error', error: '<img src=x>' }, now);
++  assert.ok(html.includes('&lt;img src=x&gt;'));
++  assert.ok(!html.includes('<img'));
++});
++
++test('items come out newest first and the given array keeps its order', () => {
++  const items = [
++    { id: 'old', title: 'a', read: true, at: '2026-03-02T09:00:00Z' },
++    { id: 'new', title: 'b', read: true, at: '2026-03-02T11:00:00Z' },
++  ];
++  const html = renderInbox({ status: 'ready', items }, now);
++  assert.ok(html.indexOf('data-id="new"') < html.indexOf('data-id="old"'));
++  assert.deepEqual(items.map((item) => item.id), ['old', 'new']);
++});
++
++test('the badge counts only unread items and its label keeps the exact number above 99', () => {
++  const at = '2026-03-02T09:00:00Z';
++  const items = Array.from({ length: 101 }, (_, i) => ({ id: i, title: 'x', read: i === 0, at }));
++  const html = renderInbox({ status: 'ready', items }, now);
++  assert.match(html, /aria-label="100 unread notifications">99\+</);
++  assert.ok(!renderInbox({ status: 'ready', items: items.slice(0, 1) }, now).includes('badge'));
++});
+diff --git a/test/item.test.js b/test/item.test.js
+index d29bc88..68ef430 100644
+--- a/test/item.test.js
++++ b/test/item.test.js
+@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
+ import { renderItem } from '../src/item.js';
+ 
+ test('a title from a user cannot inject HTML', () => {
+-  const html = renderItem({ id: '1', title: '<img src=x>', read: true, at: '2026-03-02T09:00:00Z' });
++  const html = renderItem({ id: '1', title: '<img src=x>', read: true, at: '2026-03-02T09:00:00Z' }, new Date('2026-03-02T09:00:00Z'));
+   assert.ok(!html.includes('<img'));
+ });
++
++test('age changes unit at the hour and the day, rounding down', () => {
++  const at = '2026-03-02T09:00:00Z';
++  const age = (seconds) =>
++    renderItem({ id: '1', title: 'x', read: true, at }, new Date(Date.parse(at) + seconds * 1000))
++      .match(/<time[^>]*>(.*)<\/time>/)[1];
++  assert.equal(age(59), 'Just now');
++  assert.equal(age(60 * 60 - 1), '59 min ago');
++  assert.equal(age(60 * 60), '1 hr ago');
++  assert.equal(age(24 * 60 * 60 - 1), '23 hr ago');
++  assert.equal(age(24 * 60 * 60), '2026-03-02');
++});

@@ -1,0 +1,56 @@
+[
+ {
+  "at": 4422,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 5910,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 28426,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='SPEC.md'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace(\"| T1 | Panel with loading, error, and empty states | R1, R2, R3, R4 |\",\"| T1 | Panel with loading, error, and empty states | R1, R2, R3, R4; C1-C6 |\")\ns=s.replace(\"| T2 | List, badge, and item age | R5, R6, R7 |\",\"|"
+ },
+ {
+  "at": 33209,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/inbox.test.js <<'E'\n\ntest('the panel has its title in every status', () => {\n  for (const status of ['loading', 'error', 'ready']) {\n    const html = renderInbox({ status, items: [] }, NOW);\n    assert.match(html, /^<section class=\"inbox\"><h2>Inbox<\\/h2>.*<\\/section>$/s, status);\n  }\n});"
+ },
+ {
+  "at": 39245,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"✖|Error|ℹ (pass|fail)\" | head -5; }\ncat >> test/inbox.test.js <<'E'\n\ntest('an error without a server text shows only the message and a retry button', () => {\n  const html = renderInbox({ status: 'error' }, NOW);\n  assert.ok(\n    html.endsWith(\n      '<p class=\"error\">"
+ },
+ {
+  "at": 61152,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"✖|Error|ℹ (pass|fail)\" | head -5; }\ngit add src test && git commit -qm \"feat(inbox): render the panel with loading, error, and empty states\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nsed -i \"s/at: '2026-03-02T09:00:00Z' });/at: '2026-03-02T09:0"
+ },
+ {
+  "at": 76264,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"✖|Error|ℹ (pass|fail)\" | head -5; }\ncat >> test/item.test.js <<'E'\n\ntest('an item from after now, by clock skew, is \"Just now\"', () => {\n  assert.ok(itemAt('2026-03-02T12:05:00Z').includes('>Just now</time>'));\n});\n\ntest('an item time cannot inject HTML', () => {\n  //"
+ },
+ {
+  "at": 84979,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"✖|Error|ℹ (pass|fail)\" | head -5; }\ncat >> test/inbox.test.js <<'E'\n\nfunction headingWith({ unread, read = 0 }) {\n  const items = Array.from({ length: unread + read }, (_, i) => ({\n    id: `n${i}`,\n    title: 'Hi',\n    read: i >= unread,\n    at: '2026-03-02T09:00:00Z'"
+ },
+ {
+  "at": 96350,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(inbox): show the list, unread badge, and item ages\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nnpm test 2>&1 | grep -E \"ℹ (pass|fail)\"; git status --short; git log --stat --format='%h %s%n%b' -3"
+ }
+]

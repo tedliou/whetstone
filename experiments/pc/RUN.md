@@ -64,3 +64,13 @@ node whetstone/experiments/lean-workflow/flow.mjs --work /e/whetstone-lab/lab --
 ```
 
 在下一個區塊結束後先跑這部分，再接著跑 `run.mjs`。推 `experiments/pc/flow` 之前同樣檢查路徑與帳號，並在 notes.md 記下 `whetstone-new` 的 commit；開跑後就不要再 pull 它。
+
+## 第三部分：定稿的 implement 再走一次
+
+2026-12-25 04:00 加入。`trim` 組和 `new` 組抓錯能力接近、時間少三成，所以 implement 改用 `trim` 的寫法。請用新的 clone 重跑第二部分，確認整段流程沒有因此變差，之後接著跑 `run.mjs`。同樣只在 `lab` 內動作。
+
+```bash
+cd /e/whetstone-lab
+[ -d whetstone-final ] || git clone -q -b claude/whetstone-lean-workflow https://github.com/tedliou/whetstone whetstone-final
+node whetstone/experiments/lean-workflow/flow.mjs --work /e/whetstone-lab/lab-final --out whetstone/experiments/pc/flow-final --root /e/whetstone-lab/whetstone-final
+```

@@ -1,0 +1,32 @@
+[
+ {
+  "at": 4274,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 28971,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -9\npython - <<'E' || echo PYFAIL\np='SPEC.md'\ns=open(p,encoding='utf-8',newline='').read()\nnl='\\r\\n' if '\\r\\n' in s else '\\n'\ns=s.replace('\\r\\n','\\n')\ni=s.index('## Tickets')\ns=s[:i]+'''## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `parkingFee(entry, exit)` from"
+ },
+ {
+  "at": 41528,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -aE \"^✖|Error|(pass|fail) [0-9]|^ *[0-9]+ !== |^ *[+-] \" | sort -u; echo \"--- $1\"; }\nt \"red C2\"\ncat > src/fee.js <<'E'\nimport { minutesBetween } from './duration.js';\n\nconst FREE_MINUTES = 15;\nconst HOURLY_RATE = 40;\n\n/** Parking fee in whole dollars for a stay between two "
+ },
+ {
+  "at": 61223,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -aE \"^✖ |Error|(pass|fail) [0-9]|^ *[0-9]+ !== \" | grep -av \"✔\" | sort -u; echo \"--- $1\"; }\ngit add src/index.js src/fee.js test/fee.test.js\ngit commit -qm \"feat(fee): calculate the fee for one day\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\ncat >> te"
+ },
+ {
+  "at": 67999,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(fee): cap stays across midnight per day and discount members\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\ngit status --short; git log --stat --format='%h %s%n%(trailers)'"
+ }
+]

@@ -1,0 +1,41 @@
+{
+  "id": "fee-current-r1",
+  "task": "fee",
+  "arm": "current",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 70791,
+  "durationMs": 67800,
+  "apiMs": 51284,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.29286260000000003,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 17569,
+    "cacheRead": 98813,
+    "output": 6625
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 17569,
+      "cacheRead": 98813,
+      "output": 6625,
+      "usd": 0.29286260000000003
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(fee): cap stays across midnight per day and discount members",
+    "feat(fee): calculate the fee for one day",
+    "docs(fee): add the Testing section to the spec"
+  ]
+}

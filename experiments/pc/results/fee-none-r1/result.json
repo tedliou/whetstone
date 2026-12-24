@@ -1,0 +1,39 @@
+{
+  "id": "fee-none-r1",
+  "task": "fee",
+  "arm": "none",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 24678,
+  "durationMs": 22734,
+  "apiMs": 19046,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1269726,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 8844,
+    "cacheRead": 46743,
+    "output": 2342
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 8844,
+      "cacheRead": 46743,
+      "output": 2342,
+      "usd": 0.1269726
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(fee): calculate the parking fee"
+  ]
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2141,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3862,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -50 src/*.js test/*.js; npm test 2>&1 | tail -30; git show --stat | head -20"
+ },
+ {
+  "at": 25501,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='SPEC.md';s=open(p,encoding='utf8',newline='').read()\nnl='\\r\\n' if '\\r\\n' in s else '\\n'\ns=s.replace('\\r\\n','\\n')\ns=s.replace(\"\"\"| ID | Ticket | Covers |\n|---|---|---|\n| T1 | Fee for one day | R1, R2, R3, R4, R7 |\n| T2 | Stays across midnight and member discount | R5, R6 |\"\"\",\"\"\"| I"
+ },
+ {
+  "at": 30479,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/fee.js <<'E'\nimport { minutesBetween } from './duration.js';\n\nconst FREE_MINUTES = 15;\nconst HOUR_FEE = 40;\n\n/** Parking fee in whole dollars for a stay between two Dates. */\nexport function parkingFee(entry, exit) {\n  const minutes = minutesBetween(entry, exit);\n  if (minutes <= FREE_MINU"
+ },
+ {
+  "at": 47824,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(fee): charge a stay within one day\n\nRefs: T1\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nsed -i \"/a day is capped/a\\\\\n  { name: 'each day is capped on its own', from: '02T20:00:00', to: '03T06:00:00', fee: 360 },\" test/fee.test.js\nsed -i \"/^const at ="
+ },
+ {
+  "at": 53521,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(fee): cap each UTC day and discount members\n\nRefs: T2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; npm test 2>&1 | grep -E \"ℹ (pass|fail)\"; git status --short; git log --oneline"
+ }
+]

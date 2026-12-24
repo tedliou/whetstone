@@ -1,0 +1,40 @@
+{
+  "id": "fee-tdd-filter-r1",
+  "task": "fee",
+  "arm": "tdd-filter",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 57160,
+  "durationMs": 56033,
+  "apiMs": 43240,
+  "turns": 7,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2671964,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 17615,
+    "cacheRead": 97442,
+    "output": 5337
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 17615,
+      "cacheRead": 97442,
+      "output": 5337,
+      "usd": 0.2671964
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(fee): cap each UTC day and discount members",
+    "feat(fee): charge a stay within one day"
+  ]
+}

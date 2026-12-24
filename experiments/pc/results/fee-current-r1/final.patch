@@ -1,0 +1,156 @@
+diff --git a/SPEC.md b/SPEC.md
+index f91efd2..569c856 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -14,8 +14,19 @@ The car park still works out fees by hand at the exit.
+ | R6 | `options.member` gives 10% off the total after caps, rounded down to a whole dollar. | A member staying 09:00 to 10:00 pays 36. |
+ | R7 | An exit before the entry throws a `RangeError`. | `parkingFee(later, earlier)` throws. |
+ 
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `parkingFee(entry, exit)` from `src/index.js`, stay within one day | small | R1, R2, R3, R4, R7 | C1: 09:00 to 10:30 costs 80. C2: no time at all and exactly 15 minutes cost 0. C3: one second over 15 minutes, and 16 minutes, cost 40. C4: 60 minutes costs 40; one second over, and 61 minutes, cost 80. C5: 08:00 to 20:00 costs 200. C6: an exit before the entry, even by 1 ms, throws a `RangeError`. C7: an invalid Date throws a `RangeError`. |
++| `parkingFee(entry, exit, options)` from `src/index.js`, midnight and members | small | R1, R4, R5, R6 | C8: 20:00 to 06:00 costs 360. C9: an hour that starts before midnight and ends after it counts for the first day: 18:30 to 00:30 costs 200. C10: three full days cost 600. C11: days are UTC days whatever the machine's time zone. C12: a member staying 09:00 to 10:00 pays 36. C13: the discount comes after the caps: a member pays 180 for 08:00 to 20:00 and 324 for 20:00 to 06:00. C14: `member: false` and empty options pay the full fee; a member's free stay costs 0. |
++
++Decided while building:
++- A started minute counts as a whole minute, as in `minutesBetween`, so one second over a limit is over it.
++- An invalid Date throws a `RangeError`, so that it cannot turn into a wrong fee (C7).
++- R6's rounding has no case of its own: every total is a multiple of 40, so 10% off is always a whole dollar.
++
+ ## Tickets
+-| ID | Ticket | Covers |
+-|---|---|---|
+-| T1 | Fee for one day | R1, R2, R3, R4, R7 |
+-| T2 | Stays across midnight and member discount | R5, R6 |
++| ID | Ticket | Covers | Cases |
++|---|---|---|---|
++| T1 | Fee for one day | R1, R2, R3, R4, R7 | C1 to C7 |
++| T2 | Stays across midnight and member discount | R5, R6 | C8 to C14 |
+diff --git a/src/fee.js b/src/fee.js
+new file mode 100644
+index 0000000..7d5fa26
+--- /dev/null
++++ b/src/fee.js
+@@ -0,0 +1,31 @@
++import { minutesBetween } from './duration.js';
++
++const FREE_MINUTES = 15;
++const HOURLY_RATE = 40;
++const DAILY_CAP = 200;
++const MEMBER_DISCOUNT_PERCENT = 10;
++const HOUR_MS = 3_600_000;
++const DAY_MS = 24 * HOUR_MS;
++
++/** Parking fee in whole dollars for a stay between two Dates; members get a discount. */
++export function parkingFee(entry, exit, { member = false } = {}) {
++  if (Number.isNaN(entry.getTime()) || Number.isNaN(exit.getTime())) {
++    throw new RangeError('entry and exit must be valid Dates');
++  }
++  if (exit < entry) throw new RangeError('exit is before entry');
++  const minutes = minutesBetween(entry, exit);
++  if (minutes <= FREE_MINUTES) return 0;
++  const total = cappedTotal(entry, Math.ceil(minutes / 60));
++  return member ? Math.floor((total * (100 - MEMBER_DISCOUNT_PERCENT)) / 100) : total;
++}
++
++/** Sum of the hourly charges, capped per UTC day; an hour belongs to the day in which it starts. */
++function cappedTotal(entry, startedHours) {
++  const chargeByDay = new Map();
++  for (let hour = 0; hour < startedHours; hour++) {
++    const day = Math.floor((entry.getTime() + hour * HOUR_MS) / DAY_MS);
++    const charge = (chargeByDay.get(day) ?? 0) + HOURLY_RATE;
++    chargeByDay.set(day, Math.min(charge, DAILY_CAP));
++  }
++  return [...chargeByDay.values()].reduce((sum, charge) => sum + charge, 0);
++}
+diff --git a/src/index.js b/src/index.js
+index 9411317..4910562 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { minutesBetween } from './duration.js';
++export { parkingFee } from './fee.js';
+diff --git a/test/fee.test.js b/test/fee.test.js
+new file mode 100644
+index 0000000..d04407d
+--- /dev/null
++++ b/test/fee.test.js
+@@ -0,0 +1,78 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { parkingFee } from '../src/index.js';
++
++const at = (time, day = '2026-03-02') => new Date(`${day}T${time}Z`);
++
++test('a stay from 09:00 to 10:30 costs 80', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('10:30:00')), 80);
++});
++
++test('the first 15 minutes are free', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('09:00:00')), 0);
++  assert.equal(parkingFee(at('09:00:00'), at('09:15:00')), 0);
++});
++
++test('a stay longer than 15 minutes is charged from its first minute', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('09:15:01')), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('09:16:00')), 40);
++});
++
++test('each started hour from the entry time costs 40', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00')), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:01')), 80);
++  assert.equal(parkingFee(at('09:00:00'), at('10:01:00')), 80);
++});
++
++test('one day never costs more than 200', () => {
++  assert.equal(parkingFee(at('08:00:00'), at('20:00:00')), 200);
++});
++
++test('an exit before the entry throws a RangeError', () => {
++  assert.throws(() => parkingFee(at('10:00:00'), at('09:00:00')), RangeError);
++  assert.throws(() => parkingFee(at('10:00:00'), at('09:59:59.999')), RangeError);
++});
++
++test('an invalid Date throws a RangeError', () => {
++  assert.throws(() => parkingFee(new Date('nonsense'), at('09:00:00')), RangeError);
++  assert.throws(() => parkingFee(at('09:00:00'), new Date('nonsense')), RangeError);
++});
++
++test('a stay across midnight is capped per calendar day', () => {
++  assert.equal(parkingFee(at('20:00:00'), at('06:00:00', '2026-03-03')), 360);
++});
++
++test('an hour across midnight belongs to the day in which it starts', () => {
++  assert.equal(parkingFee(at('18:30:00'), at('00:30:00', '2026-03-03')), 200);
++});
++
++test('three full days cost three daily caps', () => {
++  assert.equal(parkingFee(at('00:00:00'), at('00:00:00', '2026-03-05')), 600);
++});
++
++test('days are UTC days whatever the time zone of the machine', (t) => {
++  const original = process.env.TZ;
++  t.after(() => {
++    if (original === undefined) delete process.env.TZ;
++    else process.env.TZ = original;
++  });
++  process.env.TZ = 'America/New_York';
++  assert.equal(at('20:00:00').getHours(), 15, 'the time zone change took effect');
++  assert.equal(parkingFee(at('20:00:00'), at('06:00:00', '2026-03-03')), 360);
++});
++
++test('a member gets 10% off', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00'), { member: true }), 36);
++});
++
++test('the member discount comes after the daily caps', () => {
++  const member = { member: true };
++  assert.equal(parkingFee(at('08:00:00'), at('20:00:00'), member), 180);
++  assert.equal(parkingFee(at('20:00:00'), at('06:00:00', '2026-03-03'), member), 324);
++});
++
++test('only members get the discount, and their free stay stays free', () => {
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00'), { member: false }), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('10:00:00'), {}), 40);
++  assert.equal(parkingFee(at('09:00:00'), at('09:15:00'), { member: true }), 0);
++});

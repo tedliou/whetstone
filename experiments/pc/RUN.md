@@ -5,7 +5,7 @@
 ## 內容
 
 - 五組：`current`（現行版的實作規則）、`lean`（精簡版）、`minimal`（只留目標與必要界線，兩段話）、`none`（不給規則）、`tdd-filter`（現行版加上「哪些不值得測」）。
-- 六題各跑五組，另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。另有一串 `desk`：同一個專案連續做五份 spec，每份都是新的 session，看測試累積後的影響（四組各五步）。一輪共 52 次，預設跑 6 輪。
+- 九題各跑五組（`cache`、`undo`、`cron` 較難，用來分辨正確率，2026-12-25 02:15 補上），另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。另有一串 `desk`：同一個專案連續做五份 spec，每份都是新的 session，看測試累積後的影響（四組各五步）。一輪共 67 次，預設跑 6 輪。
 - 順序：一題的所有組別同時開跑，算一個區塊。任何一個區塊結束後停下，資料都能比較。
 - 模型 opus、effort medium，與 repo 的 `.claude/settings.json` 相同。
 
@@ -50,3 +50,17 @@ done; echo "ended with $code"
 ## 不要推的東西
 
 `lab/raw/` 是完整對話紀錄，只留在電腦上。這個 repo 是公開的：不要推用量百分比、帳號資訊與本機路徑。結果檔已濾掉路徑，推之前仍請用 `grep -ri "users" experiments/pc/results` 看一眼。
+
+## 第二部分：整段流程，新舊版各三次
+
+`run.mjs` 的計畫至少跑完第 2 輪之後再做這部分，做完再接著跑剩下的輪次。它量的是從 specify 到 PR 轉成 ready 的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
+
+```bash
+cd /e/whetstone-lab
+[ -d whetstone-old ] || { git clone -q https://github.com/tedliou/whetstone whetstone-old && git -C whetstone-old checkout -q db8da74; }
+[ -d whetstone-new ] || git clone -q -b claude/whetstone-lean-workflow https://github.com/tedliou/whetstone whetstone-new
+cd whetstone && git pull --no-rebase
+node experiments/lean-workflow/flow.mjs --work /e/whetstone-lab/lab --out experiments/pc/flow --old /e/whetstone-lab/whetstone-old --new /e/whetstone-lab/whetstone-new
+```
+
+推 `experiments/pc/flow` 之前同樣檢查路徑與帳號。`whetstone-new` 開跑後就不要再 pull，三輪要用同一版；請在 notes.md 記下它的 commit。`gh` 沒登入、sandbox 進不去，或有步驟被 auto 模式擋下時，記錄原因後跳過這部分，不用改權限。

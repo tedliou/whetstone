@@ -3,10 +3,8 @@
 # spec, then the notes deliver adds after a "<!-- whetstone:notes -->" line.
 #
 # Usage (markdown arrives on stdin where noted):
-#   pr.ps1 open <branch> <base> [proposal]
-#                                  spec on stdin; empty commit on origin/<base>, push, draft PR;
-#                                  "proposal" adds the label that holds it out of the queue
-#   pr.ps1 queue                   open draft spec PRs without the proposal label, oldest first
+#   pr.ps1 open <branch> <base>    spec on stdin; empty commit on origin/<base>, push, draft PR
+#   pr.ps1 queue                   open draft spec PRs, oldest first
 #   pr.ps1 view <branch|number>    prints the PR line, then the spec
 #   pr.ps1 edit <number>           spec on stdin; replaces the spec, keeps the notes
 #   pr.ps1 notes <number>          notes on stdin; replaces the notes, keeps the spec
@@ -35,8 +33,6 @@ $arg3 = ''
 if ($args.Count -gt 0) { $cmd = [string]$args[0] }
 if ($args.Count -gt 1) { $arg = [string]$args[1] }
 if ($args.Count -gt 2) { $arg3 = [string]$args[2] }
-$arg4 = ''
-if ($args.Count -gt 3) { $arg4 = [string]$args[3] }
 
 function Exit-WithError([string]$Message) {
     Write-Output "error`t$Message"
@@ -142,14 +138,10 @@ switch ($cmd) {
     'open' {
         $branch = $arg
         $base = $arg3
-        $label = $arg4
-        if (-not $branch -or -not $base) { Exit-WithError 'usage: pr open <branch> <base> [proposal], with the spec on stdin' }
-        if ($label -and $label -ne 'proposal') { Exit-WithError 'the only label pr open adds is proposal' }
+        if (-not $branch -or -not $base) { Exit-WithError 'usage: pr open <branch> <base>, with the spec on stdin' }
         $spec = Split-Spec (Read-Stdin)
         if ($offline) {
-            $l = '-'
-            if ($label) { $l = $label }
-            Write-Output "would`topen`t$branch`t$base`t$l`t$($spec.Title)"
+            Write-Output "would`topen`t$branch`t$base`t$($spec.Title)"
             Write-Output 'body'
             foreach ($l in $spec.Body) { Write-Output $l }
             exit 0
@@ -166,19 +158,13 @@ switch ($cmd) {
         $num = (($spec.Body -join "`n") + "`n") | gh api "repos/{owner}/{repo}/pulls" -f "title=$($spec.Title)" -f "head=$branch" -f "base=$base" -F draft=true -F 'body=@-' --jq .number 2>&1
         if ($LASTEXITCODE -ne 0) { Exit-WithError "creating the PR failed: $(Join-Line $num)" }
         $num = ([string]$num).Trim()
-        if ($label) {
-            $out = gh api "repos/{owner}/{repo}/issues/$num/labels" -f "labels[]=$label" 2>&1
-            if ($LASTEXITCODE -ne 0) { Exit-WithError "PR $num opened, but adding the $label label failed: $(Join-Line $out)" }
-        }
         Write-Output (Get-PrLine $num)
     }
     'queue' {
         if ($offline) { Write-Output "would`tqueue"; exit 0 }
-        # A spec PR is a draft whose body has a Tickets section; the proposal label holds it back.
+        # A spec PR is a draft whose body has a Tickets section.
         $nums = @(gh api "repos/{owner}/{repo}/pulls?state=open&per_page=100" --jq '.[] | select(.draft) | .number' 2>$null | ForEach-Object { [int]$_ } | Sort-Object)
         foreach ($n in $nums) {
-            $labels = @(gh api "repos/{owner}/{repo}/issues/$n/labels" --jq '.[].name' 2>$null)
-            if ($labels -contains 'proposal') { continue }
             $body = Get-Body ([string]$n)
             if (-not ($body | Where-Object { $_ -cmatch '^## Tickets' })) { continue }
             Write-Output (Get-PrLine ([string]$n))

@@ -1,6 +1,6 @@
 // The order of the runs. A block is one task with every arm, started together, so
 // stopping after any block leaves comparable data.
-export const ARMS = ['current', 'lean', 'none', 'tdd-filter'];
+export const ARMS = ['current', 'lean', 'none', 'minimal', 'tdd-filter'];
 const TASKS = ['fee', 'inbox', 'range', 'money', 'retry', 'setting'];
 
 export function* blocks(rounds) {

@@ -4,8 +4,8 @@
 
 ## 內容
 
-- 四組：`current`（現行版的實作規則）、`lean`（精簡版）、`none`（不給規則）、`tdd-filter`（現行版加上「哪些不值得測」）。
-- 六題各跑四組，另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。一輪 26 次，預設跑 6 輪。
+- 五組：`current`（現行版的實作規則）、`lean`（精簡版）、`minimal`（只留目標與必要界線，兩段話）、`none`（不給規則）、`tdd-filter`（現行版加上「哪些不值得測」）。
+- 六題各跑五組，另有一題 `board` 比較單一 agent（`lean`）與平行 agent（`parallel`）。一輪 32 次，預設跑 6 輪。
 - 順序：一題的所有組別同時開跑，算一個區塊。任何一個區塊結束後停下，資料都能比較。
 - 模型 opus、effort medium，與 repo 的 `.claude/settings.json` 相同。
 
@@ -19,13 +19,13 @@ cd /e/whetstone-lab
 cd whetstone && git pull --no-rebase
 ```
 
-先跑一個區塊確認能動（四次）：
+先跑一個區塊確認能動（五次）：
 
 ```bash
 node experiments/lean-workflow/run.mjs --work /e/whetstone-lab/lab --out experiments/pc/results --one setting
 ```
 
-檢查 `experiments/pc/results/setting-*-r1/result.json`：四份都在、`isError` 是 false、`skillsLoaded` 與 `mcpServers` 是 0 或 null、`permissionDenials` 是 0。都對就跑完整計畫，每個區塊推一次：
+檢查 `experiments/pc/results/setting-*-r1/result.json`：五份都在、`isError` 是 false、`skillsLoaded` 與 `mcpServers` 是 0 或 null、`permissionDenials` 是 0。都對就跑完整計畫，每個區塊推一次：
 
 ```bash
 while true; do

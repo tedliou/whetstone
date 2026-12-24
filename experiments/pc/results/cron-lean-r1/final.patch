@@ -1,0 +1,224 @@
+diff --git a/src/expression.js b/src/expression.js
+new file mode 100644
+index 0000000..45baea7
+--- /dev/null
++++ b/src/expression.js
+@@ -0,0 +1,54 @@
++const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
++const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
++
++const FIELDS = [
++  { name: 'minute', min: 0, max: 59 },
++  { name: 'hour', min: 0, max: 23 },
++  { name: 'day of month', min: 1, max: 31 },
++  { name: 'month', min: 1, max: 12, words: MONTHS },
++  { name: 'weekday', min: 0, max: 7, words: WEEKDAYS },
++];
++
++function parseValue(text, { name, min, max, words = [] }) {
++  const word = words.indexOf(text.toLowerCase());
++  if (word >= 0) return min + word;
++  if (!/^\d+$/.test(text)) throw new Error(`${name}: cannot read "${text}"`);
++  const value = Number(text);
++  if (value < min || value > max) throw new Error(`${name}: ${text} is not in ${min}-${max}`);
++  return value;
++}
++
++/** The set of values that a field such as `1-5,10` stands for. */
++function parseField(text, field) {
++  const values = new Set();
++  for (const item of text.split(',')) {
++    const [, range, stepText] = /^([^/]*)(?:\/(\d+))?$/.exec(item) ?? [];
++    const ends = range === '*' ? [field.min, field.max] : range?.split('-').map((end) => parseValue(end, field));
++    if (!ends || ends.length > 2 || (stepText && ends.length === 1)) {
++      throw new Error(`${field.name}: cannot read "${item}"`);
++    }
++    const [from, to = from] = ends;
++    const step = Number(stepText ?? 1);
++    if (from > to) throw new Error(`${field.name}: the range "${item}" runs backwards`);
++    if (step === 0) throw new Error(`${field.name}: the step in "${item}" is 0`);
++    for (let value = from; value <= to; value += step) values.add(value);
++  }
++  return values;
++}
++
++/** Reads a cron expression: a set of values per field, and the facts that depend on how a field is written. */
++export function parseExpression(expression) {
++  const texts = expression.trim().split(/\s+/);
++  if (texts.length !== FIELDS.length) {
++    throw new Error(`expected 5 fields (${FIELDS.map((f) => f.name).join(', ')}), got "${expression}"`);
++  }
++  const [minutes, hours, days, months, weekdays] = texts.map((text, i) => parseField(text, FIELDS[i]));
++  if (weekdays.has(7)) weekdays.add(0);
++  return {
++    minutes, hours, days, months, weekdays,
++    /** The hour has `*` or a step, so the job follows elapsed time when the clocks change. */
++    repeatsHourly: /[*/]/.test(texts[1]),
++    /** Neither day field is `*`, so a day has to match only one of them. */
++    eitherDay: texts[2] !== '*' && texts[4] !== '*',
++  };
++}
+diff --git a/src/index.js b/src/index.js
+index 82a52d6..33bc427 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { wallClock } from './zone.js';
++export { nextRun } from './next-run.js';
+diff --git a/src/next-run.js b/src/next-run.js
+new file mode 100644
+index 0000000..52ba8ae
+--- /dev/null
++++ b/src/next-run.js
+@@ -0,0 +1,79 @@
++import { parseExpression } from './expression.js';
++import { wallClock } from './zone.js';
++
++const SECOND = 1000;
++const MINUTE = 60 * SECOND;
++const HOUR = 60 * MINUTE;
++const DAY = 24 * HOUR;
++const YEARS_AHEAD = 5;
++
++// A "wall" below is a wall clock time written as the milliseconds it would have in UTC.
++
++/** How far the wall clock is ahead of UTC at an instant that is a whole second. */
++function offsetAt(time, timeZone) {
++  const at = wallClock(new Date(time), timeZone);
++  return Date.UTC(at.year, at.month - 1, at.day, at.hour, at.minute, at.second) - time;
++}
++
++/** The first instant in (start, end] that has another offset than `start`. */
++function findClockChange(start, end, offset, timeZone) {
++  let before = start;
++  let changed = end;
++  while (changed - before > SECOND) {
++    const middle = before + Math.floor((changed - before) / 2 / SECOND) * SECOND;
++    if (offsetAt(middle, timeZone) === offset) before = middle;
++    else changed = middle;
++  }
++  return changed;
++}
++
++function matchesDay(schedule, date) {
++  if (!schedule.months.has(date.getUTCMonth() + 1)) return false;
++  const day = schedule.days.has(date.getUTCDate());
++  const weekday = schedule.weekdays.has(date.getUTCDay());
++  return schedule.eitherDay ? day || weekday : day && weekday;
++}
++
++/** The first wall in [from, end) that the schedule matches, or null. */
++function findWall(schedule, from, end) {
++  let wall = Math.ceil(from / MINUTE) * MINUTE;
++  while (wall < end) {
++    const date = new Date(wall);
++    if (!matchesDay(schedule, date)) wall = (Math.floor(wall / DAY) + 1) * DAY;
++    else if (!schedule.hours.has(date.getUTCHours())) wall = (Math.floor(wall / HOUR) + 1) * HOUR;
++    else if (!schedule.minutes.has(date.getUTCMinutes())) wall += MINUTE;
++    else return wall;
++  }
++  return null;
++}
++
++/** The first Date later than `after` at which the job runs, or null when there is none in the next 5 years. */
++export function nextRun(expression, after, timeZone) {
++  const schedule = parseExpression(expression);
++  const limit = new Date(after);
++  limit.setUTCFullYear(limit.getUTCFullYear() + YEARS_AHEAD);
++
++  // Go through time in stretches of at most a day in which the offset stays the same. Start a day
++  // early, to know which wall times have already happened if the clocks went back just before `after`.
++  let start = Math.floor(after.getTime() / MINUTE) * MINUTE - DAY;
++  let offset = offsetAt(start, timeZone);
++  let wallsPassed = -Infinity;
++  while (start <= limit.getTime()) {
++    let end = start + DAY;
++    let nextOffset = offsetAt(end, timeZone);
++    if (nextOffset !== offset) {
++      end = findClockChange(start, end, offset, timeZone);
++      nextOffset = offsetAt(end, timeZone);
++    }
++
++    let from = Math.max(start, after.getTime() + 1) + offset;
++    if (!schedule.repeatsHourly) from = Math.max(from, wallsPassed);
++    const wall = findWall(schedule, from, end + offset);
++    if (wall !== null) return wall - offset <= limit.getTime() ? new Date(wall - offset) : null;
++
++    wallsPassed = Math.max(wallsPassed, end + offset);
++    start = end;
++    offset = nextOffset;
++  }
++  return null;
++}
+diff --git a/test/next-run.test.js b/test/next-run.test.js
+new file mode 100644
+index 0000000..43814f8
+--- /dev/null
++++ b/test/next-run.test.js
+@@ -0,0 +1,66 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { nextRun } from '../src/index.js';
++
++/** The next runs after an instant, as ISO strings without the seconds, which must be 0. */
++function runs(expression, after, timeZone, count) {
++  const found = [];
++  let at = new Date(after);
++  while (found.length < count) {
++    at = nextRun(expression, at, timeZone);
++    if (!at) return [...found, null];
++    found.push(at.toISOString().replace(':00.000Z', ''));
++  }
++  return found;
++}
++
++const cases = [
++  // Later than `after`, on the wall clock of the zone
++  ['0 9 * * *', '2026-01-05T08:59:59.999Z', 'UTC', ['2026-01-05T09:00', '2026-01-06T09:00']],
++  ['0 9 * * *', '2026-01-05T09:00:00.001Z', 'UTC', ['2026-01-06T09:00']],
++  ['0 9 1 * *', '2026-01-05T00:00:00Z', 'Asia/Kolkata', ['2026-02-01T03:30']],
++  // Lists, ranges, steps and names
++  ['*/15 8-10 * jan,JUL Mon-fri', '2026-01-30T10:30:00Z', 'UTC', ['2026-01-30T10:45', '2026-07-01T08:00']],
++  ['5,10-20/5 0 1 1 *', '2026-01-01T00:00:00Z', 'UTC',
++    ['2026-01-01T00:05', '2026-01-01T00:10', '2026-01-01T00:15', '2026-01-01T00:20', '2027-01-01T00:05']],
++  ['0 0 * * 6-7', '2026-01-05T00:00:00Z', 'UTC', ['2026-01-10T00:00', '2026-01-11T00:00', '2026-01-17T00:00']],
++  ['0 0 * * 0', '2026-01-05T00:00:00Z', 'UTC', ['2026-01-11T00:00']],
++  // Day of month and weekday
++  ['0 0 13 * 5', '2026-01-08T00:00:00Z', 'UTC', ['2026-01-09T00:00', '2026-01-13T00:00', '2026-01-16T00:00']],
++  ['0 0 13 * *', '2026-01-08T00:00:00Z', 'UTC', ['2026-01-13T00:00', '2026-02-13T00:00']],
++  // Clocks go forward
++  ['30 2 * * *', '2026-03-28T00:00:00Z', 'Europe/Berlin', ['2026-03-28T01:30', '2026-03-30T00:30']],
++  ['30 * * * *', '2026-03-29T00:00:00Z', 'Europe/Berlin', ['2026-03-29T00:30', '2026-03-29T01:30']],
++  ['30 2-23/2 * * *', '2026-03-29T00:00:00Z', 'Europe/Berlin', ['2026-03-29T02:30']],
++  // Clocks go back
++  ['30 2 * * *', '2026-10-24T12:00:00Z', 'Europe/Berlin', ['2026-10-25T00:30', '2026-10-26T01:30']],
++  ['30 2 * * *', '2026-10-25T01:10:00Z', 'Europe/Berlin', ['2026-10-26T01:30']],
++  ['0,30 2,3 * * *', '2026-10-25T00:30:00Z', 'Europe/Berlin', ['2026-10-25T02:00']],
++  ['30 * * * *', '2026-10-25T00:00:00Z', 'Europe/Berlin', ['2026-10-25T00:30', '2026-10-25T01:30', '2026-10-25T02:30']],
++  ['30 */2 * * *', '2026-10-25T00:00:00Z', 'Europe/Berlin', ['2026-10-25T00:30', '2026-10-25T01:30', '2026-10-25T03:30']],
++  // The 5 year limit
++  ['0 0 29 2 *', '2026-01-01T00:00:00Z', 'Europe/Berlin', ['2028-02-28T23:00']],
++  ['0 0 29 2 *', '2096-03-01T00:00:00Z', 'UTC', [null]],
++  ['0 0 31 2 *', '2026-01-01T00:00:00Z', 'Europe/Berlin', [null]],
++];
++
++for (const [expression, after, timeZone, expected] of cases) {
++  test(`${expression} after ${after} in ${timeZone}`, () => {
++    assert.deepEqual(runs(expression, after, timeZone, expected.length), expected);
++  });
++}
++
++test('an expression that cannot be read is an error that names the field', () => {
++  const invalid = [
++    ['* * * *', /fields/], ['* * * * * *', /fields/], ['', /fields/],
++    ['61 * * * *', /^minute/], ['* 24 * * *', /^hour/], ['* * 0 * *', /^day of month/],
++    ['* * * 13 *', /^month/], ['* * * * 8', /^weekday/],
++    ['30-10 * * * *', /^minute/], ['*/0 * * * *', /^minute/], ['5/10 * * * *', /^minute/],
++    ['1,,2 * * * *', /^minute/], ['1-2-3 * * * *', /^minute/], ['-1 * * * *', /^minute/],
++    ['*/ * * * *', /^minute/], ['*/5/5 * * * *', /^minute/], ['1.5 * * * *', /^minute/],
++    ['* * * mon *', /^month/], ['* * * * jan', /^weekday/],
++  ];
++  for (const [expression, message] of invalid) {
++    assert.throws(() => nextRun(expression, new Date(0), 'UTC'), { message }, expression);
++  }
++});

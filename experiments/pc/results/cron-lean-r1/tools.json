@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3590,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4886,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; node -v"
+ },
+ {
+  "at": 63781,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/expression.js <<'E'\nconst MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];\nconst WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];\n\nconst FIELDS = [\n  { name: 'minute', min: 0, max: 59 },\n  { name: 'hour', min: 0, max: 23 },\n  { nam"
+ },
+ {
+  "at": 68664,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(cron): find the next time a job runs\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

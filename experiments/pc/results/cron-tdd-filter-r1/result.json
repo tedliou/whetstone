@@ -1,0 +1,42 @@
+{
+  "id": "cron-tdd-filter-r1",
+  "task": "cron",
+  "arm": "tdd-filter",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 138960,
+  "durationMs": 137764,
+  "apiMs": 124526,
+  "turns": 10,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.6146886,
+  "tokens": {
+    "input": 16,
+    "cacheWrite": 30862,
+    "cacheRead": 182443,
+    "output": 16562
+  },
+  "perModel": [
+    {
+      "input": 16,
+      "cacheWrite": 30862,
+      "cacheRead": 182443,
+      "output": 16562,
+      "usd": 0.6146886
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cron): find the next time a job runs",
+    "feat(cron): read a cron expression",
+    "docs(cron): add the Testing section to the spec"
+  ]
+}

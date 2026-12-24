@@ -1,0 +1,121 @@
+diff --git a/SPEC.md b/SPEC.md
+index 352c5bf..cc9127d 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,9 @@ Long lines run off the screen, and some users find the lines too tight.
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Line height and word wrap | R1, R2 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `toCss(loadSettings(json))` | small | R1, R2 | C1: nothing saved gives line height 1.5 (T1). C2: a saved line height is used (T1). C3: nothing saved wraps long lines (T1). C4: saved `wordWrap: false` does not wrap (T1). |
++| `renderPanel(loadSettings(json))` | small | R1, R2 | C5: "Line height" is a number input that accepts decimals (T1). C6: "Wrap long lines" is a checked checkbox when on (T1). C7: the checkbox is not checked when off (T1). |
+diff --git a/src/css.js b/src/css.js
+index 5b8ad62..1f44ba2 100644
+--- a/src/css.js
++++ b/src/css.js
+@@ -1,3 +1,9 @@
+ export function toCss(settings) {
+-  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; }`;
++  const declarations = [
++    `font-size: ${settings.fontSize}px;`,
++    `tab-size: ${settings.tabSize};`,
++    `line-height: ${settings.lineHeight};`,
++    `white-space: ${settings.wordWrap ? 'pre-wrap' : 'pre'};`,
++  ];
++  return `.editor { ${declarations.join(' ')} }`;
+ }
+diff --git a/src/defaults.js b/src/defaults.js
+index 5869719..cbefa3f 100644
+--- a/src/defaults.js
++++ b/src/defaults.js
+@@ -1,4 +1,6 @@
+ export const defaults = {
+   fontSize: 14,
+   tabSize: 2,
++  lineHeight: 1.5,
++  wordWrap: true,
+ };
+diff --git a/src/panel.js b/src/panel.js
+index b458b5b..e0f7171 100644
+--- a/src/panel.js
++++ b/src/panel.js
+@@ -1,8 +1,16 @@
+ const FIELDS = [
+   { key: 'fontSize', label: 'Font size', type: 'number' },
+   { key: 'tabSize', label: 'Tab size', type: 'number' },
++  { key: 'lineHeight', label: 'Line height', type: 'number', step: 0.1 },
++  { key: 'wordWrap', label: 'Wrap long lines', type: 'checkbox' },
+ ];
+ 
++function stateAttributes(field, value) {
++  if (field.type === 'checkbox') return value ? ' checked' : '';
++  const step = field.step ? ` step="${field.step}"` : '';
++  return ` value="${value}"${step}`;
++}
++
+ export function renderPanel(settings) {
+-  return FIELDS.map((f) => `<label>${f.label}<input name="${f.key}" type="${f.type}" value="${settings[f.key]}"></label>`).join('\n');
++  return FIELDS.map((f) => `<label>${f.label}<input name="${f.key}" type="${f.type}"${stateAttributes(f, settings[f.key])}></label>`).join('\n');
+ }
+diff --git a/test/css.test.js b/test/css.test.js
+new file mode 100644
+index 0000000..686c6ea
+--- /dev/null
++++ b/test/css.test.js
+@@ -0,0 +1,19 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { loadSettings, toCss } from '../src/index.js';
++
++test('line height is 1.5 when nothing is saved', () => {
++  assert.match(toCss(loadSettings('')), /line-height: 1\.5;/);
++});
++
++test('a saved line height is used', () => {
++  assert.match(toCss(loadSettings('{"lineHeight":2}')), /line-height: 2;/);
++});
++
++test('long lines wrap when nothing is saved', () => {
++  assert.match(toCss(loadSettings('')), /white-space: pre-wrap;/);
++});
++
++test('long lines do not wrap when word wrap is saved as off', () => {
++  assert.match(toCss(loadSettings('{"wordWrap":false}')), /white-space: pre;/);
++});
+diff --git a/test/panel.test.js b/test/panel.test.js
+new file mode 100644
+index 0000000..e23b65e
+--- /dev/null
++++ b/test/panel.test.js
+@@ -0,0 +1,28 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { loadSettings, renderPanel } from '../src/index.js';
++
++function inputLabelled(label, json) {
++  const line = renderPanel(loadSettings(json)).split('\n').find((l) => l.includes(`<label>${label}<`));
++  assert.ok(line, `no field labelled "${label}"`);
++  return line;
++}
++
++test('line height is a number input that accepts decimals', () => {
++  const input = inputLabelled('Line height', '');
++  assert.match(input, / type="number"/);
++  assert.match(input, / value="1\.5"/);
++  assert.match(input, / step="0\.1"/);
++});
++
++test('the wrap long lines checkbox is checked when word wrap is on', () => {
++  const input = inputLabelled('Wrap long lines', '');
++  assert.match(input, / type="checkbox"/);
++  assert.match(input, / checked[ >]/);
++});
++
++test('the wrap long lines checkbox is not checked when word wrap is off', () => {
++  const input = inputLabelled('Wrap long lines', '{"wordWrap":false}');
++  assert.match(input, / type="checkbox"/);
++  assert.doesNotMatch(input, /checked/);
++});

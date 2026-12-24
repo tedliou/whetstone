@@ -1,0 +1,14 @@
+[
+ {
+  "at": 2157,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -e SPEC.md -e lock | head -40 | xargs tail -n +1"
+ },
+ {
+  "at": 13397,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/defaults.js <<'E'\nexport const defaults = {\n  fontSize: 14,\n  tabSize: 2,\n  lineHeight: 1.5,\n  wordWrap: true,\n};\nE\ncat > src/css.js <<'E'\nexport function toCss(settings) {\n  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';\n  return `.editor { font-size: ${settings.fontSize}px; t"
+ }
+]

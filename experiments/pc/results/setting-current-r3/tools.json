@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3931,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 5582,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -30; git log --stat | head -20; git config core.autocrlf"
+ },
+ {
+  "at": 16867,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `toCss(loadSettings(json))` | small | R1, R2 | C1: nothing saved gives line height 1.5 (T1). C2: a saved line height is used (T1). C3: nothing saved wraps long lines (T1). C4: saved `wordWrap: false` does not wrap "
+ },
+ {
+  "at": 30436,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"-- $1\"; npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|did not match'; }\nsed -i 's/  lineHeight: 1.5,/&\\n  wordWrap: true,/' src/defaults.js\nsed -i 's/line-height: ${settings.lineHeight};/& white-space: pre-wrap;/' src/css.js\nt C3green\ncat >> test/css.test.js <<'E'\n\ntest('long lines do not w"
+ },
+ {
+  "at": 39184,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/css.js src/defaults.js src/panel.js test/css.test.js test/panel.test.js && git commit -q -F - <<'E'\nfeat(settings): add line height and word wrap\n\nThe line height input steps by 0.1, because the browser default step of 1\nwould reject decimals such as 1.6.\n\nRefs: T1\nCo-Authored-By"
+ }
+]

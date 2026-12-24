@@ -1,0 +1,40 @@
+{
+  "id": "setting-trim-r3",
+  "task": "setting",
+  "arm": "trim",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 17189,
+  "durationMs": 15697,
+  "apiMs": 13355,
+  "turns": 3,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.10138839999999999,
+  "tokens": {
+    "input": 6,
+    "cacheWrite": 7887,
+    "cacheRead": 32042,
+    "output": 1593
+  },
+  "perModel": [
+    {
+      "input": 6,
+      "cacheWrite": 7887,
+      "cacheRead": 32042,
+      "output": 1593,
+      "usd": 0.10138839999999999
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(settings): add line height and word wrap"
+  ]
+}

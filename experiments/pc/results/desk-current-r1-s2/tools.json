@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2366,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* CLAUDE.md GLOSSARY.md 2>/dev/null; git log --stat | head -60"
+ },
+ {
+  "at": 4103,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git show 4beae1f:SPEC.md; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 25031,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderQueue(desk, now)` from `src/index.js` | small | R1, R2, R3, R4, R5 | C1 one open ticket, as the full line; C2 every priority in `PRIORITIES` has its label; C3 an hour or more left, rounded up to hours: 90 mi"
+ },
+ {
+  "at": 33602,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E \"^✖|^\\s*[+-] |^ℹ (pass|fail)\" | sort -u; }\ncat >> test/queue.test.js <<'E'\n\nconst assertState = (now, state) => assert.equal(renderQueue(urgent, at(now)), `#1 [Urgent] Login fails - ${state}`);\n\ntest('C3: an hour or more left shows in hours, rounded"
+ },
+ {
+  "at": 47290,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E \"^✖|^\\s*[+-] |^ℹ (pass|fail)\" | sort -u; }\ncat >> test/queue.test.js <<'E'\n\ntest('C8: nights and weekends count towards the time left', () => {\n  // Opened on Friday at 16:00, so due on Monday at 10:00.\n  const desk = deskWith(['Printer', 'urgent', "
+ },
+ {
+  "at": 55727,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/index.js src/queue.js test/queue.test.js && git commit -q -F - <<'E'\nfeat(list): show the queue as text\n\nAdd renderQueue: one line per open ticket, the one due first on top,\nwith the clock time left rounded up. Minutes that round up to sixty\nshow as \"1 h\", and line breaks in a su"
+ }
+]

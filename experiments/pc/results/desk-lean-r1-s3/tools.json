@@ -1,0 +1,20 @@
+[
+ {
+  "at": 1852,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -E 'SPEC.md|lock' | xargs tail -n +1"
+ },
+ {
+  "at": 33159,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\n/** The rows of a CSV text as { line, fields }, where line is the one the row starts on. Empty lines are left out. */\nexport function parseCsv(text) {\n  const rows = [];\n  let at = 0;\n  let line = 1;\n  while (at < text.length) {\n    const row = { line, fields: [] };\n    const "
+ },
+ {
+  "at": 37431,
+  "sub": false,
+  "name": "Bash",
+  "what": "git diff; git add -A && git commit -qm \"feat(import): open tickets from a CSV file\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --stat -1; ls .."
+ }
+]

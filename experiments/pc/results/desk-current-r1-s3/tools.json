@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2168,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -v -e SPEC.md -e lock); do echo \"=== $f\"; cat \"$f\"; done; git log --stat | head -80"
+ },
+ {
+  "at": 38452,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show 4beae1f:SPEC.md; echo ------; git show b5da240:SPEC.md; npm test 2>&1 | tail -12\ncat >> SPEC.md <<'EOF'\n\n## Decisions\n- Spaces around column names and priorities do not count, and a byte order mark at the start of the text is ignored.\n- Only a line without any characters is empty. `\"\"`, `,`"
+ },
+ {
+  "at": 50674,
+  "sub": false,
+  "name": "Bash",
+  "what": "run() { echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E \"^✖ C|^ℹ (pass|fail)|Error\" | sort -u; }\ncat > src/csv.js <<'EOF'\n/** Splits a CSV text into its fields, one array per row. */\nfunction parseRows(text) {\n  const rows = [];\n  let fields = [];\n  let field = '';\n  let fieldStart = 0;\n  "
+ },
+ {
+  "at": 67763,
+  "sub": false,
+  "name": "Bash",
+  "what": "run() { echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E \"^✖ C|^ℹ (pass|fail)|Error\" | sort -u; }\nsub() { python - \"$1\" \"$2\" <<'EOF'\nimport sys\np='src/csv.js'; s=open(p,encoding='utf-8',newline='').read()\na,b=sys.argv[1:]\nassert s.count(a)==1,a\nopen(p,'w',encoding='utf-8',newline='').write("
+ },
+ {
+  "at": 91414,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nrun() { echo \"== $1\"; node --test test/import.test.js 2>&1 | grep -E \"^✖ C|^ℹ (pass|fail)|Error\" | sort -u || true; }\nnpm test 2>&1 | grep -E \"^ℹ (pass|fail)\"\ngit add SPEC.md src/csv.js test/csv.test.js\ngit commit -q -F - <<'EOF'\nfeat(import): read ticket rows from CSV\n\nAdd readTicketRows: fi"
+ }
+]

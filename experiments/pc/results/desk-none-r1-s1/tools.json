@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2053,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat README.md CLAUDE.md package.json 2>/dev/null"
+ },
+ {
+  "at": 3360,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/desk.js src/index.js test/desk.test.js"
+ },
+ {
+  "at": 17749,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY_START = 9;\nconst DAY_END = 17;\n\n/** Working hours allowed per priority. */\nconst ALLOWED_HOURS = { urgent: 2, high: 8, normal: 24 };\n\n/** The moment the ticket's allowed working time (Mon-Fri, 09:00-17:00 UTC) is used up. */\nexport functi"
+ },
+ {
+  "at": 20327,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(sla): work out when a ticket is due\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2186,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; git log --stat --format='%h %s%n%b' -15; ls -a"
+ },
+ {
+  "at": 2389,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | grep -vE 'SPEC.md|lock' | while read f; do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 12395,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show 0486bef:SPEC.md; echo =======; git show b5da240:SPEC.md; npm test 2>&1 | tail -12; file SPEC.md src/*.js; git config core.autocrlf"
+ },
+ {
+  "at": 31799,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Decisions\n- A holiday is a day in UTC, like the rest of the working time. One on a weekend changes nothing.\n- A desk without a `holidays` list has no holidays, so desks stored before this change keep working and `emptyDesk()` stays as it is.\n- The due day in `Waiting since` "
+ },
+ {
+  "at": 43607,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/sla.js'\ns=open(p,newline='').read()\ns=s.replace(\"\"\"getUTCDay());\n\n/** The moment the working time allowed for the ticket is used up. */\nexport function dueAt({ priority, openedAt }) {\"\"\",\"\"\"getUTCDay());\nconst dayOf = (time) => new Date(time).toISOString().slice(0, 10);\n\n/** Th"
+ },
+ {
+  "at": 52379,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { node --test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|^\\s+[+-] ' ; }\npython - <<'E'\np='src/queue.js'\ns=open(p,newline='').read()\ns=s.replace(\"renderState(ticket, now)\",\"renderState(ticket, now, desk)\").replace(\"isOverdue(ticket, now)\",\"isOverdue(ticket, now, desk)\").replace(\"dueAt(ticket) - now\",\"dueA"
+ },
+ {
+  "at": 65310,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { node --test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|^\\s+[+-] ' ; }\npython - <<'E'\ndef sub(p,rs):\n    s=open(p,newline='').read()\n    for a,b in rs:\n        assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)\n    open(p,'w',newline='').write(s)\ndef d(o,x,o2,): return (f\"assertDue(opened('{o}', 'urg"
+ },
+ {
+  "at": 76202,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { node --test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|^\\s+[+-] ' ; }\ngit add SPEC.md src test && git commit -q -F - <<'E'\nfeat(sla): skip holidays, count every hour for urgent\n\ndueAt and isOverdue take the desk and skip its holidays; urgent tickets\nare due two hours after opening, on any day. The queu"
+ }
+]

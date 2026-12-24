@@ -1,0 +1,14 @@
+[
+ {
+  "at": 2020,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30; git ls-files | grep -v -e SPEC -e lock | xargs tail -n +1 | head -c 60000"
+ },
+ {
+  "at": 19531,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst HOUR = 60 * MINUTE;\n\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\n/** The open tickets as text, one line each, the one due first on top. */\nexport function renderQueue(desk"
+ }
+]

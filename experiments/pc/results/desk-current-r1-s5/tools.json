@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2009,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -120; cat package.json *.toml CLAUDE.md GLOSSARY.md README.md 2>/dev/null"
+ },
+ {
+  "at": 4131,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -12; git show 9bc1977:SPEC.md; git status --short; file SPEC.md src/*"
+ },
+ {
+  "at": 24629,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log --oneline; git log -p --format='## %h %s' -- src/desk.js; git show 0486bef:SPEC.md | tail -20; git log -3 --format=%B 9bc1977"
+ },
+ {
+  "at": 35754,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Decisions\n- Hours run from 0 to 24, so a team can work until midnight with `close: 24`. Hours that are not whole, out of range, or not in order throw when a ticket is opened for the team or its due time is worked out. (Check: C27, C31)\n- Weekends and holidays are days in U"
+ },
+ {
+  "at": 49221,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\nimport re\np='src/desk.js';s=open(p,newline='').read()\ns=s.replace(\"{ subject, priority = 'normal' }, now\",\"{ subject, priority = 'normal', team = null }, now\")\ns=s.replace(\"const ticket = { id: desk.nextId, subject: text, priority, status: 'open', openedAt: now.toISOString(), closed"
+ },
+ {
+  "at": 74249,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/sla.test.js <<'EOF'\n\nconst withTeams = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 }, late: { open: 16, close: 24 } } };\nconst forTeam = (team, openedAt, priority) => ({ ...opened(openedAt, priority), team });\n\ntest('C29: the hours of the team count, without weekends and holida"
+ },
+ {
+  "at": 104405,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src test && git commit -qF - <<'EOF'\nfeat(teams): teams with their own hours\n\nA desk can have teams, and openTicket and the CSV import take one. Due\ntimes follow the hours of the ticket's team, and the queue shows its\nname. Unknown teams and invalid hours are refused. The spec gets i"
+ },
+ {
+  "at": 127585,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qF - <<'EOF'\nfeat(save): save a desk as text and load it back\n\nsaveDesk gives JSON with version 2, loadDesk reads it back. Files of\nversion 1 load as a complete desk with the next id above the highest;\nany other version is refused.\n\nRefs: T2\nCo-Authored-By: Claude Opu"
+ }
+]

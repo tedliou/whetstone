@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2667,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v lock | xargs wc -l | tail -60"
+ },
+ {
+  "at": 4369,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; ls -a"
+ },
+ {
+  "at": 16150,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\nconst ALLOWED = { urgent: 2 * HOUR, high: 8 * HOUR, normal: 24 * HOUR };\n\n/** The moment the ticket's allowed working time (Monday to Friday, 09:00 to 17:00 UTC) is used up. *"
+ },
+ {
+  "at": 21000,
+  "sub": false,
+  "name": "Bash",
+  "what": "grep -n 'left <' src/sla.js && npm test >/dev/null 2>&1 && git add -A && git commit -qm \"feat(sla): work out when a ticket is due\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

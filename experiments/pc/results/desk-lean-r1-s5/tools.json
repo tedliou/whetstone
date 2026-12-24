@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1784,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md; wc -l $(git ls-files | grep -v lock)"
+ },
+ {
+  "at": 3791,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git log --stat | head -80; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 42271,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/385052554179/scratchpad/e.py\" <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf8',newline='').read()\n    crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline="
+ },
+ {
+  "at": 46959,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

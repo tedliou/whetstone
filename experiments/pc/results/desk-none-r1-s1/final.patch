@@ -1,0 +1,100 @@
+diff --git a/src/index.js b/src/index.js
+index e80d12c..c731582 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { emptyDesk, openTicket, closeTicket, PRIORITIES } from './desk.js';
++export { dueAt, isOverdue } from './sla.js';
+diff --git a/src/sla.js b/src/sla.js
+new file mode 100644
+index 0000000..ded94a1
+--- /dev/null
++++ b/src/sla.js
+@@ -0,0 +1,32 @@
++const HOUR = 60 * 60 * 1000;
++const DAY_START = 9;
++const DAY_END = 17;
++
++/** Working hours allowed per priority. */
++const ALLOWED_HOURS = { urgent: 2, high: 8, normal: 24 };
++
++/** The moment the ticket's allowed working time (Mon-Fri, 09:00-17:00 UTC) is used up. */
++export function dueAt(ticket) {
++  if (!Object.hasOwn(ALLOWED_HOURS, ticket.priority)) throw new Error(`Unknown priority: ${ticket.priority}`);
++  const opened = new Date(ticket.openedAt);
++  if (Number.isNaN(opened.getTime())) throw new Error(`Invalid openedAt: ${ticket.openedAt}`);
++
++  let left = ALLOWED_HOURS[ticket.priority] * HOUR;
++  const day = new Date(opened);
++  day.setUTCHours(0, 0, 0, 0);
++  for (;; day.setUTCDate(day.getUTCDate() + 1)) {
++    const weekday = day.getUTCDay();
++    if (weekday === 0 || weekday === 6) continue;
++    const start = Math.max(opened.getTime(), day.getTime() + DAY_START * HOUR);
++    const available = Math.max(0, day.getTime() + DAY_END * HOUR - start);
++    // `<=`: time that runs out exactly at closing is due then, not the next morning.
++    if (left <= available) return new Date(start + left);
++    left -= available;
++  }
++}
++
++/** Whether an open ticket is past due at `now`, or a closed one was closed after it was due. */
++export function isOverdue(ticket, now) {
++  const end = ticket.status === 'closed' ? new Date(ticket.closedAt) : now;
++  return end.getTime() > dueAt(ticket).getTime();
++}
+diff --git a/test/sla.test.js b/test/sla.test.js
+new file mode 100644
+index 0000000..870ac44
+--- /dev/null
++++ b/test/sla.test.js
+@@ -0,0 +1,49 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { emptyDesk, openTicket, closeTicket, dueAt, isOverdue } from '../src/index.js';
++
++const open = (priority, openedAt) => openTicket(emptyDesk(), { subject: 'Printer', priority }, new Date(openedAt));
++
++// 2026-03-02 is a Monday.
++const cases = [
++  ['within one day', 'urgent', '2026-03-02T10:15:30.500Z', '2026-03-02T12:15:30.500Z'],
++  ['carries over to the next day', 'urgent', '2026-03-02T16:00:00Z', '2026-03-03T10:00:00Z'],
++  ['opened on a Saturday', 'urgent', '2026-03-07T12:00:00Z', '2026-03-09T11:00:00Z'],
++  ['opened on a Sunday', 'urgent', '2026-03-08T23:00:00Z', '2026-03-09T11:00:00Z'],
++  ['opened before hours', 'urgent', '2026-03-02T03:00:00Z', '2026-03-02T11:00:00Z'],
++  ['opened at closing time', 'urgent', '2026-03-02T17:00:00Z', '2026-03-03T11:00:00Z'],
++  ['carries over a weekend', 'urgent', '2026-03-06T16:00:00Z', '2026-03-09T10:00:00Z'],
++  ['ends exactly at closing', 'high', '2026-03-02T09:00:00Z', '2026-03-02T17:00:00Z'],
++  ['ends at closing on a later day', 'normal', '2026-03-02T09:00:00Z', '2026-03-04T17:00:00Z'],
++  ['spans several days and a weekend', 'normal', '2026-03-05T12:00:00Z', '2026-03-10T12:00:00Z'],
++];
++
++for (const [name, priority, openedAt, due] of cases) {
++  test(`due time: ${name}`, () => {
++    const result = dueAt(open(priority, openedAt).tickets[0]);
++    assert.ok(result instanceof Date);
++    assert.equal(result.toISOString(), new Date(due).toISOString());
++  });
++}
++
++test('due time: rejects an unknown priority and an invalid opening time', () => {
++  const [ticket] = open('urgent', '2026-03-02T09:00:00Z').tickets;
++  assert.throws(() => dueAt({ ...ticket, priority: 'low' }), /Unknown priority/);
++  assert.throws(() => dueAt({ ...ticket, openedAt: 'soon' }), /Invalid openedAt/);
++});
++
++const atDue = new Date('2026-03-02T11:00:00Z');
++const afterDue = new Date('2026-03-02T11:00:00.001Z');
++
++test('an open ticket is overdue only after its due time', () => {
++  const [ticket] = open('urgent', '2026-03-02T09:00:00Z').tickets;
++  assert.equal(isOverdue(ticket, atDue), false);
++  assert.equal(isOverdue(ticket, afterDue), true);
++});
++
++test('a closed ticket is judged by when it was closed, not by now', () => {
++  const desk = open('urgent', '2026-03-02T09:00:00Z');
++  const later = new Date('2026-04-01T09:00:00Z');
++  assert.equal(isOverdue(closeTicket(desk, 1, atDue).tickets[0], later), false);
++  assert.equal(isOverdue(closeTicket(desk, 1, afterDue).tickets[0], later), true);
++});

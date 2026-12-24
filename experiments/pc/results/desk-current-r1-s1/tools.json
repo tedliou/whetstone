@@ -1,0 +1,38 @@
+[
+ {
+  "at": 3073,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat | tail -40"
+ },
+ {
+  "at": 4749,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; npm test 2>&1 | tail -20; node -v; git config core.autocrlf; file SPEC.md"
+ },
+ {
+  "at": 22094,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket)` from `src/index.js` | small | R1, R2, R3 | C1 fits in the opening day, for a Date result; C2 carries over to the next morning; C3 opened on a weekend; C4 ends exactly at close; C5 opened before 09:0"
+ },
+ {
+  "at": 34219,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"$1\"; node --test test/sla.test.js | sed '/failing tests/,$!b' | awk '/failing tests/{f=1} /^✔|^✖/&&!f{print substr($0,1,90)} f&&/^ *[+-] |Error/{print}'; }\ncat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\n\nconst i"
+ },
+ {
+  "at": 61511,
+  "sub": false,
+  "name": "Bash",
+  "what": "powershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"name='node.exe'\\\" | Where-Object CommandLine -match 'sla.test' | Select ProcessId,ParentProcessId,CommandLine | fl\"\nr(){ echo \"== $1\"; timeout 20 node --test test/sla.test.js | awk '/failing tests/{f=1} /^✖/&&!f{print} /^ℹ ("
+ },
+ {
+  "at": 74366,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/index.js src/sla.js test/sla.test.js && git diff --cached --check; git commit -q -F - <<'E'\nfeat(sla): work out when a ticket is due\n\nAdd dueAt and isOverdue, counting working time Monday to Friday,\n09:00 to 17:00 UTC. An unknown priority or an invalid openedAt throws.\n\nRefs: T1\n"
+ }
+]

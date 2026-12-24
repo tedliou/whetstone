@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1854,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules | head -150; cat package.json README.md CLAUDE.md 2>/dev/null; git log --stat -4 | head -80"
+ },
+ {
+  "at": 3488,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/* test/*; do echo \"=== $f\"; cat $f; done; git log -p --format=%h -- SPEC.md"
+ },
+ {
+  "at": 31273,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/store.js <<'E'\nconst VERSION = 2;\n\nexport function saveDesk(desk) {\n  return JSON.stringify({ ...desk, version: VERSION });\n}\n\n/** Reads what `saveDesk` wrote, and files of version 1, which only hold tickets without a team. */\nexport function loadDesk(text) {\n  const { version, ...desk } ="
+ },
+ {
+  "at": 35214,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

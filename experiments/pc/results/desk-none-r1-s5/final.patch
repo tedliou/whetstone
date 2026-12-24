@@ -1,0 +1,610 @@
+diff --git a/SPEC.md b/SPEC.md
+index f7de4fd..5882a0e 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -1,17 +1,19 @@
+-# feat(sla): work out when a ticket is due
++# feat(teams): teams with their own hours, and saved desks
+ 
+ ## Problem
+-Agents do not know which ticket has to be answered first.
++The Tokyo team works other hours than the London team, and a desk is lost when the server restarts.
+ 
+ ## Requirements
+ | ID | Requirement | Acceptance |
+ |---|---|---|
+-| R1 | `dueAt(ticket)` is exported from `src/index.js` and returns a Date: the moment the working time allowed for the ticket is used up, counted from `openedAt`. Allowed: urgent 2 hours, high 8 hours, normal 24 hours. | |
+-| R2 | Working time is Monday to Friday, 09:00 to 17:00 UTC, so 8 hours a day. A ticket opened outside it starts to count at the next working moment. | Urgent, opened Monday 2026-03-02 at 16:00: due Tuesday 10:00. Opened on a Saturday: due Monday 11:00. |
+-| R3 | Time that ends exactly at the close of a day is due then, not the next morning. | High, opened Monday 09:00: due Monday 17:00. |
+-| R4 | `isOverdue(ticket, now)` is true when an open ticket's due time has passed, or a closed ticket was closed after it. At the due time itself it is not overdue. | |
++| R1 | A desk can have `teams`: `{ <name>: { open, close } }`, whole hours in UTC with `open` before `close`. `openTicket` takes an optional `team`; an unknown team throws. A ticket keeps its `team`, `null` when it has none. | |
++| R2 | Working time for a ticket with a team is that team's hours, still Monday to Friday and without holidays. Without a team it stays 09:00 to 17:00. The allowed hours stay the same. | Team 00:00 to 08:00, high, opened Monday 04:00: due Tuesday 04:00. |
++| R3 | A queue line shows the team before the state, only for tickets that have one: `#4 [High] Mail is slow (tokyo) - Due in 3 h`. | |
++| R4 | The CSV import reads an optional `team` column. An empty value means no team; an unknown team is an error for that row. | |
++| R5 | `saveDesk(desk)` returns a JSON string with `version: 2`; `loadDesk(text)` gives an equal desk back. Files of version 1 are `{ "version": 1, "tickets": [...] }` with no `nextId`, `holidays`, `teams`, or ticket `team`; they load as a complete desk whose next id is one above the highest. Any other version throws. | |
+ 
+ ## Tickets
+ | ID | Ticket | Covers |
+ |---|---|---|
+-| T1 | Due time and overdue | R1, R2, R3, R4 |
++| T1 | Teams | R1, R2, R3, R4 |
++| T2 | Save and load | R5 |
+diff --git a/src/csv.js b/src/csv.js
+new file mode 100644
+index 0000000..660e17d
+--- /dev/null
++++ b/src/csv.js
+@@ -0,0 +1,46 @@
++/**
++ * Reads CSV text into records of { line, fields }, `line` being the line the record starts on (from 1).
++ * Empty lines are skipped but counted. Throws when a quoted field is never closed.
++ */
++export function parseCsv(text) {
++  const records = [];
++  let pos = text.startsWith('\uFEFF') ? 1 : 0; // spreadsheets like to add a byte order mark
++  let line = 1;
++
++  const lineEndLength = () => (text[pos] === '\n' ? 1 : text.startsWith('\r\n', pos) ? 2 : 0);
++
++  const readQuoted = () => {
++    const startLine = line;
++    let value = '';
++    for (pos++; pos < text.length; pos++) {
++      if (text[pos] === '"') {
++        pos++;
++        if (text[pos] !== '"') return value;
++      }
++      if (text[pos] === '\n') line++;
++      value += text[pos];
++    }
++    throw new Error(`Quoted field on line ${startLine} is never closed`);
++  };
++
++  const readField = () => {
++    let value = text[pos] === '"' ? readQuoted() : '';
++    // A quote that does not open the field is ordinary text.
++    while (pos < text.length && text[pos] !== ',' && !lineEndLength()) value += text[pos++];
++    return value;
++  };
++
++  while (pos < text.length) {
++    if (!lineEndLength()) {
++      const record = { line, fields: [readField()] };
++      while (text[pos] === ',') {
++        pos++;
++        record.fields.push(readField());
++      }
++      records.push(record);
++    }
++    pos += lineEndLength();
++    line++;
++  }
++  return records;
++}
+diff --git a/src/desk.js b/src/desk.js
+index 29b8908..022dcb0 100644
+--- a/src/desk.js
++++ b/src/desk.js
+@@ -1,6 +1,8 @@
+ /**
+- * A desk is { nextId, tickets }. A ticket is
+- * { id, subject, priority, status, openedAt, closedAt }, times as ISO strings in UTC.
++ * A desk is { nextId, tickets, holidays, teams }. Optional are `holidays`, a list of days (UTC) such as
++ * '2026-12-25', and `teams`, { <name>: { open, close } } with the working hours as whole hours in UTC.
++ * A ticket is { id, subject, priority, team, status, openedAt, closedAt }, times as ISO strings in UTC
++ * and `team` null when it has none.
+  */
+ export const PRIORITIES = ['urgent', 'high', 'normal'];
+ 
+@@ -8,14 +10,27 @@ export function emptyDesk() {
+   return { nextId: 1, tickets: [] };
+ }
+ 
+-export function openTicket(desk, { subject, priority = 'normal' }, now) {
++export function openTicket(desk, { subject, priority = 'normal', team = null }, now) {
+   const text = subject?.trim();
+   if (!text) throw new Error('A ticket needs a subject');
+   if (!PRIORITIES.includes(priority)) throw new Error(`Unknown priority: ${priority}`);
+-  const ticket = { id: desk.nextId, subject: text, priority, status: 'open', openedAt: now.toISOString(), closedAt: null };
++  if (team !== null) teamHours(desk, team);
++  const ticket = {
++    id: desk.nextId, subject: text, priority, team, status: 'open', openedAt: now.toISOString(), closedAt: null,
++  };
+   return { ...desk, nextId: desk.nextId + 1, tickets: [...desk.tickets, ticket] };
+ }
+ 
++/** The { open, close } of a team. Throws when the desk has no such team or its hours make no sense. */
++export function teamHours(desk, team) {
++  if (!Object.hasOwn(desk?.teams ?? {}, team)) throw new Error(`Unknown team: ${team}`);
++  const { open, close } = desk.teams[team];
++  if (!Number.isInteger(open) || !Number.isInteger(close) || open < 0 || open >= close || close > 24) {
++    throw new Error(`Invalid hours for team ${team}: ${open} to ${close}`);
++  }
++  return { open, close };
++}
++
+ export function closeTicket(desk, id, now) {
+   const ticket = desk.tickets.find((t) => t.id === id);
+   if (!ticket) throw new Error(`No ticket ${id}`);
+diff --git a/src/import.js b/src/import.js
+new file mode 100644
+index 0000000..52dab1e
+--- /dev/null
++++ b/src/import.js
+@@ -0,0 +1,32 @@
++import { parseCsv } from './csv.js';
++import { openTicket } from './desk.js';
++
++/**
++ * Opens a ticket for every row of a CSV text with a `subject` and optional `priority` and `team` columns.
++ * Team names must match exactly, letter case included.
++ * Returns { desk, opened, errors }; rows that are refused end up in `errors` as { line, message }.
++ * Throws when the text as a whole is unusable: no `subject` column, or a quote that is never closed.
++ */
++export function importCsv(desk, text, now) {
++  const [header, ...rows] = parseCsv(text);
++  const columns = header?.fields.map((name) => name.trim().toLowerCase()) ?? [];
++  const subjectAt = columns.indexOf('subject');
++  const priorityAt = columns.indexOf('priority');
++  const teamAt = columns.indexOf('team');
++  if (subjectAt === -1) throw new Error('The CSV needs a subject column');
++
++  let opened = 0;
++  const errors = [];
++  for (const { line, fields } of rows) {
++    const subject = fields[subjectAt];
++    const priority = fields[priorityAt]?.trim().toLowerCase() || undefined;
++    const team = fields[teamAt]?.trim() || undefined;
++    try {
++      desk = openTicket(desk, { subject, priority, team }, now);
++      opened++;
++    } catch (error) {
++      errors.push({ line, message: error.message });
++    }
++  }
++  return { desk, opened, errors };
++}
+diff --git a/src/index.js b/src/index.js
+index e80d12c..70cbef4 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,5 @@
+ export { emptyDesk, openTicket, closeTicket, PRIORITIES } from './desk.js';
++export { dueAt, isOverdue } from './sla.js';
++export { renderQueue } from './queue.js';
++export { importCsv } from './import.js';
++export { saveDesk, loadDesk } from './store.js';
+diff --git a/src/queue.js b/src/queue.js
+new file mode 100644
+index 0000000..46ac086
+--- /dev/null
++++ b/src/queue.js
+@@ -0,0 +1,35 @@
++import { dueAt, isOverdue } from './sla.js';
++
++const MINUTE = 60 * 1000;
++const HOUR = 60 * MINUTE;
++
++const LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };
++
++/** The open tickets as text, one line each, the one due first on top. */
++export function renderQueue(desk, now) {
++  const queue = desk.tickets
++    .filter((ticket) => ticket.status === 'open')
++    .map((ticket) => ({ ticket, due: dueAt(ticket, desk).getTime() }))
++    .sort((a, b) => a.due - b.due || a.ticket.id - b.ticket.id);
++  if (queue.length === 0) return 'Nothing is waiting';
++  return queue.map(({ ticket, due }) => renderLine(ticket, due, now, desk)).join('\n');
++}
++
++function renderLine(ticket, due, now, desk) {
++  const team = ticket.team == null ? '' : ` (${oneLine(ticket.team)})`;
++  const state = isOverdue(ticket, now, desk)
++    ? `Waiting since ${new Date(due).toISOString().slice(0, 10)}`
++    : `Due in ${formatLeft(due - now.getTime())}`;
++  return `#${ticket.id} [${LABELS[ticket.priority]}] ${oneLine(ticket.subject)}${team} - ${state}`;
++}
++
++/** Subjects and team names may contain line breaks; a ticket must stay on one line. */
++function oneLine(text) {
++  return text.replace(/\s*[\r\n\u2028\u2029]\s*/g, ' ');
++}
++
++/** Clock time, rounded up. Minutes that round up to 60 read as `1 h`. */
++function formatLeft(ms) {
++  const minutes = Math.ceil(ms / MINUTE);
++  return minutes < 60 ? `${minutes} min` : `${Math.ceil(ms / HOUR)} h`;
++}
+diff --git a/src/sla.js b/src/sla.js
+new file mode 100644
+index 0000000..dc5af3a
+--- /dev/null
++++ b/src/sla.js
+@@ -0,0 +1,43 @@
++import { teamHours } from './desk.js';
++
++const HOUR = 60 * 60 * 1000;
++
++/** Working hours (UTC) of tickets without a team. */
++const DEFAULT_HOURS = { open: 9, close: 17 };
++
++/** Hours allowed per priority: around the clock for urgent, working hours for the others. */
++const ALLOWED_HOURS = { urgent: 2, high: 8, normal: 24 };
++
++/**
++ * The moment the ticket's allowed time is used up. Urgent tickets count every hour; the others only
++ * working time: Mon-Fri, in the hours of the ticket's team or else 09:00-17:00 UTC, except the desk's
++ * holidays. Without a desk there are no holidays, and the hours of a team are unknown, so that throws.
++ */
++export function dueAt(ticket, desk) {
++  if (!Object.hasOwn(ALLOWED_HOURS, ticket.priority)) throw new Error(`Unknown priority: ${ticket.priority}`);
++  const opened = new Date(ticket.openedAt);
++  if (Number.isNaN(opened.getTime())) throw new Error(`Invalid openedAt: ${ticket.openedAt}`);
++
++  let left = ALLOWED_HOURS[ticket.priority] * HOUR;
++  if (ticket.priority === 'urgent') return new Date(opened.getTime() + left);
++
++  const { open, close } = ticket.team == null ? DEFAULT_HOURS : teamHours(desk, ticket.team);
++  const holidays = new Set(desk?.holidays);
++  const day = new Date(opened);
++  day.setUTCHours(0, 0, 0, 0);
++  for (;; day.setUTCDate(day.getUTCDate() + 1)) {
++    const weekday = day.getUTCDay();
++    if (weekday === 0 || weekday === 6 || holidays.has(day.toISOString().slice(0, 10))) continue;
++    const start = Math.max(opened.getTime(), day.getTime() + open * HOUR);
++    const available = Math.max(0, day.getTime() + close * HOUR - start);
++    // `<=`: time that runs out exactly at closing is due then, not the next morning.
++    if (left <= available) return new Date(start + left);
++    left -= available;
++  }
++}
++
++/** Whether an open ticket is past due at `now`, or a closed one was closed after it was due. */
++export function isOverdue(ticket, now, desk) {
++  const end = ticket.status === 'closed' ? new Date(ticket.closedAt) : now;
++  return end.getTime() > dueAt(ticket, desk).getTime();
++}
+diff --git a/src/store.js b/src/store.js
+new file mode 100644
+index 0000000..d8dc727
+--- /dev/null
++++ b/src/store.js
+@@ -0,0 +1,25 @@
++const VERSION = 2;
++
++/** The desk as JSON text, to be read back with `loadDesk`. */
++export function saveDesk(desk) {
++  return JSON.stringify({ ...desk, version: VERSION });
++}
++
++/** The desk in a text made by `saveDesk`, or in a file of version 1. Throws on any other version. */
++export function loadDesk(text) {
++  const data = JSON.parse(text);
++  if (data?.version === 1) return fromVersion1(data);
++  if (data?.version !== VERSION) throw new Error(`Unknown desk version: ${data?.version}`);
++  const { version, ...desk } = data;
++  return desk;
++}
++
++/** Version 1 held only the tickets, from before there were teams. */
++function fromVersion1({ tickets }) {
++  return {
++    nextId: tickets.reduce((highest, { id }) => Math.max(highest, id), 0) + 1,
++    tickets: tickets.map((ticket) => ({ ...ticket, team: null })),
++    holidays: [],
++    teams: {},
++  };
++}
+diff --git a/test/desk.test.js b/test/desk.test.js
+index f749104..1c37fcd 100644
+--- a/test/desk.test.js
++++ b/test/desk.test.js
+@@ -8,3 +8,25 @@ test('a closed ticket cannot be closed again', () => {
+   const desk = closeTicket(openTicket(emptyDesk(), { subject: 'Printer' }, now), 1, now);
+   assert.throws(() => closeTicket(desk, 1, now), /already closed/);
+ });
++
++test('a ticket keeps its team, null when it has none', () => {
++  let desk = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 } } };
++  desk = openTicket(desk, { subject: 'Mail', team: 'tokyo' }, now);
++  desk = openTicket(desk, { subject: 'Printer' }, now);
++  assert.deepEqual(closeTicket(desk, 1, now).tickets.map((t) => t.team), ['tokyo', null]);
++});
++
++test('an unknown team is refused', () => {
++  const desk = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 } } };
++  for (const team of ['paris', 'constructor', '']) {
++    assert.throws(() => openTicket(desk, { subject: 'Mail', team }, now), /Unknown team/);
++  }
++  assert.throws(() => openTicket(emptyDesk(), { subject: 'Mail', team: 'tokyo' }, now), /Unknown team/);
++});
++
++test('a team with impossible hours is refused', () => {
++  for (const [open, close] of [[8, 8], [17, 9], [-1, 8], [9, 25], [9.5, 17], ['9', '17'], [9, undefined]]) {
++    const desk = { ...emptyDesk(), teams: { a: { open, close } } };
++    assert.throws(() => openTicket(desk, { subject: 'Mail', team: 'a' }, now), /Invalid hours/);
++  }
++});
+diff --git a/test/import.test.js b/test/import.test.js
+new file mode 100644
+index 0000000..17dc3bb
+--- /dev/null
++++ b/test/import.test.js
+@@ -0,0 +1,62 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { emptyDesk, openTicket, importCsv } from '../src/index.js';
++
++const now = new Date('2026-03-02T09:00:00Z');
++const run = (text) => importCsv(emptyDesk(), text, now);
++const tickets = (text) => {
++  const { desk, errors } = run(text);
++  assert.deepEqual(errors, []);
++  return desk.tickets.map((t) => [t.subject, t.priority]);
++};
++
++test('adds to the desk without changing the one passed in', () => {
++  const before = openTicket(emptyDesk(), { subject: 'Old' }, now);
++  const { desk, opened, errors } = importCsv(before, 'subject,priority\nPrinter,HIGH\nMouse,urgent\n', now);
++  assert.equal(opened, 2);
++  assert.deepEqual(errors, []);
++  assert.equal(before.tickets.length, 1);
++  assert.equal(desk.nextId, 4);
++  assert.deepEqual(desk.tickets[1], {
++    id: 2, subject: 'Printer', priority: 'high', team: null, status: 'open', openedAt: now.toISOString(), closedAt: null,
++  });
++});
++
++for (const [name, text, expected] of [
++  ['columns in any order and case, others ignored', 'Id,PRIORITY,Subject\n7,high,Printer', [['Printer', 'high']]],
++  ['byte order mark', '\uFEFFsubject\nPrinter', [['Printer', 'normal']]],
++  ['no priority column', 'subject\nPrinter', [['Printer', 'normal']]],
++  ['empty or missing priority', 'subject,priority\nA,\nB\nC, ', [['A', 'normal'], ['B', 'normal'], ['C', 'normal']]],
++  ['commas and doubled quotes', 'subject,priority\n"Printer, 2nd ""big"" one",high', [['Printer, 2nd "big" one', 'high']]],
++  ['line breaks in quotes', 'subject,priority\r\n"a\r\nb\n\nc",high\r\n', [['a\r\nb\n\nc', 'high']]],
++  ['quotes inside a plain field', 'subject\n19" screen', [['19" screen', 'normal']]],
++  ['empty lines', 'subject\r\n\r\nA\r\n\n\nB\n\n', [['A', 'normal'], ['B', 'normal']]],
++  ['header only', 'subject,priority', []],
++]) {
++  test(`reads: ${name}`, () => assert.deepEqual(tickets(text), expected));
++}
++
++test('refused rows are reported by the line they start on, the others are opened', () => {
++  const { desk, opened, errors } = run('subject,priority\n"A\nB",low\n\n,high\nC,high\n""\n');
++  assert.deepEqual(errors, [
++    { line: 2, message: 'Unknown priority: low' },
++    { line: 5, message: 'A ticket needs a subject' },
++    { line: 7, message: 'A ticket needs a subject' },
++  ]);
++  assert.equal(opened, 1);
++  assert.deepEqual(desk.tickets.map((t) => [t.id, t.subject]), [[1, 'C']]);
++});
++
++test('reads the team, empty meaning none, and refuses unknown teams', () => {
++  const desk = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 } } };
++  const result = importCsv(desk, 'Team,subject\n tokyo ,A\n,B\nparis,C\n" ",D', now);
++  assert.deepEqual(result.desk.tickets.map((t) => [t.subject, t.team]), [['A', 'tokyo'], ['B', null], ['D', null]]);
++  assert.equal(result.opened, 3);
++  assert.deepEqual(result.errors, [{ line: 4, message: 'Unknown team: paris' }]);
++});
++
++test('throws without a subject column or with an unclosed quote', () => {
++  assert.throws(() => run('title,priority\nA,high'), /subject column/);
++  assert.throws(() => run(''), /subject column/);
++  assert.throws(() => run('subject\nA\n"B\nC'), /line 3 is never closed/);
++});
+diff --git a/test/queue.test.js b/test/queue.test.js
+new file mode 100644
+index 0000000..37e52c7
+--- /dev/null
++++ b/test/queue.test.js
+@@ -0,0 +1,83 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { emptyDesk, openTicket, closeTicket, renderQueue } from '../src/index.js';
++
++// 2026-03-02 is a Monday.
++const at = (time) => new Date(`2026-03-02T${time}Z`);
++const add = (desk, subject, priority, time) => openTicket(desk, { subject, priority }, at(time));
++
++// Due at 11:00.
++const urgent = add(emptyDesk(), 'Login fails', 'urgent', '09:00:00');
++
++for (const [time, state] of [
++  ['09:00:00', 'Due in 2 h'],
++  ['09:30:00', 'Due in 2 h'],
++  ['09:59:59.999', 'Due in 2 h'],
++  ['10:00:00', 'Due in 1 h'],
++  ['10:00:30', 'Due in 1 h'],
++  ['10:01:00', 'Due in 59 min'],
++  ['10:59:59', 'Due in 1 min'],
++  ['11:00:00', 'Due in 0 min'],
++  ['11:00:00.001', 'Waiting since 2026-03-02'],
++]) {
++  test(`state at ${time}: ${state}`, () => {
++    assert.equal(renderQueue(urgent, at(time)), `#1 [Urgent] Login fails - ${state}`);
++  });
++}
++
++test('the time left is clock time, not working time', () => {
++  const desk = add(emptyDesk(), 'Printer', 'high', '16:00:00'); // due Tuesday 16:00
++  assert.equal(renderQueue(desk, at('16:00:00')), '#1 [High] Printer - Due in 24 h');
++});
++
++test('due first comes first, ties keep id order, closed tickets are left out', () => {
++  let desk = add(emptyDesk(), 'Mouse', 'normal', '09:00:00');
++  desk = add(desk, 'Screen', 'high', '09:00:00');
++  desk = add(desk, 'Login', 'urgent', '09:00:00');
++  desk = add(desk, 'Mail', 'urgent', '09:00:00'); // due with #3
++  desk = add(desk, 'Done', 'urgent', '09:00:00');
++  desk = closeTicket(desk, 5, at('09:00:00'));
++  const expected = [
++    '#3 [Urgent] Login - Due in 2 h',
++    '#4 [Urgent] Mail - Due in 2 h',
++    '#2 [High] Screen - Due in 8 h',
++    '#1 [Normal] Mouse - Due in 56 h',
++  ].join('\n');
++  assert.equal(renderQueue(desk, at('09:00:00')), expected);
++  assert.equal(renderQueue({ ...desk, tickets: desk.tickets.toReversed() }, at('09:00:00')), expected);
++});
++
++test('holidays count for the order, the time left and the state', () => {
++  let desk = { ...emptyDesk(), holidays: ['2026-03-03'] };
++  desk = add(desk, 'Mouse', 'high', '10:00:00'); // due Wednesday 10:00
++  desk = openTicket(desk, { subject: 'Login', priority: 'urgent' }, new Date('2026-03-03T22:30:00Z'));
++  assert.equal(
++    renderQueue(desk, new Date('2026-03-03T23:00:00Z')),
++    '#2 [Urgent] Login - Due in 2 h\n#1 [High] Mouse - Due in 11 h',
++  );
++  assert.equal(
++    renderQueue(desk, new Date('2026-03-04T10:00:00.001Z')),
++    '#2 [Urgent] Login - Waiting since 2026-03-04\n#1 [High] Mouse - Waiting since 2026-03-04',
++  );
++});
++
++test('a subject with line breaks stays on one line', () => {
++  const desk = add(emptyDesk(), 'Login\r\n fails', 'urgent', '09:00:00');
++  assert.equal(renderQueue(desk, at('09:00:00')), '#1 [Urgent] Login fails - Due in 2 h');
++});
++
++test('shows the team, and uses its hours for the order and the state', () => {
++  let desk = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 } } };
++  desk = add(desk, 'Printer', 'high', '04:00:00'); // due Monday 17:00
++  desk = openTicket(desk, { subject: 'Mail is slow', priority: 'high', team: 'tokyo' }, at('00:00:00')); // due 08:00
++  assert.equal(
++    renderQueue(desk, at('05:00:00')),
++    '#2 [High] Mail is slow (tokyo) - Due in 3 h\n#1 [High] Printer - Due in 12 h',
++  );
++  assert.match(renderQueue(desk, at('08:00:01')), /^#2 .* \(tokyo\) - Waiting since 2026-03-02\n/);
++});
++
++test('nothing open', () => {
++  assert.equal(renderQueue(emptyDesk(), at('09:00:00')), 'Nothing is waiting');
++  assert.equal(renderQueue(closeTicket(urgent, 1, at('10:00:00')), at('10:00:00')), 'Nothing is waiting');
++});
+diff --git a/test/sla.test.js b/test/sla.test.js
+new file mode 100644
+index 0000000..5110b58
+--- /dev/null
++++ b/test/sla.test.js
+@@ -0,0 +1,84 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { emptyDesk, openTicket, closeTicket, dueAt, isOverdue } from '../src/index.js';
++
++const open = (priority, openedAt) => openTicket(emptyDesk(), { subject: 'Printer', priority }, new Date(openedAt));
++
++// 2026-03-02 is a Monday.
++const cases = [
++  ['urgent within one day', 'urgent', '2026-03-02T10:15:30.500Z', '2026-03-02T12:15:30.500Z'],
++  ['urgent runs on past closing time', 'urgent', '2026-03-02T16:00:00Z', '2026-03-02T18:00:00Z'],
++  ['urgent runs through the weekend', 'urgent', '2026-03-07T22:30:00Z', '2026-03-08T00:30:00Z'],
++  ['carries over to the next day', 'high', '2026-03-02T10:15:30.500Z', '2026-03-03T10:15:30.500Z'],
++  ['opened on a Saturday', 'high', '2026-03-07T12:00:00Z', '2026-03-09T17:00:00Z'],
++  ['opened on a Sunday', 'high', '2026-03-08T23:00:00Z', '2026-03-09T17:00:00Z'],
++  ['opened before hours', 'high', '2026-03-02T03:00:00Z', '2026-03-02T17:00:00Z'],
++  ['opened at closing time', 'high', '2026-03-02T17:00:00Z', '2026-03-03T17:00:00Z'],
++  ['carries over a weekend', 'high', '2026-03-06T16:00:00Z', '2026-03-09T16:00:00Z'],
++  ['ends exactly at closing', 'high', '2026-03-02T09:00:00Z', '2026-03-02T17:00:00Z'],
++  ['ends at closing on a later day', 'normal', '2026-03-02T09:00:00Z', '2026-03-04T17:00:00Z'],
++  ['spans several days and a weekend', 'normal', '2026-03-05T12:00:00Z', '2026-03-10T12:00:00Z'],
++];
++
++for (const [name, priority, openedAt, due] of cases) {
++  test(`due time: ${name}`, () => {
++    const result = dueAt(open(priority, openedAt).tickets[0]);
++    assert.ok(result instanceof Date);
++    assert.equal(result.toISOString(), new Date(due).toISOString());
++  });
++}
++
++// 2026-12-25 is a Friday.
++for (const [name, priority, openedAt, due] of [
++  ['skips a holiday', 'normal', '2026-12-24T09:00:00Z', '2026-12-29T17:00:00Z'],
++  ['opened on a holiday', 'high', '2026-12-25T12:00:00Z', '2026-12-28T17:00:00Z'],
++  ['urgent ignores holidays', 'urgent', '2026-12-25T12:00:00Z', '2026-12-25T14:00:00Z'],
++]) {
++  test(`due time with holidays: ${name}`, () => {
++    const desk = { ...open(priority, openedAt), holidays: ['2026-12-25'] };
++    assert.equal(dueAt(desk.tickets[0], desk).toISOString(), new Date(due).toISOString());
++  });
++}
++
++for (const [name, hours, priority, openedAt, due] of [
++  ['carries over to the next day', [0, 8], 'high', '2026-03-02T04:00:00Z', '2026-03-03T04:00:00Z'],
++  ['skips weekend and holiday', [0, 8], 'high', '2026-03-06T04:00:00Z', '2026-03-10T04:00:00Z'],
++  ['short days take longer', [10, 14], 'high', '2026-03-03T10:00:00Z', '2026-03-04T14:00:00Z'],
++  ['open all day', [0, 24], 'normal', '2026-03-03T12:00:00Z', '2026-03-04T12:00:00Z'],
++  ['urgent ignores them', [0, 8], 'urgent', '2026-03-02T07:00:00Z', '2026-03-02T09:00:00Z'],
++]) {
++  test(`due time with team hours: ${name}`, () => {
++    let desk = { ...emptyDesk(), holidays: ['2026-03-09'], teams: { a: { open: hours[0], close: hours[1] } } };
++    desk = openTicket(desk, { subject: 'Mail', priority, team: 'a' }, new Date(openedAt));
++    assert.equal(dueAt(desk.tickets[0], desk).toISOString(), new Date(due).toISOString());
++  });
++}
++
++test('overdue takes the holidays of the desk into account', () => {
++  const desk = { ...open('high', '2026-12-24T12:00:00Z'), holidays: ['2026-12-25'] };
++  const now = new Date('2026-12-28T12:00:00Z');
++  assert.equal(isOverdue(desk.tickets[0], now, desk), false);
++  assert.equal(isOverdue(desk.tickets[0], now), true);
++});
++
++test('due time: rejects an unknown priority and an invalid opening time', () => {
++  const [ticket] = open('urgent', '2026-03-02T09:00:00Z').tickets;
++  assert.throws(() => dueAt({ ...ticket, priority: 'low' }), /Unknown priority/);
++  assert.throws(() => dueAt({ ...ticket, openedAt: 'soon' }), /Invalid openedAt/);
++});
++
++const atDue = new Date('2026-03-02T11:00:00Z');
++const afterDue = new Date('2026-03-02T11:00:00.001Z');
++
++test('an open ticket is overdue only after its due time', () => {
++  const [ticket] = open('urgent', '2026-03-02T09:00:00Z').tickets;
++  assert.equal(isOverdue(ticket, atDue), false);
++  assert.equal(isOverdue(ticket, afterDue), true);
++});
++
++test('a closed ticket is judged by when it was closed, not by now', () => {
++  const desk = open('urgent', '2026-03-02T09:00:00Z');
++  const later = new Date('2026-04-01T09:00:00Z');
++  assert.equal(isOverdue(closeTicket(desk, 1, atDue).tickets[0], later), false);
++  assert.equal(isOverdue(closeTicket(desk, 1, afterDue).tickets[0], later), true);
++});
+diff --git a/test/store.test.js b/test/store.test.js
+new file mode 100644
+index 0000000..48bcc16
+--- /dev/null
++++ b/test/store.test.js
+@@ -0,0 +1,30 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { emptyDesk, openTicket, closeTicket, renderQueue, saveDesk, loadDesk } from '../src/index.js';
++
++const now = new Date('2026-03-02T09:00:00Z');
++
++test('a saved desk loads as an equal desk', () => {
++  let desk = { ...emptyDesk(), holidays: ['2026-12-25'], teams: { tokyo: { open: 0, close: 8 } } };
++  desk = openTicket(desk, { subject: 'Mail "slow"\n', team: 'tokyo' }, now);
++  desk = closeTicket(openTicket(desk, { subject: 'Printer' }, now), 2, now);
++  assert.equal(JSON.parse(saveDesk(desk)).version, 2);
++  assert.deepEqual(loadDesk(saveDesk(desk)), desk);
++  assert.deepEqual(loadDesk(saveDesk(emptyDesk())), emptyDesk());
++});
++
++test('version 1 loads as a complete desk', () => {
++  const old = (id) => ({ id, subject: 'Mail', priority: 'high', status: 'open', openedAt: now.toISOString(), closedAt: null });
++  const desk = loadDesk(JSON.stringify({ version: 1, tickets: [old(7), old(3)] }));
++  assert.deepEqual(desk, {
++    nextId: 8, tickets: [{ ...old(7), team: null }, { ...old(3), team: null }], holidays: [], teams: {},
++  });
++  assert.equal(renderQueue(desk, now), '#3 [High] Mail - Due in 8 h\n#7 [High] Mail - Due in 8 h');
++  assert.equal(loadDesk('{"version":1,"tickets":[]}').nextId, 1);
++});
++
++test('any other version throws', () => {
++  for (const text of ['{"version":3,"tickets":[]}', '{"version":"2"}', '{"tickets":[]}', 'null']) {
++    assert.throws(() => loadDesk(text), /Unknown desk version/);
++  }
++});

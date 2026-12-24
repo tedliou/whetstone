@@ -1,0 +1,41 @@
+{
+  "id": "desk-current-r1-s5",
+  "task": "desk",
+  "arm": "current",
+  "round": 1,
+  "step": 5,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 130519,
+  "durationMs": 129551,
+  "apiMs": 92316,
+  "turns": 9,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.6337066,
+  "tokens": {
+    "input": 14,
+    "cacheWrite": 42285,
+    "cacheRead": 203953,
+    "output": 12729
+  },
+  "perModel": [
+    {
+      "input": 14,
+      "cacheWrite": 42285,
+      "cacheRead": 203953,
+      "output": 12729,
+      "usd": 0.6337066
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(save): save a desk as text and load it back",
+    "feat(teams): teams with their own hours"
+  ]
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2485,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4070,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/desk.test.js; node --test 2>&1 | tail -15"
+ },
+ {
+  "at": 16822,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\nfunction state(ticket, due, now) {\n  if (isOverdue(ticket, now)) return 'Overdue';\n  // Rounded to minutes first, so 59.5 minutes sho"
+ }
+]

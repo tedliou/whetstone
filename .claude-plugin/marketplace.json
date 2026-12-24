@@ -9,7 +9,7 @@
     {
       "name": "whetstone",
       "source": "./",
-      "description": "GitHub-only skills: align, specify, implement, deliver, inspect, commit, define, architect, gate.",
+      "description": "Skills for plain git: align, implement, define, architect, gate.",
       "category": "engineering"
     }
   ]

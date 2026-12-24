@@ -1,6 +1,6 @@
 # Repo setup
 
-The standard setup for a repo developed with whetstone. Every repo the owner maintains uses it, so they all work the same way.
+The setup of the owner's own GitHub repos, so they all work the same way. It is optional: the skills need nothing but git.
 
 ## The flow
 
@@ -15,15 +15,6 @@ main: ci again -> release job -> tag vX.Y.Z + GitHub Release, only when the vers
 - A PR merges by squash, and the commit subject is the PR title. The gate turns on auto-merge when it approves; agents open PRs and mark them ready, and never merge.
 - Merging is releasing. A release PR bumps the version in the project's manifest and adds its `CHANGELOG.md` section. After the merge, the `release` job runs on main once `ci` passes there. When tag `vX.Y.Z` does not exist yet, it creates the tag on that commit and a GitHub Release with the CHANGELOG section as notes, plus any build artifacts. A merge that does not change the version releases nothing.
 - Version tags cannot be deleted or moved, so a published version never changes. Fix a mistake with a new version.
-
-## Who merges
-
-One setting per project, in the repo itself. The skills work the same way everywhere and stop at a ready PR.
-
-- Automatic: the repo calls the PR gate ([gate.md](gate.md)), which turns on auto-merge when it approves.
-- Waits for a person: the repo does not call the gate, or calls it with `merge: manual`, and then the gate only reviews.
-
-Who that person is belongs to the project's own GitHub settings, such as required reviews.
 
 ## Apply the settings
 

@@ -8,12 +8,8 @@ whetstone 是 [mattpocock/skills](https://github.com/mattpocock/skills) 的 fork
 
 | whetstone | 上游 | 處理方式 |
 |---|---|---|
-| align | grill-me、grill-with-docs、grilling | 合併並改名，改用提問工具，先方向後細節 |
-| specify | to-spec、to-tickets | 合併並改名，spec 改存在 draft PR，不再開 GitHub issue |
-| implement | implement、implement-spec、tdd | 合併，依序做票、每張票一個 commit；0.6.0 之後不再採用 TDD，改為只寫值得的測試（[實驗紀錄](https://github.com/tedliou/whetstone/issues/27)） |
-| deliver | pr | 改名並改寫，PR 內容就是 spec，CI 通過後自動轉 ready |
-| inspect | code-review | 改名並改寫，改成一位沒看過過程的審查者，同時看程式碼與 spec |
-| commit | 無 | 新寫 |
+| align | grill-me、grill-with-docs、grilling、to-spec、to-tickets | 合併改寫：用提問定方向，寫成分支上的 `SPEC.md` |
+| implement | implement、implement-spec、tdd、code-review、pr | 合併改寫：一個 session 做到可以合併；0.6.0 之後不再採用 TDD，改為只寫值得的測試（[實驗紀錄](https://github.com/tedliou/whetstone/issues/27)） |
 | define | domain-modeling | 改名並改寫，術語表改成表格，ADR 改用 MADR 精簡版 |
 | architect | improve-codebase-architecture、codebase-design | 合併並改名，分成微調與大改兩種模式 |
 | gate | 無 | 新寫 |

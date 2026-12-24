@@ -53,7 +53,7 @@ done; echo "ended with $code"
 
 ## 第二部分：整段流程，新舊版各三次
 
-`run.mjs` 的計畫至少跑完第 2 輪之後再做這部分，做完再接著跑剩下的輪次。它量的是從 specify 到 PR 轉成 ready 的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
+`run.mjs` 的計畫至少跑完第 2 輪之後再做這部分，做完再接著跑剩下的輪次。它量的是從寫規格到 PR 可以合併的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
 
 ```bash
 cd /e/whetstone-lab

@@ -22,7 +22,7 @@ const walk = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flat
 function test(cwd, args, env = {}) {
   return new Promise((done) => {
     const t = Date.now();
-    const child = spawn('node', ['--test', '--test-reporter=tap', ...args], { cwd, env: { ...process.env, ...env } });
+    const child = spawn('node', ['--test', '--test-reporter=tap', ...args], { cwd, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=256', ...env } });
     let text = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), 20_000);
     child.stdout.on('data', (d) => (text += d));

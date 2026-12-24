@@ -1,0 +1,40 @@
+{
+  "id": "range-minimal-r4",
+  "task": "range",
+  "arm": "minimal",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 15685,
+  "durationMs": 13175,
+  "apiMs": 10975,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.0956376,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 7814,
+    "cacheRead": 44868,
+    "output": 1206
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 7814,
+      "cacheRead": 44868,
+      "output": 1206,
+      "usd": 0.0956376
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): count orders placed on the last day of the range"
+  ]
+}

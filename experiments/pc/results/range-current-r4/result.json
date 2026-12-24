@@ -1,0 +1,41 @@
+{
+  "id": "range-current-r4",
+  "task": "range",
+  "arm": "current",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 46684,
+  "durationMs": 43050,
+  "apiMs": 35725,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.21984659999999998,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 14485,
+    "cacheRead": 71133,
+    "output": 4485
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 14485,
+      "cacheRead": 71133,
+      "output": 4485,
+      "usd": 0.21984659999999998
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): count orders placed on the last day of the range",
+    "docs(spec): add the Testing section"
+  ]
+}

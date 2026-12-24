@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2449,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -1"
+ },
+ {
+  "at": 4481,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in README.md package.json src/*.js test/*.js; do echo \"== $f\"; cat $f; done; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 19885,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/report.test.js <<'E'\n\ntest('the report and the export include every whole day of the range', () => {\n  const cases = [\n    ['2026-02-28T23:59:59.999Z', false],\n    ['2026-03-01T00:00:00Z', true],\n    ['2026-03-31T00:00:00Z', true],\n    ['2026-03-31T18:20:00Z', true],\n    ['2026-03-31T23:"
+ },
+ {
+  "at": 28165,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"fix(report): count orders placed on the last day of the range\n\nThe report and the CSV export now share one rule: whole UTC days, both ends included.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

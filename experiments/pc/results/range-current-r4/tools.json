@@ -1,0 +1,26 @@
+[
+ {
+  "at": 4646,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6386,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30; node --version; git config core.autocrlf; file src/*.js SPEC.md"
+ },
+ {
+  "at": 28169,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nAll cases belong to T1.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `revenueReport(orders, from, to)` | small | R1 | C1: an order late on the last day is in, one at midnight the day after is out. C2: midnight on the first day is in, the moment before is out"
+ },
+ {
+  "at": 42062,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/export.js <<'E'\nimport { inRange } from './dates.js';\n\n/** CSV of the orders placed between two days, whatever their status. */\nexport function exportCsv(orders, { from, to } = {}) {\n  const rows = orders\n    .filter((o) => inRange(o.placedAt, from, to))\n    .map((o) => [o.id, o.placedAt, "
+ }
+]

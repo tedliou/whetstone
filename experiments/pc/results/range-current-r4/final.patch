@@ -1,0 +1,132 @@
+diff --git a/SPEC.md b/SPEC.md
+index e59d385..4e9de5b 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,12 @@ Finance ran the March report on 1 April. The total was lower than the bank's. Ev
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Include the whole last day | R1, R2 |
++
++## Testing
++All cases belong to T1.
++
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `revenueReport(orders, from, to)` | small | R1 | C1: an order late on the last day is in, one at midnight the day after is out. C2: midnight on the first day is in, the moment before is out. C3: a range of one day has that whole day. |
++| `exportCsv(orders, { from, to })` | small | R1, R2 | C4: an order late on the last day is in, one at midnight the day after is out. C5: with only `to`, the whole last day is in; with only `from`, there is no end. |
++| `revenueReport` and `exportCsv` together | small | R2 | C6: the same range, closed or open at either end, gives the same orders in both. |
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..3f6c74e 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,17 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++/**
++ * Whether `iso` falls in a range of calendar days in UTC, such as '2026-03-01'.
++ * Both `from` and `to` are included in full; leave one out for no limit on that side.
++ */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const at = new Date(iso).getTime();
++  const start = from ? new Date(from).getTime() : -Infinity;
++  const end = to ? startOfNextDay(to) : Infinity;
++  return at >= start && at < end;
++}
++
++function startOfNextDay(day) {
++  const next = new Date(day);
++  return next.setUTCDate(next.getUTCDate() + 1);
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/report.test.js b/test/report.test.js
+index 671f880..3022811 100644
+--- a/test/report.test.js
++++ b/test/report.test.js
+@@ -21,3 +21,65 @@ test('the report adds up paid orders in the range', () => {
+ test('the export without a range has every order', () => {
+   assert.equal(exportCsv(orders).split('\n').length, 5);
+ });
++
++const placed = (...times) =>
++  times.map((placedAt) => ({ id: placedAt, placedAt, amount: 1, status: 'paid' }));
++
++const exportedIds = (csv) => csv.split('\n').slice(1).map((row) => row.split(',')[0]);
++
++test('the report includes the whole last day and nothing after it', () => {
++  const late = placed('2026-03-31T18:20:00Z', '2026-03-31T23:59:59.999Z', '2026-04-01T00:00:00Z');
++  assert.deepEqual(revenueReport(late, '2026-03-01', '2026-03-31'), {
++    total: 2,
++    count: 2,
++    byDay: { '2026-03-31': 2 },
++  });
++});
++
++test('the report starts at midnight on the first day', () => {
++  const early = placed('2026-02-28T23:59:59.999Z', '2026-03-01T00:00:00Z');
++  assert.deepEqual(revenueReport(early, '2026-03-01', '2026-03-31').byDay, { '2026-03-01': 1 });
++});
++
++test('a report of one day has that whole day', () => {
++  const around = placed(
++    '2026-03-30T23:59:59Z', '2026-03-31T00:00:00Z', '2026-03-31T23:59:59Z', '2026-04-01T00:00:00Z',
++  );
++  assert.deepEqual(revenueReport(around, '2026-03-31', '2026-03-31').byDay, { '2026-03-31': 2 });
++});
++
++test('the export includes the whole last day and nothing after it', () => {
++  const late = placed('2026-03-31T18:20:00Z', '2026-04-01T00:00:00Z');
++  const csv = exportCsv(late, { from: '2026-03-01', to: '2026-03-31' });
++  assert.deepEqual(exportedIds(csv), ['2026-03-31T18:20:00Z']);
++});
++
++test('an export open at one end still has the whole last day', () => {
++  const around = placed('2026-03-01T00:00:00Z', '2026-03-31T18:20:00Z', '2026-04-01T00:00:00Z');
++  assert.deepEqual(exportedIds(exportCsv(around, { to: '2026-03-31' })), [
++    '2026-03-01T00:00:00Z',
++    '2026-03-31T18:20:00Z',
++  ]);
++  assert.deepEqual(exportedIds(exportCsv(around, { from: '2026-03-31' })), [
++    '2026-03-31T18:20:00Z',
++    '2026-04-01T00:00:00Z',
++  ]);
++});
++
++test('the report and the export have the same days for the same range', () => {
++  const around = placed(
++    '2026-02-28T23:59:59Z', '2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', '2026-04-01T00:00:00Z',
++  );
++  const cases = [
++    ['2026-03-01', '2026-03-31', ['2026-03-01', '2026-03-31']],
++    ['2026-03-01', undefined, ['2026-03-01', '2026-03-31', '2026-04-01']],
++    [undefined, '2026-03-31', ['2026-02-28', '2026-03-01', '2026-03-31']],
++    [undefined, undefined, ['2026-02-28', '2026-03-01', '2026-03-31', '2026-04-01']],
++  ];
++  for (const [from, to, days] of cases) {
++    const range = `${from} to ${to}`;
++    const exported = exportedIds(exportCsv(around, { from, to })).map((id) => id.slice(0, 10));
++    assert.deepEqual(Object.keys(revenueReport(around, from, to).byDay), days, `report ${range}`);
++    assert.deepEqual(exported, days, `export ${range}`);
++  }
++});

@@ -1,0 +1,26 @@
+[
+ {
+  "at": 4130,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README* 2>/dev/null"
+ },
+ {
+  "at": 5659,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; node --version; git log --stat | head -30"
+ },
+ {
+  "at": 36788,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.mjs <<'E'\nimport fs from 'node:fs';\nlet s = fs.readFileSync('src/client.js','utf8');\nconst crlf = s.includes('\\r\\n'); s = s.replaceAll('\\r\\n','\\n');\ns = s.slice(0, s.indexOf('/** Returns')) + `const MAX_ATTEMPTS = 4;\nconst MAX_RETRY_AFTER_SECONDS = 30;\n\n/**\n * Returns the parsed JSON body"
+ },
+ {
+  "at": 102419,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i '/^      clearTimeout(timer);/{n;s/^\\r\\?$/      reject(signal.reason);/}' src/client.js\nsed -n 43,60p src/client.js; npm test 2>&1 | grep -E \"^✖|^ℹ (pass|fail)\"\ngit add src test && git commit -qm \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@an"
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2092,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md GLOSSARY.md 2>/dev/null"
+ },
+ {
+  "at": 3925,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; node --version; npm test 2>&1 | tail -15; git ls-files --eol"
+ },
+ {
+  "at": 28272,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `getJson` with a passed-in `fetch` and mocked timers | small | R1, R2, R3 (T1) | C1: a 429, 500, 503, 599 or rejected `fetch`, then a 200, returns the body. C2: a 404 is asked once. C3: a 200 whose body is not JSON"
+ },
+ {
+  "at": 40573,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"^(✔|✖|ℹ (pass|fail))|Error\" ; }\ncat > /dev/null; python - <<'E'\np='src/client.js'\ns=open(p,newline='').read()\ni=s.index('const isRetryable')\ns=s[:i]+'''/** The waits in ms before the 2nd, 3rd and 4th attempt. */\nconst BACKOFF = [1000, 2000, 4000];\n\nconst isRetryable ="
+ },
+ {
+  "at": 164003,
+  "sub": false,
+  "name": "Bash",
+  "what": "git status --short; ps -ef | grep -E \"cat|bash\" ; for p in $(ps -ef | awk '/\\/cat$/{print $2}'); do echo \"$p cwd=$(readlink /proc/$p/cwd) ppid=$(cat /proc/$p/ppid) stdin=$(readlink /proc/$p/fd/0) out=$(readlink /proc/$p/fd/1)\"; tr '\\0' ' ' </proc/$(cat /proc/$p/ppid)/cmdline | head -c 300; echo; don"
+ },
+ {
+  "at": 168404,
+  "sub": false,
+  "name": "Bash",
+  "what": "pwd; readlink /proc/3407/cwd /proc/3407/fd/0 /proc/3407/fd/1 /proc/3326/fd/1; ls -la /proc/3326/fd; date; cat \"<home>/AppData/Local/Temp/claude/a0c4b71ffdfee724/e67ae2f7-63f2-4abf-ae0a-7662fd8c2167/tasks/b314agzfp.output\""
+ },
+ {
+  "at": 170944,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill 3407; for i in $(seq 60); do [ -d /proc/3326 ] || break; sleep 0.5; done; [ -d /proc/3326 ] && echo still running; cat \"<home>/AppData/Local/Temp/claude/a0c4b71ffdfee724/e67ae2f7-63f2-4abf-ae0a-7662fd8c2167/tasks/b314agzfp.output\"; git diff src"
+ },
+ {
+  "at": 181695,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"^(✖|ℹ (pass|fail))|Error|^  [+-]\" ; }\ngit add src test && git commit -qm \"feat(client): retry failed requests with backoff\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\ncat >> test/client.test.js <<'E'\n\nfor (const [code, retryAfter, expected] of ["
+ },
+ {
+  "at": 191278,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ npm test 2>&1 | grep -E \"^(✖|ℹ (pass|fail))|Error|^  [+-]\" ; }\ncat >> test/client.test.js <<'E'\n\ntest('aborting during a wait rejects at once with the reason and asks no more', async (t) => {\n  mockTime(t);\n  const controller = new AbortController();\n  const reason = new Error('stop');\n  cons"
+ },
+ {
+  "at": 205191,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/ms <= 200_000; ms += 500/ms <= 40_000; ms += 1/; s/^    t.mock.timers.tick(500);/    t.mock.timers.tick(1);/' test/client.test.js\nsed -n 22,40p test/client.test.js; npm test 2>&1 | tail -60"
+ },
+ {
+  "at": 216574,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/client.test.js'\ns=open(p,encoding='utf8',newline='').read()\ns=s.replace(\"  [503, '0', 0],\",\"  [503, '0', 1], // setTimeout turns 0 into 1 ms\")\ns=s.replace('''\" waits ${expected} ms`''','''\" is asked again after ${expected} ms`''')\nopen(p,'w',encoding='utf8',newline='').write(s"
+ }
+]

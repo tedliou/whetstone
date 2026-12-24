@@ -1,0 +1,50 @@
+[
+ {
+  "at": 4949,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 38863,
+  "sub": false,
+  "name": "Bash",
+  "what": "node --version; npm test 2>&1 | tail -12\ncat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `getJson(url, { fetch })`, with a stand-in `fetch` and a fake clock | small | R1, R2, R3 (T1) | C1: a 503, then a 200, returns the body. C2: a 429, and a 599, are retried. C"
+ },
+ {
+  "at": 46972,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > /tmp/t.sh <<'E'\nnpm test 2>&1 | grep -E \"^(✔|✖|ℹ (pass|fail))|^  +(Error|TypeError|AssertionError|HttpError)|^  \\[?Assert|^[+-] \" | awk '!s[$0]++' \nE\npython - <<'E'\np='src/client.js';s=open(p).read()\ns=s.replace(\"\"\"  const response = await fetch(url);\n  if (!response.ok)\"\"\",\"\"\"  let response ="
+ },
+ {
+  "at": 50704,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/client.js <<'E'\nexport class HttpError extends Error {\n  constructor(status) {\n    super(`HTTP ${status}`);\n    this.name = 'HttpError';\n    this.status = status;\n  }\n}\n\nconst isRetryable = (status) => status === 429 || (status >= 500 && status <= 599);\n\n/** Returns the parsed JSON body, o"
+ },
+ {
+  "at": 64997,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/client.js';s=open(p).read()\ni=s.index(\"/** Returns\")\ns=s[:i].replace(\"const isRetryable\",\"const MAX_ATTEMPTS = 4;\\n\\nconst isRetryable\")+\"\"\"/** Returns the parsed JSON body, or throws HttpError on a status outside 2xx. */\nexport async function getJson(url, { fetch = globalThis."
+ },
+ {
+  "at": 81779,
+  "sub": false,
+  "name": "Bash",
+  "what": "git status --short; git add src/client.js test/retry.test.js; git commit -qm \"feat(client): retry failed requests with backoff\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nf() { sh /tmp/t.sh | grep -v \"^✔\"; }\ncat >> test/retry.test.js <<'E'\n\nfor (const code of [429, 503]) {\n  t"
+ },
+ {
+  "at": 102761,
+  "sub": false,
+  "name": "Bash",
+  "what": "f() { sh /tmp/t.sh | grep -v \"^✔\"; }\npython - <<'E'\np='src/client.js';s=open(p).read()\ns=s.replace(\"const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\",\"\"\"/** Resolves after ms, or rejects with the signal's reason as soon as it aborts. */\nfunction wait(ms, signal) {\n  return new"
+ },
+ {
+  "at": 117242,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/retry.test.js <<'E'\n\ntest('C16: aborting during the last attempt rejects with the reason, not with the rejection of fetch', async () => {\n  const controller = new AbortController();\n  const reason = new Error('import cancelled');\n  const { fetch } = fetchAnswering(status(500), status(500"
+ }
+]

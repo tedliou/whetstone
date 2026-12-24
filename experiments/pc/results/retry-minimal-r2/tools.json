@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3545,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -e SPEC.md -e lock | head -40 | xargs tail -n +1"
+ },
+ {
+  "at": 28455,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.mjs <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('src/client.js','utf8').replace(/\\r\\n/g,'\\n');\ns=s.slice(0,s.indexOf('/** Returns'))+`const MAX_ATTEMPTS = 4;\nconst MAX_RETRY_AFTER_SECONDS = 30;\n\n/** Milliseconds to wait after the given failed attempt (1-based). */\nfunction retry"
+ },
+ {
+  "at": 31851,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

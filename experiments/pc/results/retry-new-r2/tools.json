@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2287,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4061,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; grep -rn getJson . --include=* --exclude-dir=.git -l; node --version; npm test 2>&1 | tail -15; ls -a"
+ },
+ {
+  "at": 37717,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.mjs <<'E'\nimport fs from 'node:fs';\nlet s = fs.readFileSync('src/client.js','utf8').replace(/\\r\\n/g,'\\n');\nconst i = s.indexOf('/** Returns');\ns = `import { setTimeout as sleep } from 'node:timers/promises';\n\nconst MAX_ATTEMPTS = 4;\nconst FIRST_DELAY_MS = 1000;\nconst MAX_RETRY_AFTER_MS = "
+ },
+ {
+  "at": 162972,
+  "sub": false,
+  "name": "Bash",
+  "what": "echo \"self $$\"; powershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process | ? { $_.Name -match \"^(bash|node|timeout|sh)\" } | select ProcessId,ParentProcessId,CreationDate,@{n=\"C\";e={$_.CommandLine.Substring(0,[Math]::Min(170,$_.CommandLine.Length))}} | ft -auto -wrap | out-string -width 230'"
+ },
+ {
+  "at": 165278,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/889895121181/scratchpad/probe.test.mjs\" <<'E'\nimport { test } from 'node:test';\nimport { setTimeout as named } from 'node:timers/promises';\nimport tp from 'node:timers/promises';\ntest('p', async (t) => {\n  t.mock.timers.enable({ apis: ['setTimeout'] });\n  le"
+ },
+ {
+  "at": 171947,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/889895121181/scratchpad\"\nkids(){ ps -ef | awk -v p=$1 '$3==p && $2 ~ /^[0-9]+$/ {print $2}'; }\nkill 3386; for a in $(kids 3386) 3884; do for b in $(kids $a); do for c in $(kids $b); do kill $c; done; kill $b; done; kill $a; done 2>/dev/null\nsleep 2; ps -ef | awk"
+ },
+ {
+  "at": 186197,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/889895121181/scratchpad/mutate.sh\" <<'E'\nB=\"$1/good.js\"; cp src/client.js \"$B\"\nm(){ sed -i \"$1\" src/client.js; cmp -s \"$B\" src/client.js && echo NOCHANGE; echo \"== $1: $(timeout 8 node --test --test-timeout=3000 2>&1 | grep -E '^ℹ (fail|cancelled)' | tr '\\n'"
+ },
+ {
+  "at": 206323,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > e.mjs <<'E'\nimport fs from 'node:fs';\nlet s = fs.readFileSync('test/client.test.js','utf8');\nconst i = s.indexOf(\"test('aborting during a request\");\ns = s.slice(0,i) + `for (const [name, outcome] of [\n  ['fails', reject(offline)],\n  ['ends in a 404', reply(404)],\n]) {\n  test(\\`aborting during "
+ }
+]

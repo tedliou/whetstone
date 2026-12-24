@@ -1,0 +1,256 @@
+diff --git a/README.md b/README.md
+index c1a464e..63c21d2 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,5 @@
+ # fetcher
+ 
+ A small wrapper around `fetch`. `npm test` runs the tests.
++
++`getJson(url, { fetch, signal })` makes up to 4 attempts when `fetch` rejects or the status is 429 or 5xx. It waits 1, 2 and 4 seconds between them, or as long as `Retry-After` asks on a 429 or 503 (whole seconds, at most 30). Aborting `signal` stops it at once.
+diff --git a/SPEC.md b/SPEC.md
+index 61c4173..bfa814a 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -17,3 +17,11 @@ One short outage of the API makes the nightly import fail.
+ |---|---|---|
+ | T1 | Retry with backoff | R1, R2, R3 |
+ | T2 | Retry-After and abort | R4, R5 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `getJson` with a passed-in `fetch` and mocked timers | small | R1, R2, R3 (T1) | C1: a 429, 500, 503, 599 or rejected `fetch`, then a 200, returns the body. C2: a 404 is asked once. C3: a 200 whose body is not JSON is asked once. C4: always 500 makes 4 attempts, 1000, 2000 and 4000 ms apart, then throws `HttpError` 500. C5: `fetch` always rejecting throws the last rejection. |
++| `getJson` with a passed-in `fetch` and mocked timers | small | R4, R5 (T2) | C6: `Retry-After` in whole seconds sets the wait on 429 and 503, including 0, capped at 30 s. C7: a date, a fraction, a negative number, or the header on another status leaves the normal wait. C8: aborting during a wait rejects at once with the signal's reason, with no further attempt. C9: aborting during a request, the last one included, rejects with the signal's reason, with no further attempt. C10: an already aborted signal makes no attempt. C11: `fetch` receives the signal. |
++
++Time is mocked with `mock.timers` from `node:test`, so the client needs no option for it.
+diff --git a/src/client.js b/src/client.js
+index 8beb2cc..c21a620 100644
+--- a/src/client.js
++++ b/src/client.js
+@@ -6,9 +6,55 @@ export class HttpError extends Error {
+   }
+ }
+ 
+-/** Returns the parsed JSON body, or throws HttpError on a status outside 2xx. */
+-export async function getJson(url, { fetch = globalThis.fetch } = {}) {
+-  const response = await fetch(url);
+-  if (!response.ok) throw new HttpError(response.status);
+-  return response.json();
++/** The waits in ms before the 2nd, 3rd and 4th attempt. */
++const BACKOFF = [1000, 2000, 4000];
++
++const MAX_RETRY_AFTER = 30_000;
++
++const isRetryable = (status) => status === 429 || (status >= 500 && status <= 599);
++
++/** Resolves after ms, or rejects with the signal's reason as soon as it aborts. */
++function wait(ms, signal) {
++  return new Promise((resolve, reject) => {
++    const onAbort = () => {
++      clearTimeout(timer);
++      reject(signal.reason);
++    };
++    const timer = setTimeout(() => {
++      signal?.removeEventListener('abort', onAbort);
++      resolve();
++    }, ms);
++    signal?.addEventListener('abort', onAbort, { once: true });
++  });
++}
++
++/** The wait in ms the server asks for, or undefined when it asks for none in whole seconds. */
++function retryAfter(response) {
++  if (response?.status !== 429 && response?.status !== 503) return undefined;
++  const header = response.headers.get('Retry-After');
++  if (!/^\d+$/.test(header)) return undefined;
++  return Math.min(Number(header) * 1000, MAX_RETRY_AFTER);
++}
++
++/**
++ * Returns the parsed JSON body, or throws HttpError on a status outside 2xx.
++ * A rejected fetch, a 429 and a 5xx are tried again, up to 4 attempts in total.
++ * When the signal aborts, it stops at once and rejects with the signal's reason.
++ */
++export async function getJson(url, { fetch = globalThis.fetch, signal } = {}) {
++  for (let attempt = 0; ; attempt++) {
++    signal?.throwIfAborted();
++    const isLast = attempt === BACKOFF.length;
++    let response;
++    try {
++      response = await fetch(url, { signal });
++    } catch (error) {
++      signal?.throwIfAborted();
++      if (isLast) throw error;
++    }
++    signal?.throwIfAborted();
++    if (response?.ok) return response.json();
++    if (response && (isLast || !isRetryable(response.status))) throw new HttpError(response.status);
++    await wait(retryAfter(response) ?? BACKOFF[attempt], signal);
++  }
+ }
+diff --git a/test/client.test.js b/test/client.test.js
+index 3ea4ff1..8528622 100644
+--- a/test/client.test.js
++++ b/test/client.test.js
+@@ -2,7 +2,157 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { getJson } from '../src/index.js';
+ 
+-test('a 404 is thrown as an HttpError with its status', async () => {
+-  const fetch = async () => new Response('', { status: 404 });
+-  await assert.rejects(getJson('https://api.test/x', { fetch }), { name: 'HttpError', status: 404 });
++const URL = 'https://api.test/x';
++const status = (code, headers) => () => new Response('', { status: code, headers });
++const ok = () => Response.json({ id: 1 });
++const rejects = (error) => () => { throw error; };
++
++/** A fetch that gives the answers in turn, repeating the last, and records when it was called. */
++function fakeFetch(...answers) {
++  const calls = [];
++  const fetch = async () => {
++    calls.push(Date.now());
++    return answers[Math.min(calls.length, answers.length) - 1]();
++  };
++  const waits = () => calls.slice(1).map((time, i) => time - calls[i]);
++  return { fetch, calls, waits };
++}
++
++const turn = () => new Promise((resolve) => setImmediate(resolve));
++
++/** Moves the mocked clock on until the promise settles, and returns how it did. */
++async function settle(t, promise) {
++  let result;
++  promise.then((value) => { result = { value }; }, (error) => { result = { error }; });
++  for (let ms = 0; ms <= 40_000; ms += 1) {
++    await turn();
++    if (result) return result;
++    t.mock.timers.tick(1);
++  }
++  throw new Error('getJson did not settle');
++}
++
++const mockTime = (t) => t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++
++test('a 404 is thrown as an HttpError with its status, and asked once', async (t) => {
++  mockTime(t);
++  const { fetch, calls } = fakeFetch(status(404));
++  const { error } = await settle(t, getJson(URL, { fetch }));
++  assert.equal(error.name, 'HttpError');
++  assert.equal(error.status, 404);
++  assert.equal(calls.length, 1);
++});
++
++for (const [name, failure] of [
++  ['a 429', status(429)],
++  ['a 500', status(500)],
++  ['a 503', status(503)],
++  ['a 599', status(599)],
++  ['a rejected fetch', rejects(new TypeError('fetch failed'))],
++]) {
++  test(`${name} followed by a 200 returns the body`, async (t) => {
++    mockTime(t);
++    const { fetch } = fakeFetch(failure, ok);
++    assert.deepEqual(await settle(t, getJson(URL, { fetch })), { value: { id: 1 } });
++  });
++}
++
++test('a lasting 500 is asked 4 times with growing waits, then thrown', async (t) => {
++  mockTime(t);
++  const { fetch, calls, waits } = fakeFetch(status(500));
++  const { error } = await settle(t, getJson(URL, { fetch }));
++  assert.equal(error.name, 'HttpError');
++  assert.equal(error.status, 500);
++  assert.equal(calls.length, 4);
++  assert.deepEqual(waits(), [1000, 2000, 4000]);
++});
++
++test('a fetch that keeps rejecting throws its last rejection after 4 attempts', async (t) => {
++  mockTime(t);
++  const last = new TypeError('last');
++  const earlier = rejects(new TypeError('earlier'));
++  const { fetch, calls } = fakeFetch(earlier, earlier, earlier, rejects(last));
++  const { error } = await settle(t, getJson(URL, { fetch }));
++  assert.equal(error, last);
++  assert.equal(calls.length, 4);
++});
++
++test('a 200 whose body is not JSON is asked once', async (t) => {
++  mockTime(t);
++  const { fetch, calls } = fakeFetch(() => new Response('<html>'));
++  const { error } = await settle(t, getJson(URL, { fetch }));
++  assert.equal(error.name, 'SyntaxError');
++  assert.equal(calls.length, 1);
++});
++
++for (const [code, retryAfter, expected] of [
++  [429, '7', 7000],
++  [503, '7', 7000],
++  [503, '0', 1], // setTimeout turns 0 into 1 ms
++  [429, '30', 30_000],
++  [429, '120', 30_000],
++  [429, 'Fri, 25 Dec 2026 10:00:00 GMT', 1000],
++  [429, '1.5', 1000],
++  [429, '-5', 1000],
++  [500, '7', 1000],
++]) {
++  test(`a ${code} with Retry-After "${retryAfter}" is asked again after ${expected} ms`, async (t) => {
++    mockTime(t);
++    const { fetch, waits } = fakeFetch(status(code, { 'Retry-After': retryAfter }), ok);
++    await settle(t, getJson(URL, { fetch }));
++    assert.deepEqual(waits(), [expected]);
++  });
++}
++
++test('aborting during a wait rejects at once with the reason and asks no more', async (t) => {
++  mockTime(t);
++  const controller = new AbortController();
++  const reason = new Error('stop');
++  const { fetch, calls } = fakeFetch(status(503));
++  let caught;
++  getJson(URL, { fetch, signal: controller.signal }).catch((error) => { caught = error; });
++  await turn();
++  t.mock.timers.tick(500);
++  controller.abort(reason);
++  await turn();
++  assert.equal(caught, reason);
++  t.mock.timers.tick(60_000);
++  await turn();
++  assert.equal(calls.length, 1);
++});
++
++for (const attempt of [1, 4]) {
++  test(`aborting during attempt ${attempt} rejects with the reason and asks no more`, async (t) => {
++    mockTime(t);
++    const controller = new AbortController();
++    const reason = new Error('stop');
++    let calls = 0;
++    // Like the real fetch, it only learns of the abort through the signal it is given.
++    const fetch = async (url, { signal } = {}) => {
++      calls += 1;
++      if (calls === attempt) controller.abort(reason);
++      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
++      return new Response('', { status: 503 });
++    };
++    const { error } = await settle(t, getJson(URL, { fetch, signal: controller.signal }));
++    assert.equal(error, reason);
++    assert.equal(calls, attempt);
++  });
++}
++
++test('an already aborted signal makes no attempt', async (t) => {
++  mockTime(t);
++  const reason = new Error('stop');
++  const { fetch, calls } = fakeFetch(ok);
++  const { error } = await settle(t, getJson(URL, { fetch, signal: AbortSignal.abort(reason) }));
++  assert.equal(error, reason);
++  assert.equal(calls.length, 0);
++});
++
++test('the signal is passed to fetch', async () => {
++  const { signal } = new AbortController();
++  let passed;
++  const fetch = async (url, options) => { passed = options?.signal; return ok(); };
++  await getJson(URL, { fetch, signal });
++  assert.equal(passed, signal);
+ });

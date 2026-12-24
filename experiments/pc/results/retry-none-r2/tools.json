@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3558,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5156,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git log --stat | head -30; node -v; grep -rn getJson . --include=*.js -l"
+ },
+ {
+  "at": 32027,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E' 2>/dev/null || echo PYFAIL\ns=open('src/client.js',encoding='utf-8',newline='').read()\ni=s.index('/** Returns')\nnew='''const MAX_ATTEMPTS = 4;\nconst FIRST_DELAY_MS = 1000;\nconst MAX_RETRY_AFTER_MS = 30_000;\n\n/**\n * Returns the parsed JSON body, or throws HttpError on a status outside 2"
+ },
+ {
+  "at": 35559,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

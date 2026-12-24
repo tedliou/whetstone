@@ -19,12 +19,15 @@ const walk = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flat
   e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(join(dir, e.name), base) : [relative(base, join(dir, e.name)).replaceAll('\\', '/')]);
 
 /** Runs node's test runner; returns { pass: [names], fail: [names], ms }. A crash or a timeout fails everything. */
-function test(cwd, args, env = {}) {
+function test(cwd, args, env = {}, limit = 60_000) {
   return new Promise((done) => {
     const t = Date.now();
-    const child = spawn('node', ['--test', '--test-reporter=tap', ...args], { cwd, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=256', ...env } });
+    const child = spawn('node', ['--test', '--test-reporter=tap', ...args], { detached: true, stdio: ['ignore', 'pipe', 'ignore'], cwd, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=256', ...env } });
     let text = '';
-    const timer = setTimeout(() => child.kill('SIGKILL'), 10_000);
+    const timer = setTimeout(() => {
+      // The whole group: a seeded endless loop runs in a grandchild and would keep a core busy.
+      try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    }, limit);
     child.stdout.on('data', (d) => (text += d));
     child.on('close', () => {
       clearTimeout(timer);
@@ -135,13 +138,15 @@ async function score(id) {
     wording = own.pass.filter((n) => !w.pass.includes(n));
   }
 
+  const limit = 10_000 + 3 * Math.max(accept.ms, ...runs.map((r) => r.ms));
+
   // In a chain only the last step gets seeded faults, over everything the chain wrote.
   const list = meta.step && meta.step < 5 ? [] : mutants(repo, src);
   const both = await pool(list, Math.max(2, Math.floor(availableParallelism() / 2)), async (m, k) => {
     const dir = join(tmp, `m${k}`);
     cpSync(repo, dir, { recursive: true, filter: (s) => !s.endsWith('.git') });
     writeFileSync(join(dir, m.file), m.code);
-    const [a, b] = await Promise.all([test(dir, []), test(tmp, [hiddenFile], { REPO: dir })]);
+    const [a, b] = await Promise.all([test(dir, [], {}, limit), test(tmp, [hiddenFile], { REPO: dir }, limit)]);
     rmSync(dir, { recursive: true, force: true });
     return { at: `${m.file}:${m.line}`, own: own.pass.filter((n) => !a.pass.includes(n)), hidden: accept.pass.filter((n) => !b.pass.includes(n)).length };
   });

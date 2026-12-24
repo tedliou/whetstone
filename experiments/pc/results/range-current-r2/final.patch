@@ -1,0 +1,131 @@
+diff --git a/SPEC.md b/SPEC.md
+index e59d385..57e3b10 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,14 @@ Finance ran the March report on 1 April. The total was lower than the bank's. Ev
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Include the whole last day | R1, R2 |
++
++## Design
++| Decision | Check |
++|---|---|
++| `inRange` in `src/dates.js` is the only code that decides whether a moment falls in a range of days. A range runs from the start of `from` up to, not including, the start of the day after `to`, in UTC. A missing bound leaves that side open, as the export already did; this now holds for the report too. | `test/architecture.test.js`: no other file in `src/` uses `Date`. It reads source files, so it is a design check and not a seam below; it runs with `npm test`. |
++
++## Testing
++| Seam | Size | Covers | Cases | Ticket |
++|---|---|---|---|---|
++| `revenueReport(orders, from, to)` | small | R1, R2 | order during the last day is in; order at the next midnight is out; first and last millisecond of a one-day range are in, the milliseconds around it are out; a missing bound is open | T1 |
++| `exportCsv(orders, { from, to })` | small | R2 | order during the last day is in and at the next midnight is out; first and last millisecond of a one-day range are in, the milliseconds around it are out; only `from` or only `to` leaves the other side open | T1 |
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..5517a3f 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,11 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/** `from` and `to` are calendar days in UTC, such as '2026-03-01'; both are included in full. A missing one leaves that side open. */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const at = Date.parse(iso);
++  const start = from ? Date.parse(from) : -Infinity;
++  const end = to ? Date.parse(to) + DAY_MS : Infinity;
++  return at >= start && at < end;
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/architecture.test.js b/test/architecture.test.js
+new file mode 100644
+index 0000000..449a608
+--- /dev/null
++++ b/test/architecture.test.js
+@@ -0,0 +1,12 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++const src = new URL('../src/', import.meta.url);
++
++test('only dates.js works with Date, so every range of days follows one rule', () => {
++  const users = readdirSync(src, { recursive: true })
++    .filter((file) => file.endsWith('.js'))
++    .filter((file) => /\bDate\b/.test(readFileSync(new URL(file.replaceAll('\\', '/'), src), 'utf8')));
++  assert.deepEqual(users, ['dates.js']);
++});
+diff --git a/test/report.test.js b/test/report.test.js
+index 671f880..25bb3ad 100644
+--- a/test/report.test.js
++++ b/test/report.test.js
+@@ -21,3 +21,50 @@ test('the report adds up paid orders in the range', () => {
+ test('the export without a range has every order', () => {
+   assert.equal(exportCsv(orders).split('\n').length, 5);
+ });
++
++const paidAt = (...moments) =>
++  moments.map((placedAt) => ({ id: placedAt, placedAt, amount: 10, status: 'paid' }));
++
++test('the report includes orders during its last day and none from the next midnight', () => {
++  const placed = paidAt('2026-03-31T18:20:00Z', '2026-04-01T00:00:00Z');
++  assert.deepEqual(revenueReport(placed, '2026-03-01', '2026-03-31'), {
++    total: 10,
++    count: 1,
++    byDay: { '2026-03-31': 10 },
++  });
++});
++
++const aroundOneDay = paidAt(
++  '2026-03-30T23:59:59.999Z',
++  '2026-03-31T00:00:00.000Z',
++  '2026-03-31T23:59:59.999Z',
++  '2026-04-01T00:00:00.000Z',
++);
++
++test('a one-day report covers that day from its first to its last millisecond', () => {
++  const report = revenueReport(aroundOneDay, '2026-03-31', '2026-03-31');
++  assert.deepEqual(report.byDay, { '2026-03-31': 20 });
++});
++
++test('a report without a first or last day is open on that side', () => {
++  assert.deepEqual(revenueReport(aroundOneDay, undefined, '2026-03-30').byDay, { '2026-03-30': 10 });
++  assert.deepEqual(revenueReport(aroundOneDay, '2026-04-01').byDay, { '2026-04-01': 10 });
++});
++
++const exportedIds = (csv) => csv.split('\n').slice(1).map((row) => row.split(',')[0]);
++
++test('the export includes orders during its last day and none from the next midnight', () => {
++  const placed = paidAt('2026-03-31T18:20:00Z', '2026-04-01T00:00:00Z');
++  const csv = exportCsv(placed, { from: '2026-03-01', to: '2026-03-31' });
++  assert.deepEqual(exportedIds(csv), ['2026-03-31T18:20:00Z']);
++});
++
++test('a one-day export covers that day from its first to its last millisecond', () => {
++  const csv = exportCsv(aroundOneDay, { from: '2026-03-31', to: '2026-03-31' });
++  assert.deepEqual(exportedIds(csv), ['2026-03-31T00:00:00.000Z', '2026-03-31T23:59:59.999Z']);
++});
++
++test('an export without a first or last day is open on that side', () => {
++  assert.deepEqual(exportedIds(exportCsv(aroundOneDay, { to: '2026-03-30' })), ['2026-03-30T23:59:59.999Z']);
++  assert.deepEqual(exportedIds(exportCsv(aroundOneDay, { from: '2026-04-01' })), ['2026-04-01T00:00:00.000Z']);
++});

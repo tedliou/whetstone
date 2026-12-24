@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2222,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* CLAUDE.md GLOSSARY.md 2>/dev/null"
+ },
+ {
+  "at": 3763,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30; git status --short"
+ },
+ {
+  "at": 24686,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `revenueReport` and `exportCsv` (`src/index.js`), one table run through both | small | R1, R2 | C1: the first instant of the first day is in, the instant before is out. C2: late on the last day is in, midnight of t"
+ },
+ {
+  "at": 31092,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/dates.js src/export.js test/report.test.js && git commit -q -F - <<'E'\nfix(report): count orders placed on the last day of the range\n\nThe end of a range was compared as midnight at the start of its last day,\nso later orders that day were dropped. The CSV export had its own copy o"
+ }
+]

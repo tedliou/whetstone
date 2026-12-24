@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3432,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4874,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 17799,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/dates.js <<'E'\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\n/**\n * `from` and `to` are calendar days in UTC, such as '2026-03-01'.\n * Both days are included in full; a missing bound leaves that side open.\n */\nexport function inRange(iso, from, to) {\n  const at = new Date(iso).getTime();\n  const st"
+ }
+]

@@ -1,0 +1,118 @@
+diff --git a/SPEC.md b/SPEC.md
+index e59d385..87c8aa7 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,10 @@ Finance ran the March report on 1 April. The total was lower than the bank's. Ev
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Include the whole last day | R1, R2 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `revenueReport` and `exportCsv` (`src/index.js`), one table run through both | small | R1, R2 | C1: the first instant of the first day is in, the instant before is out. C2: late on the last day is in, midnight of the next day is out. C3: a one-day range has that whole day. C4: a range with only `from` or only `to` is open on the other side. |
++
++All cases belong to T1.
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..174ebd1 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,14 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/**
++ * `from` and `to` are calendar days in UTC, such as '2026-03-01'. Both days are
++ * included whole; leaving one out leaves the range open on that side.
++ */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const at = new Date(iso).getTime();
++  const start = from ? new Date(from).getTime() : -Infinity;
++  const end = to ? new Date(to).getTime() + DAY_MS : Infinity;
++  return at >= start && at < end;
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/report.test.js b/test/report.test.js
+index 671f880..7b2208f 100644
+--- a/test/report.test.js
++++ b/test/report.test.js
+@@ -21,3 +21,56 @@ test('the report adds up paid orders in the range', () => {
+ test('the export without a range has every order', () => {
+   assert.equal(exportCsv(orders).split('\n').length, 5);
+ });
++
++const placed = (...times) =>
++  times.map((placedAt) => ({ id: placedAt, placedAt, amount: 1, status: 'paid' }));
++
++const rangeCases = [
++  {
++    name: 'includes the whole last day and nothing after it',
++    from: '2026-03-01',
++    to: '2026-03-31',
++    inside: ['2026-03-31T00:00:00Z', '2026-03-31T18:20:00Z', '2026-03-31T23:59:59.999Z'],
++    outside: ['2026-04-01T00:00:00Z'],
++  },
++  {
++    name: 'starts at midnight of the first day',
++    from: '2026-03-01',
++    to: '2026-03-31',
++    inside: ['2026-03-01T00:00:00Z'],
++    outside: ['2026-02-28T23:59:59.999Z'],
++  },
++  {
++    name: 'of one day has that whole day',
++    from: '2026-03-31',
++    to: '2026-03-31',
++    inside: ['2026-03-31T00:00:00Z', '2026-03-31T18:20:00Z'],
++    outside: ['2026-03-30T23:59:59.999Z', '2026-04-01T00:00:00Z'],
++  },
++  {
++    name: 'without a last day is open at the end',
++    from: '2026-03-01',
++    inside: ['2026-03-01T00:00:00Z', '2030-01-01T00:00:00Z'],
++    outside: ['2026-02-28T23:59:59.999Z'],
++  },
++  {
++    name: 'without a first day is open at the start',
++    to: '2026-03-31',
++    inside: ['2020-01-01T00:00:00Z', '2026-03-31T18:20:00Z'],
++    outside: ['2026-04-01T00:00:00Z'],
++  },
++];
++
++const rangeReaders = {
++  report: (orders, from, to) => revenueReport(orders, from, to).count,
++  export: (orders, from, to) => exportCsv(orders, { from, to }).split('\n').length - 1,
++};
++
++for (const [reader, countIn] of Object.entries(rangeReaders)) {
++  for (const { name, from, to, inside, outside } of rangeCases) {
++    test(`the ${reader} range ${name}`, () => {
++      for (const at of inside) assert.equal(countIn(placed(at), from, to), 1, `${at} is in`);
++      for (const at of outside) assert.equal(countIn(placed(at), from, to), 0, `${at} is out`);
++    });
++  }
++}

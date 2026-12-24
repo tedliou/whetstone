@@ -1,0 +1,41 @@
+{
+  "id": "range-current-r2",
+  "task": "range",
+  "arm": "current",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 52321,
+  "durationMs": 48700,
+  "apiMs": 37626,
+  "turns": 7,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2401224,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 16208,
+    "cacheRead": 92752,
+    "output": 4593
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 16208,
+      "cacheRead": 92752,
+      "output": 4593,
+      "usd": 0.2401224
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): include the whole last day of a range",
+    "docs(spec): add design and testing sections"
+  ]
+}

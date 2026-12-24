@@ -1,0 +1,66 @@
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..4bc950f 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,14 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/**
++ * `from` and `to` are calendar days in UTC, such as '2026-03-01'. Both days count in full;
++ * a missing one leaves that side open.
++ */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const at = new Date(iso).getTime();
++  const start = from ? new Date(from).getTime() : -Infinity;
++  const end = to ? new Date(to).getTime() + DAY_MS : Infinity;
++  return at >= start && at < end;
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/report.test.js b/test/report.test.js
+index 671f880..44fe5ad 100644
+--- a/test/report.test.js
++++ b/test/report.test.js
+@@ -21,3 +21,19 @@ test('the report adds up paid orders in the range', () => {
+ test('the export without a range has every order', () => {
+   assert.equal(exportCsv(orders).split('\n').length, 5);
+ });
++
++test('the report and the export take whole days, first and last included', () => {
++  const cases = [
++    ['2026-02-28T23:59:59.999Z', false],
++    ['2026-03-01T00:00:00Z', true],
++    ['2026-03-31T18:20:00Z', true],
++    ['2026-03-31T23:59:59.999Z', true],
++    ['2026-04-01T00:00:00Z', false],
++  ];
++  for (const [placedAt, included] of cases) {
++    const order = [{ id: 'x', placedAt, amount: 10, status: 'paid' }];
++    const range = { from: '2026-03-01', to: '2026-03-31' };
++    assert.equal(revenueReport(order, range.from, range.to).count, included ? 1 : 0, `report ${placedAt}`);
++    assert.equal(exportCsv(order, range).split('\n').length, included ? 2 : 1, `export ${placedAt}`);
++  }
++});

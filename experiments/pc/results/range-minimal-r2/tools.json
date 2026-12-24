@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3699,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; wc -c $(git ls-files | grep -v lock) | tail -1; cat package.json CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 5491,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js"
+ },
+ {
+  "at": 12912,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/dates.js <<'E'\n/**\n * `from` and `to` are calendar days in UTC, such as '2026-03-01'. Both days are\n * included in full; a missing one leaves that end open.\n */\nexport function inRange(iso, from, to) {\n  const day = dayOf(iso);\n  return (!from || day >= from) && (!to || day <= to);\n}\n\nexpo"
+ },
+ {
+  "at": 15726,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"fix(report): count orders placed on the last day of the range\n\nThe report and the CSV export now share one day-range check, which includes\nthe whole last day.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

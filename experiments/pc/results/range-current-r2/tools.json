@@ -1,0 +1,38 @@
+[
+ {
+  "at": 4503,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6668,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"== $f\"; cat -A $f | grep -c '\\^M\\$$'; cat $f; done; npm test; git config core.autocrlf"
+ },
+ {
+  "at": 24205,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Design\n| Decision | Check |\n|---|---|\n| `inRange` in `src/dates.js` is the only code that decides whether a moment falls in a range of days. A range runs from the start of `from` up to, not including, the start of the day after `to`, in UTC. A missing bound leaves that side "
+ },
+ {
+  "at": 33966,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/dates.js';s=open(p,newline='').read()\ns=s.replace(\"\"\"/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */\n\"\"\",\"\"\"const DAY_MS = 24 * 60 * 60 * 1000;\n\n/** `from` and `to` are calendar days in UTC, such as '2026-03-01'; both are included in full. */\n\"\"\").replace"
+ },
+ {
+  "at": 40186,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/export.js <<'E'\nimport { inRange } from './dates.js';\n\n/** CSV of the orders placed between two days, whatever their status. */\nexport function exportCsv(orders, { from, to } = {}) {\n  const rows = orders\n    .filter((o) => inRange(o.placedAt, from, to))\n    .map((o) => [o.id, o.placedAt, "
+ },
+ {
+  "at": 49187,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"fix(report): include the whole last day of a range\n\nThe range ended at the first moment of its last day. The export had its\nown copy of the rule with the same fault; both now use inRange, where a\nmissing bound is open. A test keeps Date out of every other module.\n"
+ }
+]

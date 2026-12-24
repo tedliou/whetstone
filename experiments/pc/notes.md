@@ -1,0 +1,18 @@
+# 作者電腦執行紀錄
+
+## 隔離
+
+- 使用者層級的 `~/.claude/CLAUDE.md` 存在，`~/.claude/rules/` 也有規則檔。
+- `setting-none-r1` 的對話紀錄看不到它們的內容。對話紀錄不含系統脈絡，所以另外用相同旗標問了一次，回答是沒有載入。這是模型自己的回報，不是直接讀到系統脈絡。
+- init 事件列出 8 個 plugin，都是 Claude Code 內建的（`@builtin`）。`skillsLoaded` 與 `mcpServers` 都是 0，也沒有 hook 事件。
+- 模型看得到系統自動附上的帳號 email 與 git 狀態，五組相同。
+
+## 和 RUN.md 不同的地方
+
+- 執行前拿掉四個從桌面版 session 繼承的環境變數：`CLAUDE_CODE_SUBAGENT_MODEL`、`CLAUDE_EFFORT`、`CLAUDECODE`、`CLAUDE_CODE_CHILD_SESSION`。第一個會讓 `parallel` 組的子代理改用 Sonnet，和其他組的 Opus 不能比較。
+- `setup.mjs` 多設了 `tag.gpgsign false`。這台電腦的全域 git 設定會簽署標籤，`git tag start` 會因此失敗。第一次啟動就停在這裡，沒有呼叫模型，也沒有留下結果。
+- 迴圈多了兩個停止條件：結果檔出現本機路徑或帳號時不推送；`run.mjs` 或 `setup.mjs` 有更新時先停下來看過再跑。
+
+## 確認用的區塊
+
+`setting` 第 1 輪，五組都完成，`isError` 是 false，`permissionDenials` 是 0。

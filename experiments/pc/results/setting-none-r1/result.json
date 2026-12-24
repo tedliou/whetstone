@@ -1,0 +1,39 @@
+{
+  "id": "setting-none-r1",
+  "task": "setting",
+  "arm": "none",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 17431,
+  "durationMs": 15692,
+  "apiMs": 13280,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1588952,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 14920,
+    "cacheRead": 37216,
+    "output": 1603
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 14920,
+      "cacheRead": 37216,
+      "output": 1603,
+      "usd": 0.1588952
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(settings): add line height and word wrap"
+  ]
+}

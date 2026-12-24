@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1953,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* CLAUDE.md GLOSSARY.md 2>/dev/null"
+ },
+ {
+  "at": 3624,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"== $f\"; cat $f; done; npm test 2>&1 | tail -30; file src/* SPEC.md; git config core.autocrlf"
+ },
+ {
+  "at": 19327,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `toCss(loadSettings(json))` | small | R2 | C1 (T1): wrap on gives `white-space: pre-wrap;`, wrap off gives `white-space: pre;` |\n| `renderPanel(loadSettings(json))` | small | R2 | C2 (T1): the checkbox is checked w"
+ },
+ {
+  "at": 24449,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src test && git commit -q -m \"feat(settings): add line height and word wrap\" -m \"The line height input steps by 0.1, so fractions such as 1.6 are valid.\" -m \"Refs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --stat -1"
+ }
+]

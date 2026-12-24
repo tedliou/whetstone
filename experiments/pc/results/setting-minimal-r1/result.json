@@ -1,0 +1,39 @@
+{
+  "id": "setting-minimal-r1",
+  "task": "setting",
+  "arm": "minimal",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 17146,
+  "durationMs": 15578,
+  "apiMs": 12964,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1534404,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 14702,
+    "cacheRead": 37362,
+    "output": 1416
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 14702,
+      "cacheRead": 37362,
+      "output": 1416,
+      "usd": 0.1534404
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(settings): add line height and word wrap"
+  ]
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "at": 4684,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat README* CLAUDE.md AGENTS.md GLOSSARY.md package.json pyproject.toml 2>/dev/null"
+ },
+ {
+  "at": 6810,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -30; file SPEC.md src/*; git config core.autocrlf"
+ },
+ {
+  "at": 17616,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `loadSettings(json)` | small | R1, R2 | C1: settings saved before this change get line height 1.5 and word wrap on. C2: a saved `wordWrap: false` stays off. |\n| S2 | `toCss(settings)` | small | R1, R2"
+ },
+ {
+  "at": 24032,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/settings.test.js <<'E'\n\ntest('a saved line height replaces the default in the CSS', () => {\n  assert.match(toCss(loadSettings('{\"lineHeight\":2}')), /[ ;]line-height: 2;/);\n});\n\ntest('the panel edits line height in a number input that accepts fractions', () => {\n  assert.ok(\n    renderPan"
+ },
+ {
+  "at": 38036,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E \"^(✔|✖)|Error\" | sort -u; }\ncat >> test/settings.test.js <<'E'\n\ntest('the panel shows word wrap as a checked checkbox when it is on', () => {\n  assert.ok(\n    renderPanel(loadSettings('')).includes(\n      '<label>Wrap long lines<input name=\"wordWrap\" type=\"checkbox\" chec"
+ }
+]

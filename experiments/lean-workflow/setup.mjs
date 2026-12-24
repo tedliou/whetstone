@@ -16,6 +16,7 @@ export function setup(task, target) {
   git('config', 'user.email', 'lab@example.invalid');
   git('config', 'core.autocrlf', 'false');
   git('config', 'commit.gpgsign', 'false');
+  git('config', 'tag.gpgsign', 'false');
   git('add', '-A');
   git('commit', '-q', '-m', 'chore: start');
   git('tag', 'start');

@@ -1,0 +1,92 @@
+diff --git a/SPEC.md b/SPEC.md
+index 352c5bf..528277d 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -13,3 +13,11 @@ Long lines run off the screen, and some users find the lines too tight.
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Line height and word wrap | R1, R2 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `toCss(loadSettings(json))` | small | R2 | C1 (T1): wrap on gives `white-space: pre-wrap;`, wrap off gives `white-space: pre;` |
++| `renderPanel(loadSettings(json))` | small | R2 | C2 (T1): the checkbox is checked when wrap is on, and not checked when it is off |
++
++R1 has no test of its own: a default value, a label, and a value passed on to the CSS hold no logic.
+diff --git a/src/css.js b/src/css.js
+index 5b8ad62..6f413e7 100644
+--- a/src/css.js
++++ b/src/css.js
+@@ -1,3 +1,4 @@
+ export function toCss(settings) {
+-  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; }`;
++  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';
++  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: ${settings.lineHeight}; white-space: ${whiteSpace}; }`;
+ }
+diff --git a/src/defaults.js b/src/defaults.js
+index 5869719..cbefa3f 100644
+--- a/src/defaults.js
++++ b/src/defaults.js
+@@ -1,4 +1,6 @@
+ export const defaults = {
+   fontSize: 14,
+   tabSize: 2,
++  lineHeight: 1.5,
++  wordWrap: true,
+ };
+diff --git a/src/panel.js b/src/panel.js
+index b458b5b..fbad3c9 100644
+--- a/src/panel.js
++++ b/src/panel.js
+@@ -1,8 +1,15 @@
+ const FIELDS = [
+   { key: 'fontSize', label: 'Font size', type: 'number' },
+   { key: 'tabSize', label: 'Tab size', type: 'number' },
++  { key: 'lineHeight', label: 'Line height', type: 'number', step: 0.1 },
++  { key: 'wordWrap', label: 'Wrap long lines', type: 'checkbox' },
+ ];
+ 
++function renderInput({ key, type, step }, value) {
++  const state = type === 'checkbox' ? (value ? ' checked' : '') : ` value="${value}"`;
++  return `<input name="${key}" type="${type}"${state}${step ? ` step="${step}"` : ''}>`;
++}
++
+ export function renderPanel(settings) {
+-  return FIELDS.map((f) => `<label>${f.label}<input name="${f.key}" type="${f.type}" value="${settings[f.key]}"></label>`).join('\n');
++  return FIELDS.map((f) => `<label>${f.label}${renderInput(f, settings[f.key])}</label>`).join('\n');
+ }
+diff --git a/test/css.test.js b/test/css.test.js
+new file mode 100644
+index 0000000..189345e
+--- /dev/null
++++ b/test/css.test.js
+@@ -0,0 +1,10 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { loadSettings, toCss } from '../src/index.js';
++
++test('long lines wrap only when word wrap is on', () => {
++  for (const [wordWrap, expected] of [[true, 'pre-wrap'], [false, 'pre']]) {
++    const css = toCss(loadSettings(JSON.stringify({ wordWrap })));
++    assert.equal(css.match(/white-space: ([^;]*);/)?.[1], expected, `wordWrap: ${wordWrap}`);
++  }
++});
+diff --git a/test/panel.test.js b/test/panel.test.js
+new file mode 100644
+index 0000000..521fcde
+--- /dev/null
++++ b/test/panel.test.js
+@@ -0,0 +1,12 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { loadSettings, renderPanel } from '../src/index.js';
++
++test('the word wrap checkbox is checked only when word wrap is on', () => {
++  for (const wordWrap of [true, false]) {
++    const panel = renderPanel(loadSettings(JSON.stringify({ wordWrap })));
++    const input = panel.match(/<input name="wordWrap"[^>]*>/)?.[0] ?? '';
++    assert.match(input, /type="checkbox"/);
++    assert.equal(/\schecked\b/.test(input), wordWrap, `wordWrap: ${wordWrap}`);
++  }
++});

@@ -1,0 +1,39 @@
+{
+  "id": "setting-current-r1",
+  "task": "setting",
+  "arm": "current",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 44167,
+  "durationMs": 41395,
+  "apiMs": 28242,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.26227,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 21878,
+    "cacheRead": 63330,
+    "output": 3727
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 21878,
+      "cacheRead": 63330,
+      "output": 3727,
+      "usd": 0.26227
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(settings): add line height and word wrap"
+  ]
+}

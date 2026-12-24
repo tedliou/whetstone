@@ -1,0 +1,32 @@
+[
+ {
+  "at": 4149,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 6199,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30; file SPEC.md src/*.js; git config core.autocrlf; node --version"
+ },
+ {
+  "at": 25558,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `revenueReport(orders, from, to)` | small | R1 | C1: an order during the last day is in, and in `byDay`. C2: midnight starting the first day and the last millisecond of the last day are in; the millis"
+ },
+ {
+  "at": 34252,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/export.js <<'E'\nimport { inRange } from './dates.js';\n\n/** CSV of the orders placed between two days, whatever their status. */\nexport function exportCsv(orders, { from, to } = {}) {\n  const rows = orders\n    .filter((o) => inRange(o.placedAt, from, to))\n    .map((o) => [o.id, o.placedAt, "
+ },
+ {
+  "at": 38452,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/dates.js src/export.js test/report.test.js && git commit -qF - <<'E'\nfix(report): count orders placed on the last day of the range\n\nThe range ended at the midnight that starts its last day, so later orders\nthat day were dropped. The CSV export had its own copy of the same bug; it"
+ }
+]

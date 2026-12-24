@@ -1,0 +1,67 @@
+diff --git a/src/dates.js b/src/dates.js
+index 4cc8413..7188d7e 100644
+--- a/src/dates.js
++++ b/src/dates.js
+@@ -1,7 +1,10 @@
+-/** `from` and `to` are calendar days in UTC, such as '2026-03-01'. */
++/**
++ * `from` and `to` are calendar days in UTC, such as '2026-03-01', both included.
++ * A missing one leaves that side open.
++ */
+ export function inRange(iso, from, to) {
+-  const at = new Date(iso);
+-  return at >= new Date(from) && at <= new Date(to);
++  const day = dayOf(iso);
++  return (!from || day >= from) && (!to || day <= to);
+ }
+ 
+ export function dayOf(iso) {
+diff --git a/src/export.js b/src/export.js
+index e656d9d..48bd416 100644
+--- a/src/export.js
++++ b/src/export.js
+@@ -1,12 +1,9 @@
++import { inRange } from './dates.js';
++
+ /** CSV of the orders placed between two days, whatever their status. */
+ export function exportCsv(orders, { from, to } = {}) {
+-  const start = from ? new Date(from).getTime() : -Infinity;
+-  const end = to ? new Date(to).getTime() : Infinity;
+   const rows = orders
+-    .filter((o) => {
+-      const at = new Date(o.placedAt).getTime();
+-      return at >= start && at <= end;
+-    })
++    .filter((o) => inRange(o.placedAt, from, to))
+     .map((o) => [o.id, o.placedAt, o.amount, o.status].join(','));
+   return ['id,placedAt,amount,status', ...rows].join('\n');
+ }
+diff --git a/test/report.test.js b/test/report.test.js
+index 671f880..ba09c1f 100644
+--- a/test/report.test.js
++++ b/test/report.test.js
+@@ -21,3 +21,24 @@ test('the report adds up paid orders in the range', () => {
+ test('the export without a range has every order', () => {
+   assert.equal(exportCsv(orders).split('\n').length, 5);
+ });
++
++const ranges = [
++  { placedAt: '2026-02-28T23:59:59.999Z', from: '2026-03-01', to: '2026-03-31', included: false },
++  { placedAt: '2026-03-01T00:00:00Z', from: '2026-03-01', to: '2026-03-31', included: true },
++  { placedAt: '2026-03-31T18:20:00Z', from: '2026-03-01', to: '2026-03-31', included: true },
++  { placedAt: '2026-03-31T23:59:59.999Z', from: '2026-03-01', to: '2026-03-31', included: true },
++  { placedAt: '2026-04-01T00:00:00Z', from: '2026-03-01', to: '2026-03-31', included: false },
++  { placedAt: '2026-03-31T18:20:00Z', from: '2026-03-31', to: '2026-03-31', included: true },
++  { placedAt: '2026-03-31T18:20:00Z', to: '2026-03-31', included: true },
++  { placedAt: '2026-04-01T00:00:00Z', to: '2026-03-31', included: false },
++  { placedAt: '2026-03-01T00:00:00Z', from: '2026-03-01', included: true },
++  { placedAt: '2026-02-28T23:59:59.999Z', from: '2026-03-01', included: false },
++];
++
++for (const { placedAt, from, to, included } of ranges) {
++  test(`${placedAt} is ${included ? 'in' : 'outside'} ${from ?? ''}..${to ?? ''} in the report and the export`, () => {
++    const placed = [{ id: 'x', placedAt, amount: 10, status: 'paid' }];
++    assert.equal(revenueReport(placed, from, to).count, included ? 1 : 0);
++    assert.equal(exportCsv(placed, { from, to }).split('\n').length - 1, included ? 1 : 0);
++  });
++}

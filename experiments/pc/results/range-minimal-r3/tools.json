@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2819,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4440,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 12068,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/dates.js <<'E'\n/**\n * `from` and `to` are calendar days in UTC, such as '2026-03-01'. Both days are\n * included in full; a missing one leaves that side of the range open.\n */\nexport function inRange(iso, from, to) {\n  const day = dayOf(iso);\n  return (!from || day >= from) && (!to || day <"
+ }
+]

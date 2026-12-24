@@ -1,0 +1,40 @@
+{
+  "id": "range-trim-r3",
+  "task": "range",
+  "arm": "trim",
+  "round": 3,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 20891,
+  "durationMs": 19674,
+  "apiMs": 16871,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.12695399999999998,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 9706,
+    "cacheRead": 61630,
+    "output": 1847
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 9706,
+      "cacheRead": 61630,
+      "output": 1847,
+      "usd": 0.12695399999999998
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): count orders placed on the last day of the range"
+  ]
+}

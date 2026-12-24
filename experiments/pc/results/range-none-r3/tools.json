@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3493,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; ls -la; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5220,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 17443,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/dates.js <<'E'\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\n/**\n * Whether `iso` falls on a day from `from` to `to`, both days included whole.\n * `from` and `to` are calendar days in UTC, such as '2026-03-01'; a missing one leaves that side open.\n */\nexport function inRange(iso, from, to) {\n  cons"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2128,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3732,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 14954,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/report.test.js <<'E'\n\nconst ranges = [\n  { placedAt: '2026-02-28T23:59:59.999Z', from: '2026-03-01', to: '2026-03-31', included: false },\n  { placedAt: '2026-03-01T00:00:00Z', from: '2026-03-01', to: '2026-03-31', included: true },\n  { placedAt: '2026-03-31T18:20:00Z', from: '2026-03-01'"
+ },
+ {
+  "at": 18517,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"fix(report): count orders placed on the last day of the range\n\nThe CSV export had the same bug; both now share inRange.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

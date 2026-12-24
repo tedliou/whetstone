@@ -1,0 +1,43 @@
+{
+  "id": "board-parallel-r2",
+  "task": "board",
+  "arm": "parallel",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 121978,
+  "durationMs": 42488,
+  "apiMs": 162516,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 1.091525,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 18182,
+    "cacheRead": 157572,
+    "output": 5124
+  },
+  "perModel": [
+    {
+      "input": 60,
+      "cacheWrite": 96040,
+      "cacheRead": 430695,
+      "output": 21051,
+      "usd": 1.091525
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "Merge due dates, priorities, and tags",
+    "feat(board): tags",
+    "feat(board): due dates",
+    "feat(board): add priorities"
+  ]
+}

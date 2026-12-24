@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2283,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; git ls-files | grep -v lock | xargs wc -l | tail -60"
+ },
+ {
+  "at": 4053,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -50 src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 45101,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\nconst PRIORITIES = ['high', 'normal', 'low'];\n\nfunction day(value) {\n  const date = new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value : NaN);\n  // Date rolls 02-30 over to March, so a real day is one that comes back unchanged.\n  if (Number.isNaN(date.getTime()) || date.toIS"
+ },
+ {
+  "at": 50264,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): due dates, priorities, and tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

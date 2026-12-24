@@ -1,71 +1,86 @@
-// Runs the whole flow of two skill versions on the same request.
-//   node flow.mjs --work <dir outside any git repo> --out <results dir> --old <checkout of db8da74> --new <checkout of this branch> [--rounds 3]
-// Opens real PRs in the private sandbox repo that tests/e2e uses. Merges nothing.
+// Runs the whole new flow, align to finished branch, with the plugin loaded as a user would.
+//   node flow.mjs --work <dir outside any git repo> --out <results dir> --root <checkout of this branch> [--rounds 3]
+// Everything stays in the work folder: the remote of the push case is a bare repository next to it.
 import { spawn, execFileSync } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
-const work = resolve(arg('work')); const out = resolve(arg('out'));
-const roots = { old: resolve(arg('old')), new: resolve(arg('new')) };
-const REPO = 'tedliou/whetstone-sandbox';
+const work = resolve(arg('work')); const out = resolve(arg('out')); const root = resolve(arg('root'));
+const CASES = ['local', 'push', 'auto'];
+const HOOK = `#!/bin/sh
+while read -r _ _ ref; do
+  b="\${ref#refs/heads/}"
+  [ "$b" = main ] && continue
+  echo "To create a merge request for $b, visit:"
+  echo "  http://gitlab.internal/group/board/merge_requests/new?merge_request%5Bsource_branch%5D=$b"
+done
+`;
 
-const request = (id, arm) => `/whetstone:${arm === 'old' ? 'specify' : 'align'}
+function project(kind, dir) {
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const repo = join(dir, 'repo');
+  cpSync(join(root, 'tests/e2e/project'), repo, { recursive: true });
+  if (kind === 'auto') writeFileSync(join(repo, 'CLAUDE.md'), '# Board\n\nMerge: auto\n');
+  const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  git('init', '-q', '-b', 'main');
+  for (const [k, v] of [['user.name', 'lab'], ['user.email', 'lab@example.com'], ['commit.gpgsign', 'false'], ['tag.gpgsign', 'false'], ['core.autocrlf', 'false']]) git('config', k, v);
+  git('add', '-A'); git('commit', '-q', '-m', 'chore: start'); git('tag', 'start');
+  if (kind === 'push') {
+    const bare = join(dir, 'group-board.git');
+    execFileSync('git', ['clone', '-q', '--bare', repo, bare]);
+    writeFileSync(join(bare, 'hooks', 'post-receive'), HOOK); chmodSync(join(bare, 'hooks', 'post-receive'), 0o755);
+    git('remote', 'add', 'origin', bare); git('fetch', '-q', 'origin'); git('branch', '-q', '--set-upstream-to=origin/main', 'main');
+  }
+  return { repo, git };
+}
 
-We already aligned on this feature for this repo, so do not ask about it again:
-
-- A new module \`src/duration.js\` exports \`formatDuration(seconds)\`: \`0 s\`, \`45 s\`, \`1 min\`, \`1 min 5 s\`, \`1 h\`, \`2 h 3 min\`. Seconds are left out from one hour on. Fractions are rounded down. A negative or non-finite value throws a RangeError.
-- \`greet --uptime <seconds>\` prints \`Up for <duration>\` and exits 0. A value that is not a number prints an error on stderr and exits 1.
-- Everything else stays the same.
-
-Settled already: one spec; base main; branch named per the repo's convention; build it in this session; open a PR and leave it ready for review, not merged. Go all the way to the end without asking me anything.
-
-Test run ${id}: end the branch name with -${id}.`;
-
-function run(arm, round) {
-  const id = `flow-${arm}-r${round}`;
+function run(kind, round) {
+  const id = `flow-${kind}-r${round}`;
   if (existsSync(join(out, id, 'result.json'))) return Promise.resolve('skipped');
   const dir = join(work, 'flow', id);
-  rmSync(dir, { recursive: true, force: true });
+  const { repo, git } = project(kind, dir);
+  const paths = (s) => [work, root].flatMap((p) => { const f = p.replaceAll('\\', '/'); return [p, f, f.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)]; })
+    .reduce((t, p) => t.replaceAll(p, '<lab>'), String(s)).replace(/[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s"']+/g, '<home>').replace(/\/(?:c\/Users|home|Users)\/[^/\s"']+/gi, '<home>');
   mkdirSync(join(work, 'raw'), { recursive: true });
-  execFileSync('git', ['clone', '-q', '--depth', '50', '--no-single-branch', `https://github.com/${REPO}`, dir]);
   const raw = createWriteStream(join(work, 'raw', `${id}.jsonl`));
   const started = Date.now();
   return new Promise((done) => {
-    const child = spawn('claude', ['-p', '--output-format', 'stream-json', '--verbose', '--model', 'opus', '--effort', 'medium',
-      '--permission-mode', 'auto', '--setting-sources', 'project', '--strict-mcp-config', '--plugin-dir', roots[arm]],
-      { cwd: dir, shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'inherit'] });
-    child.stdin.end(request(`${arm}${round}${Math.floor(started / 60000) % 100000}`, arm));
-    const timer = setTimeout(() => child.kill(), 60 * 60_000);
-    const marks = []; let final = null; let agents = 0;
+    const child = spawn('claude', ['-p', '--output-format', 'stream-json', '--verbose', '--model', 'opus', '--effort', 'medium', '--permission-mode', 'auto',
+      '--tools', 'Read,Write,Edit,Bash,Glob,Grep,Agent,Skill', '--setting-sources', 'project', '--strict-mcp-config', '--plugin-dir', root],
+    { cwd: repo, shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'inherit'] });
+    child.stdin.end(readFileSync(join(root, 'tests/e2e/prompt.md')));
+    const timer = setTimeout(() => child.kill(), 40 * 60_000);
+    const tools = []; let final = null;
     createInterface({ input: child.stdout }).on('line', (line) => {
       raw.write(line + '\n');
       let e; try { e = JSON.parse(line); } catch { return; }
       if (e.type === 'result') final = e;
       for (const p of e.type === 'assistant' ? e.message?.content ?? [] : []) {
-        if (p.type !== 'tool_use') continue;
-        if (p.name === 'Skill') marks.push({ at: Date.now() - started, skill: p.input?.skill, sub: Boolean(e.parent_tool_use_id) });
-        if (p.name === 'Agent' || p.name === 'Task') agents++;
+        if (p.type === 'tool_use') tools.push({ at: Date.now() - started, sub: Boolean(e.parent_tool_use_id), name: p.name, what: paths(p.input?.skill ?? p.input?.command ?? p.input?.file_path ?? p.input?.description ?? '').slice(0, 300) });
       }
     });
     child.on('close', () => {
       clearTimeout(timer); raw.end();
-      if (!final) return done('failed');
-      let ready = null; let tests = null;
-      try {
-        const branch = execFileSync('git', ['branch', '--show-current'], { cwd: dir, encoding: 'utf8' }).trim();
-        const pr = JSON.parse(execFileSync('gh', ['api', `repos/${REPO}/pulls?state=all&head=${REPO.split('/')[0]}:${branch}`], { encoding: 'utf8' }))[0];
-        ready = pr ? !pr.draft : null;
-        execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: dir });
-        tests = execFileSync('git', ['diff', '--numstat', 'origin/main...HEAD'], { cwd: dir, encoding: 'utf8' }).trim().split('\n').map((l) => l.split('\t')).map(([a, , f]) => ({ added: Number(a), file: f }));
-      } catch { /* left as null */ }
-      mkdirSync(join(out, id), { recursive: true });
-      writeFileSync(join(out, id, 'result.json'), JSON.stringify({
-        id, arm, round, source: 'claude -p, whole flow', wallMs: Date.now() - started, durationMs: final.duration_ms, apiMs: final.duration_api_ms,
-        turns: final.num_turns, ended: final.subtype, isError: final.is_error, apiPriceUsd: final.total_cost_usd,
-        perModel: Object.values(final.modelUsage ?? {}).map((m) => ({ input: m.inputTokens, cacheWrite: m.cacheCreationInputTokens, cacheRead: m.cacheReadInputTokens, output: m.outputTokens, usd: m.costUSD })),
-        skills: marks, agents, prReady: ready, changed: tests, permissionDenials: final.permission_denials?.length ?? 0,
+      if (!final || final.is_error) return done('failed');
+      const branch = git('branch', '--show-current').trim();
+      const specBranch = git('for-each-ref', '--format=%(refname:short)', 'refs/heads').trim().split('\n').find((b) => b !== 'main') ?? null;
+      const where = join(out, id); mkdirSync(where, { recursive: true });
+      writeFileSync(join(where, 'final.patch'), git('diff', '--binary', 'start', specBranch ?? 'main'));
+      writeFileSync(join(where, 'tools.json'), JSON.stringify(tools, null, 1) + '\n');
+      writeFileSync(join(where, 'answer.md'), paths(final.result) + '\n');
+      writeFileSync(join(where, 'log.txt'), paths(git('log', '--stat', '--format=%n%h %d%n%B', 'start..', '--branches')));
+      writeFileSync(join(where, 'result.json'), JSON.stringify({
+        id, kind, round, source: 'claude -p, whole flow', wallMs: Date.now() - started, durationMs: final.duration_ms, turns: final.num_turns, apiPriceUsd: final.total_cost_usd,
+        perModel: Object.values(final.modelUsage ?? {}).map((m) => ({ input: m.inputTokens, cacheWrite: m.cacheCreationInputTokens, cacheRead: m.cacheReadInputTokens, output: m.outputTokens })),
+        skills: tools.filter((t) => t.name === 'Skill').map((t) => t.what), agents: tools.filter((t) => t.name === 'Agent' || t.name === 'Task').length,
+        branch, specBranch, clean: git('status', '--porcelain').trim() === '',
+        merged: git('rev-parse', 'main').trim() !== git('rev-parse', 'start').trim(),
+        specLeft: git('ls-tree', '-r', '--name-only', specBranch ?? 'main').split('\n').includes('SPEC.md'),
+        pushed: kind === 'push' ? git('ls-remote', '--heads', 'origin').trim().split('\n').map((l) => l.split('refs/heads/')[1]) : null,
+        permissionDenials: final.permission_denials?.length ?? 0,
       }, null, 2) + '\n');
       done('ok');
     });
@@ -73,7 +88,7 @@ function run(arm, round) {
 }
 
 for (let round = 1; round <= Number(arg('rounds', 3)); round++) {
-  const states = await Promise.all(['old', 'new'].map((arm) => run(arm, round)));
-  console.log(new Date().toISOString(), `flow r${round}`, `old=${states[0]} new=${states[1]}`);
-  if (states.includes('failed')) process.exit(3);
+  const states = await Promise.all(CASES.map((kind) => run(kind, round)));
+  console.log(new Date().toISOString(), `flow r${round}`, CASES.map((k, i) => `${k}=${states[i]}`).join(' '));
+  if (states.every((s) => s === 'failed')) process.exit(3);
 }

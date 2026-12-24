@@ -1,7 +1,7 @@
 // Runs the experiment with headless Claude Code.
 //   node run.mjs --work <dir outside any git repo> --out <results dir> [--rounds 6] [--one <task>]
 // It skips runs whose result.json exists, so it can be started again after a stop.
-// Before going on with this plan, do part two of experiments/pc/RUN.md (the whole flow).
+// Before going on with this plan, do part two of experiments/pc/RUN.md (the whole flow, in the lab folder only).
 // It exits 3 when the usage limit or the login stops it, and 0 when the plan is done.
 import { spawn, execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, createWriteStream } from 'node:fs';

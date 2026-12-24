@@ -51,16 +51,16 @@ done; echo "ended with $code"
 
 `lab/raw/` 是完整對話紀錄，只留在電腦上。這個 repo 是公開的：不要推用量百分比、帳號資訊與本機路徑。結果檔已濾掉路徑，推之前仍請用 `grep -ri "users" experiments/pc/results` 看一眼。
 
-## 第二部分：整段流程，新舊版各三次
+## 第二部分：新版整段流程，三種情境各三次
 
-2026-12-25 03:05 更新：現在就先做這部分，做完再接著跑 `run.mjs` 剩下的輪次。用量若不夠全部跑完，這部分比後面的輪次重要。它量的是從寫規格到 PR 可以合併的整段流程，會在私人的 `tedliou/whetstone-sandbox` 開 PR（`tests/e2e` 一直用的那個 repo），不合併任何東西，三個公開 repo 都不會動到。
+2026-12-25 03:30 改寫。原本的版本會在 GitHub 開 PR，電腦端先停下等作者同意，這樣判斷是對的，那一版已經拿掉。現在的 `flow.mjs` 只在 `lab` 資料夾內動作，不碰 GitHub，工具也和 `run.mjs` 一樣有清單（多一個 `Skill`，用來載入受測的 plugin）。
+
+它從寫規格跑到分支完成，情境是：只有本地 git、只能 `git push` 的遠端（同資料夾裡的 bare repo，模擬舊版 GitLab）、專案設定 `Merge: auto`。舊版流程沒有 `gh` 就會停住，所以不比舊版。
 
 ```bash
 cd /e/whetstone-lab
-[ -d whetstone-old ] || { git clone -q https://github.com/tedliou/whetstone whetstone-old && git -C whetstone-old checkout -q db8da74; }
 [ -d whetstone-new ] || git clone -q -b claude/whetstone-lean-workflow https://github.com/tedliou/whetstone whetstone-new
-cd whetstone && git pull --no-rebase
-node experiments/lean-workflow/flow.mjs --work /e/whetstone-lab/lab --out experiments/pc/flow --old /e/whetstone-lab/whetstone-old --new /e/whetstone-lab/whetstone-new
+node whetstone/experiments/lean-workflow/flow.mjs --work /e/whetstone-lab/lab --out whetstone/experiments/pc/flow --root /e/whetstone-lab/whetstone-new
 ```
 
-推 `experiments/pc/flow` 之前同樣檢查路徑與帳號。`whetstone-new` 開跑後就不要再 pull，三輪要用同一版；請在 notes.md 記下它的 commit。`gh` 沒登入、sandbox 進不去，或有步驟被 auto 模式擋下時，記錄原因後跳過這部分，不用改權限。
+在下一個區塊結束後先跑這部分，再接著跑 `run.mjs`。推 `experiments/pc/flow` 之前同樣檢查路徑與帳號，並在 notes.md 記下 `whetstone-new` 的 commit；開跑後就不要再 pull 它。

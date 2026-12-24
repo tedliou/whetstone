@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3253,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; wc -c $(git ls-files) | tail -1"
+ },
+ {
+  "at": 5109,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git log --stat | head -20; node -v"
+ },
+ {
+  "at": 45157,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of\n * the value, `ttl` is in milliseconds, `stale` is how many milliseconds after the\n * ttl an old value is still served while a new one loads, `max` is the number of\n * entries to keep, `now("
+ }
+]

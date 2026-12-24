@@ -1,0 +1,62 @@
+[
+ {
+  "at": 2157,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README.md CLAUDE.md GLOSSARY.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 3889,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -15; node -v; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 36872,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases | Ticket |\n|---|---|---|---|---|\n| `createCache` from `src/index.js`, with a passed-in clock and a loader the test settles | small | R1 | C1: ten requests at once for one key load once and all get the value | T1 |\n| same | small | R2 | "
+ },
+ {
+  "at": 43879,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js'\ns=open(p).read()\ns=s.replace(\"\"\"  const entries = new Map();\n\n\"\"\",\"\"\"  const entries = new Map();\n  const loading = new Map();\n\n  async function run(key) {\n    const value = await load(key);\n    entries.set(key, { value, at: now() });\n    loading.delete(key);\n    retu"
+ },
+ {
+  "at": 48810,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js'\ns=open(p).read()\ns=s.replace(\"\"\"    const value = await load(key);\n    entries.set(key, { value, at: now() });\n    loading.delete(key);\n    return value;\n\"\"\",\"\"\"    try {\n      const value = await load(key);\n      entries.set(key, { value, at: now() });\n      return v"
+ },
+ {
+  "at": 61847,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/cache.test.js <<'E'\n\ntest('a loader that throws at once is not remembered either', async () => {\n  let loads = 0;\n  const load = () => {\n    if (++loads === 1) throw new Error('down');\n    return 'value';\n  };\n  const { cache } = setup({ load });\n  await assert.rejects(cache.get('a'), /d"
+ },
+ {
+  "at": 73627,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/C2: a failed load rejects/C2: a failed load, rejected or thrown at once, rejects/' SPEC.md\ngit add -A; git commit -qm \"feat(cache): share running loads\n\nC4 and C5 passed on arrival: the code already behaved that way.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\npython"
+ },
+ {
+  "at": 148492,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js'\ns=open(p).read()\ns=s.replace(\"\"\"        if (!loads.has(key)) startLoad(key);\n\"\"\",\"\"\"        // Nobody waits for this load, so its failure must not go unhandled.\n        if (!loads.has(key)) startLoad(key).promise.catch(() => {});\n\"\"\")\nopen(p,'w',newline='\\n').write(s)"
+ },
+ {
+  "at": 157285,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/cache.js'\ns=open(p).read()\ns=s.replace(\"\"\"  function startLoad(key) {\n    const current = {};\"\"\",\"\"\"  // `waitedFor` tells a load that a request needs from one in the background.\n  function startLoad(key) {\n    const current = { waitedFor: false };\"\"\")\ns=s.replace(\"\"\"      if ("
+ },
+ {
+  "at": 161497,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A; git commit -qm \"feat(cache): serve stale values and limit the size\n\nOnly a load that a request waits for counts as use of its entry. A\nbackground load keeps the entry's place, and does not bring back an entry\nthat max removed.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic."
+ }
+]

@@ -1,0 +1,40 @@
+{
+  "id": "cache-lean-r2",
+  "task": "cache",
+  "arm": "lean",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 51614,
+  "durationMs": 48641,
+  "apiMs": 43937,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.22140340000000003,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 12870,
+    "cacheRead": 66317,
+    "output": 5257
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 12870,
+      "cacheRead": 66317,
+      "output": 5257,
+      "usd": 0.22140340000000003
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): share loads, serve stale values, and limit the size"
+  ]
+}

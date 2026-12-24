@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3062,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat README* package.json pyproject.toml CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4407,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git log --stat | head -20"
+ },
+ {
+  "at": 37517,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/cache.js <<'E'\n/**\n * createCache({ load, ttl, stale, max, now }): `load(key)` returns a promise of\n * the value, `ttl` is in milliseconds, `now()` returns the time in milliseconds.\n * For `stale` milliseconds after the ttl the old value is served while a new one\n * loads. `max` is the num"
+ },
+ {
+  "at": 40487,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(cache): share loads, serve stale values, and limit the size\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

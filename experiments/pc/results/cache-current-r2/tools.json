@@ -1,0 +1,80 @@
+[
+ {
+  "at": 4829,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README* GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 6803,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; file SPEC.md src/* test/*; npm test 2>&1 | tail -30; git status --short; git config core.autocrlf"
+ },
+ {
+  "at": 53400,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nThe only seam is the public interface of `createCache`, driven with a fake clock (`now`) and a hand-controlled `load`. Run by `npm test`.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `createCache`: shared loads (T1) | small | R1, R2, R3, R6, R7 | C1 ten gets"
+ },
+ {
+  "at": 65034,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | sed '/failing tests/,$d' | grep -E '^(✔|✖|ℹ (pass|fail|Error))'; npm test 2>&1 | grep -A3 AssertionError; }\npython - <<'E'\np='src/cache.js';s=open(p).read()\ns=s.replace(\"\"\"    const value = await load(key);\n    loads.delete(key);\n    entries.set(key, { value, at: now() });\n    r"
+ },
+ {
+  "at": 65419,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/cache.js"
+ },
+ {
+  "at": 86931,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test > /tmp/o 2>&1; sed '/failing tests/,$d' /tmp/o | grep -E '^(✖|ℹ (pass|fail|Error))'; grep -A3 AssertionError /tmp/o; }\npython - <<'E'\np='src/cache.js';s=open(p).read()\ns=s.replace(\"run(key);\\n    return\",\"run(key, running);\\n    return\").replace(\"async function run(key) {\",\"async funct"
+ },
+ {
+  "at": 212483,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat \"<home>/AppData/Local/Temp/claude/fbfda9353be47de6/14ec79ed-77d7-47b8-ab31-c24c337ef5db/tasks/bgwuwo9cg.output\"; echo ---; tail -30 /tmp/o; echo ---; ps -ef | tail -20; git status --short; grep -c \"^test\" test/cache.test.js\npowershell.exe -NoProfile -Command \"Get-CimInstance Win32_Process -Filte"
+ },
+ {
+  "at": 223451,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 5399; kill -9 5449 5457; for p in 14584 6732 23876; do taskkill //F //PID $p; done 2>&1\nS=\"<home>/AppData/Local/Temp/claude/s/745086820100/scratchpad\"; mkdir -p \"$S\"\ncat > \"$S/t.sh\" <<'E'\nnode --test --test-timeout=5000 > \"$(dirname \"$0\")/o\" 2>&1\nsed '/failing tests/,$d' \"$(dirname \"$0\")/o\" "
+ },
+ {
+  "at": 244396,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/745086820100/scratchpad\"\ncat >> test/cache.test.js <<'E'\n\ntest('C8: an overtaken load that ends leaves the newer load for its key shared', async () => {\n  for (const end of ['resolve', 'reject']) {\n    const { cache, loads } = setup();\n    const overtaken = cach"
+ },
+ {
+  "at": 262832,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/745086820100/scratchpad\"\nt(){ timeout 40 bash \"$S/t.sh\"; }\ncat >> test/cache.test.js <<'E'\n\n/** Lets every settled promise run its callbacks; no time is waited for. */\nconst settled = () => new Promise((resolve) => setImmediate(resolve));\n\ntest('C13: a stale val"
+ },
+ {
+  "at": 283134,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/745086820100/scratchpad\"\nt(){ timeout 40 bash \"$S/t.sh\"; }\npython - <<'E'\np='src/cache.js';s=open(p).read()\ns=s.replace(\"stale = 0, now\",\"stale = 0, max = Infinity, now\")\ns=s.replace(\"\"\"  const entries = new Map();\n\"\"\",\"\"\"  /** Stored entries by key, the one use"
+ },
+ {
+  "at": 300898,
+  "sub": false,
+  "name": "Bash",
+  "what": "S=\"<home>/AppData/Local/Temp/claude/s/745086820100/scratchpad\"\nt(){ timeout 40 bash \"$S/t.sh\"; }\npython - <<'E'\np='src/cache.js';s=open(p).read()\ns=s.replace(\"\"\"      if (isCurrent()) putNewest(key, { value, at: now() });\n      return value;\n\"\"\",\"\"\"      if (isCurrent()) {\n        const entry = { va"
+ },
+ {
+  "at": 306231,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md src test && git commit -qm \"feat(cache): serve stale values and limit the size\n\nThe end of a background load does not count as use, so a key that the\nlimit removed in the meantime is not stored again unless a get waits.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.c"
+ }
+]

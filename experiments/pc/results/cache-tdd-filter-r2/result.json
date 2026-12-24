@@ -1,0 +1,42 @@
+{
+  "id": "cache-tdd-filter-r2",
+  "task": "cache",
+  "arm": "tdd-filter",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 164528,
+  "durationMs": 163239,
+  "apiMs": 87639,
+  "turns": 11,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.45740140000000007,
+  "tokens": {
+    "input": 20,
+    "cacheWrite": 24729,
+    "cacheRead": 206947,
+    "output": 10905
+  },
+  "perModel": [
+    {
+      "input": 20,
+      "cacheWrite": 24729,
+      "cacheRead": 206947,
+      "output": 10905,
+      "usd": 0.45740140000000007
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(cache): serve stale values and limit the size",
+    "feat(cache): share running loads",
+    "docs(spec): add the testing section"
+  ]
+}

@@ -24,4 +24,4 @@ Take a built spec to a PR that is ready to merge. Rules: [workflow.md](../_share
    - `ci conflict`: merge `origin/<base>` into the branch, run the checks, and push.
    - `ci timeout`: stop and say what is still running.
 5. `pr notes <number>` with [templates/pr-notes.md](../_shared/templates/pr-notes.md) on stdin: only checks that were really run, choices the spec did not settle, and what a person should look at.
-6. `pr ready <number>`, unless the user chose to stop at draft. Report the URL. What happens next is the repository's setting: the gate merges it, the user does, or a reviewer approves it first.
+6. `pr ready <number>`, unless the user chose to stop at draft. Report the URL. Merging follows the repository's own setting.

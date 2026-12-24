@@ -64,15 +64,7 @@ A spec that depends on another waits for its merge by default. To start sooner, 
 
 ## Who merges
 
-There is one flow. Only the last step differs, and GitHub's settings decide it:
-
-| Project | Who merges |
-|---|---|
-| Personal, experiment | Nobody: the [PR gate](docs/gate.md) merges what it approves and asks you only about high risk |
-| A person keeps watch | You press merge; the gate can review without merging |
-| Someone has to approve | A manager approves before it can merge |
-
-How to set it up: [repo-setup.md](docs/repo-setup.md#who-merges).
+One setting per project, in its own repo: with the [PR gate](docs/gate.md) it merges on its own; without it, or with `merge: manual`, it stops at a ready PR for a person. Who reviews is up to the project's GitHub settings. The flow is the same everywhere.
 
 ## Skills
 

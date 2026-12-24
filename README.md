@@ -64,15 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 
 ## 誰來合併
 
-流程只有一套，差別只在最後一步，由 GitHub 的設定決定：
-
-| 專案 | 誰合併 |
-|---|---|
-| 個人專案、實驗 | 沒有人：[PR gate](docs/gate.md) 審過就自動合併，高風險的才問你 |
-| 需要人把關 | 你按合併；gate 可以只審不合併 |
-| 要主管同意 | 主管核准後才能合併 |
-
-設定方式見 [repo-setup.md](docs/repo-setup.md#who-merges)。
+每個專案一項設定，放在專案自己的 repo：接上 [PR gate](docs/gate.md) 就自動合併；不接，或設成 `merge: manual`，就停在 ready 的 PR 等人。由誰審核，用專案自己的 GitHub 設定。流程本身都一樣。
 
 ## Skill 清單
 

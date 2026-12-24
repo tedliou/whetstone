@@ -18,15 +18,12 @@ main: ci again -> release job -> tag vX.Y.Z + GitHub Release, only when the vers
 
 ## Who merges
 
-The skills work the same way in every project: the direction is agreed in align, and deliver ends with a ready PR. Only the last step differs, and GitHub enforces it, so no skill has to know which kind of project it is in.
+One setting per project, in the repo itself. The skills work the same way everywhere and stop at a ready PR.
 
-| Project | Who merges | Setup |
-|---|---|---|
-| Personal, experiment | Nobody: the gate merges what it approves and asks the owner about L3 | `repo-setup.sh OWNER/REPO 'ci,gate / gate'`, with the gate installed |
-| A person keeps watch | You press merge. With the gate installed, set its input `merge: manual` and it only reviews | `repo-setup.sh OWNER/REPO ci`, or with `gate / gate` added |
-| Someone else has to approve | A reviewer, such as a manager, approves; GitHub does not count the author's own approval | `repo-setup.sh OWNER/REPO ci 1` |
+- Automatic: the repo calls the PR gate ([gate.md](gate.md)), which turns on auto-merge when it approves.
+- Waits for a person: the repo does not call the gate, or calls it with `merge: manual`, and then the gate only reviews.
 
-To hold back one PR in an automatic project, add the `hold` label or keep it a draft.
+Who that person is belongs to the project's own GitHub settings, such as required reviews.
 
 ## Apply the settings
 

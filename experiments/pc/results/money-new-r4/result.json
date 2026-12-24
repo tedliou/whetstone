@@ -1,0 +1,40 @@
+{
+  "id": "money-new-r4",
+  "task": "money",
+  "arm": "new",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 56553,
+  "durationMs": 55041,
+  "apiMs": 45195,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2455192,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 15385,
+    "cacheRead": 69596,
+    "output": 5424
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 15385,
+      "cacheRead": 69596,
+      "output": 5424,
+      "usd": 0.2455192
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "refactor(money): keep every amount in integer cents"
+  ]
+}

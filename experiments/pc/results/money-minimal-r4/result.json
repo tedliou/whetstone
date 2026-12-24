@@ -1,0 +1,40 @@
+{
+  "id": "money-minimal-r4",
+  "task": "money",
+  "arm": "minimal",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 47492,
+  "durationMs": 45401,
+  "apiMs": 40737,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2226954,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 14217,
+    "cacheRead": 87157,
+    "output": 4574
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 14217,
+      "cacheRead": 87157,
+      "output": 4574,
+      "usd": 0.2226954
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "refactor(money): keep every amount in integer cents"
+  ]
+}

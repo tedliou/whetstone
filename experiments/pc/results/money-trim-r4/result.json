@@ -1,0 +1,40 @@
+{
+  "id": "money-trim-r4",
+  "task": "money",
+  "arm": "trim",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 56596,
+  "durationMs": 55243,
+  "apiMs": 52056,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2551794,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 15091,
+    "cacheRead": 89017,
+    "output": 5830
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 15091,
+      "cacheRead": 89017,
+      "output": 5830,
+      "usd": 0.2551794
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "refactor(money): keep every amount in integer cents"
+  ]
+}

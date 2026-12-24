@@ -1,0 +1,50 @@
+[
+ {
+  "at": 1952,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat | head -80; cat package.json pyproject.toml GLOSSARY.md CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 4316,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/desk.test.js; head -40 test/queue.test.js; git show 64666f0 | cat; git show dec17ad:SPEC.md; file SPEC.md src/*; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 28993,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `readRows(text)` in `src/csv.js`, gives `{ line, subject, priority }` per row | small | R2, R4 (T1) | C1 the columns are found in any order and other columns are ignored; C2 header names match in any letter case, w"
+ },
+ {
+  "at": 35498,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E '^(✖ C|ℹ (pass|fail))|Error' | sort -u; }\ncat > src/csv.js <<'E'\nexport function readRows(text) {\n  const [header, ...rows] = text.split('\\n').map((row) => row.split(','));\n  const names = header.map((name) => name.trim().toLowerCase());"
+ },
+ {
+  "at": 41095,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E '^(✖ C|ℹ (pass|fail))|Error' | sort -u; }\ncat > src/csv.js <<'E'\n/** Splits CSV text into records, each a list of fields. */\nfunction parse(text) {\n  const records = [];\n  let fields = [];\n  let field = '';\n  let quoted = false;\n  const "
+ },
+ {
+  "at": 54053,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E '^(✖ C|ℹ (pass|fail))|Error' | sort -u; }\npython - <<'E'\np='src/csv.js'; s=open(p).read()\ns=s.replace(\"\"\"  let quoted = false;\n\"\"\",\"\"\"  let quoted = false;\n  let start = 0;\n\"\"\",1)\ns=s.replace(\"\"\"    } else if (char === '\\\\n') {\n      end"
+ },
+ {
+  "at": 65862,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js 2>&1 | grep -E '^(✖ C|ℹ (pass|fail))|Error' | sort -u; }\ncat > src/csv.js <<'E'\n/**\n * Splits CSV text into records { line, fields }, where line is the one the record starts on.\n * An empty line is a record without fields.\n */\nfunction parse(text) {\n  "
+ },
+ {
+  "at": 84117,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/csv.js test/csv.test.js && git commit -qm \"feat(import): read the rows of a CSV file\n\nAdd readRows: the subject and priority of each row, with the line it starts on.\nLeft open by the spec: a quote that is never closed throws, a quote inside an\nunquoted field is an ordinary character, and"
+ }
+]

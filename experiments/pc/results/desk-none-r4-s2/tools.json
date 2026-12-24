@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1781,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat | head -60"
+ },
+ {
+  "at": 2354,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | grep -v -e SPEC.md -e lock | head -40 | while read f; do echo \"=== $f\"; head -c 12000 \"$f\"; done"
+ },
+ {
+  "at": 18443,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst HOUR = 60 * MINUTE;\n\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\nfunction stateOf(ticket, due, now) {\n  if (isOverdue(ticket, now)) return 'Overdue';\n  const left = due - "
+ },
+ {
+  "at": 20738,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(list): show the queue as text\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

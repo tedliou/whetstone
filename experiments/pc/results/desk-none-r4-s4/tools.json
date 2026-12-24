@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1770,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -80; wc -c $(git ls-files)"
+ },
+ {
+  "at": 3634,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git log -p --format=%s -- SPEC.md | grep '^[-+]'"
+ },
+ {
+  "at": 27936,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.mjs\" 2>/dev/null <<'E' || echo tmpfail\nE\nS='<home>/AppData/Local/Temp/claude/s/875067159183/scratchpad'; mkdir -p \"$S\"; rm -f \"$TMPDIR/e.mjs\"\ncat > \"$S/edit.mjs\" <<'E'\nimport { readFileSync, writeFileSync } from 'node:fs';\nfunction edit(file, pairs) {\n  let s = readFileSync(file, 'u"
+ },
+ {
+  "at": 31012,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

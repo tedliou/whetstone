@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2012,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules; cat *.md package.json 2>/dev/null | head -150; git ls-files | xargs wc -l"
+ },
+ {
+  "at": 3914,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git show 9cd2471~2:SPEC.md; git log --stat --format=%B | head -60"
+ },
+ {
+  "at": 42234,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/save.js <<'E'\n/** The desk as JSON text, for loadDesk to read back. */\nexport function saveDesk(desk) {\n  return JSON.stringify({ ...desk, version: 2 });\n}\n\n/** The desk from a text that saveDesk returned, or from a file of version 1. Throws on any other version. */\nexport function loadDes"
+ },
+ {
+  "at": 46500,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -o pipefail; npm test 2>&1 | tail -9 && git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git show --stat --format=%h && git status --short"
+ }
+]

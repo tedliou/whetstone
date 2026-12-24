@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1652,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30; wc -l $(git ls-files)"
+ },
+ {
+  "at": 3721,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/*.js test/*.js; git log --format='%h %an %s%n%b' | head -40; for c in $(git log --format=%h -- SPEC.md | tail -n +2); do git show $c:SPEC.md; done"
+ },
+ {
+  "at": 37898,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/261487315680/scratchpad/e.py\" <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s\n    s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a,s.count(a)); s=s.replace(a,b)\n    open(p,'w',encoding="
+ },
+ {
+  "at": 40609,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

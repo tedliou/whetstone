@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2484,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -i lock | xargs wc -c"
+ },
+ {
+  "at": 4647,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/*.js test/*.js; tail -c 20 src/index.js | xxd; git config core.autocrlf; file src/* test/*"
+ },
+ {
+  "at": 18954,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\n\n/** Working time allowed per priority. */\nconst ALLOWED = { urgent: 2 * HOUR, high: 8 * HOUR, normal: 24 * HOUR };\n\n/** Working hours, Monday to Friday, in UTC. */\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\n\nfunction "
+ },
+ {
+  "at": 28417,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(sla): work out when a ticket is due\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --stat -1 | tail -5"
+ }
+]

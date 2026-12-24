@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2209,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; git log --stat | head -80; cat package.json pyproject.toml CLAUDE.md AGENTS.md GLOSSARY.md README.md 2>/dev/null"
+ },
+ {
+  "at": 4091,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; git show e26860e | cat; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 34309,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log --oneline -- src/desk.js; git log -p --format=%h -- src/desk.js | grep '^[+-]' | head -60\ncat >> SPEC.md <<'EOF'\n\n## Testing\nCase numbers go on from the earlier specs, so an id is unique in the repository. Earlier cases that compare whole tickets or CSV rows now expect a `team` too.\n\n| Seam "
+ },
+ {
+  "at": 54411,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/desk.test.js <<'EOF'\n\ntest('C32: a team the desk does not have throws', () => {\n  const desk = withTeams({ tokyo: { open: 0, close: 8 } });\n  for (const team of ['paris', 'Tokyo', '', 'constructor']) assert.throws(() => open(desk, team), /Unknown team/);\n  assert.throws(() => open(emptyD"
+ },
+ {
+  "at": 80454,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"-- $1\"; npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error'; }\ncat >> test/queue.test.js <<'EOF'\n\nconst tokyoDesk = { ...emptyDesk(), teams: { tokyo: { open: 0, close: 8 }, 'new\\nyork': { open: 14, close: 22 } } };\nconst openFor = (desk, team, subject, priority, now) => openTicket(desk, { "
+ },
+ {
+  "at": 103828,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"-- $1\"; npm test 2>&1 | grep -E '^(✖|ℹ (pass|fail))|Error'; }\ngit add src test; git commit -qm \"feat(teams): give tickets a team with its own hours\n\nA team's hours decide the due time, the queue shows the team and the CSV\nimport reads it. Impossible hours throw, as dueAt would never end o"
+ }
+]

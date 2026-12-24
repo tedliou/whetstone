@@ -1,0 +1,20 @@
+[
+ {
+  "at": 1988,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; git log --stat | head -60; for f in $(git ls-files | grep -v -e lock -e SPEC.md); do echo \"=== $f\"; head -c 12000 $f; done"
+ },
+ {
+  "at": 32150,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\n/**\n * Reads CSV text into rows of { line, fields }, where line is the number of the line the row starts on.\n * Empty lines are left out.\n */\nexport function parseCsv(text) {\n  const rows = [];\n  let line = 1;\n  let row = { line, fields: [] };\n  let field = '';\n  let quoted = "
+ },
+ {
+  "at": 40504,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/'subject,priority\\\\\\\\n\\\"Two/'subject,priority\\\\\\\\r\\\\\\\\n\\\"Two/\" test/import.test.js; grep -n '\"Two' test/import.test.js\ncp src/csv.js csv.bak; sed -i \"s/if (char === '\\\\\\\\r') i++;//\" src/csv.js; node --test 2>&1 | grep -E '^(ℹ|#) fail'; mv csv.bak src/csv.js\nnpm test 2>&1 | grep -E '^(ℹ|#) "
+ }
+]

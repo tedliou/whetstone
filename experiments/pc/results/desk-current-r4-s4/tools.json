@@ -1,0 +1,50 @@
+[
+ {
+  "at": 1823,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat -12 | head -150"
+ },
+ {
+  "at": 3751,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/desk.test.js test/import.test.js test/queue.test.js test/sla.test.js; git show c0103d6 64666f0 b5af9ca; git show dec17ad^:SPEC.md b5af9ca:SPEC.md; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 25250,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nCase numbers go on from the earlier specs, so an id is unique in the repository. Earlier cases that used urgent tickets to show working time now use high ones.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket, desk)` | small | R1, R2 (T1) | C20 a h"
+ },
+ {
+  "at": 34538,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|expected:|actual:|Error\"; }\ncat > ed.py <<'E'\np='src/sla.js';s=open(p,encoding='utf8').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr('''/** Working time is Monday to Friday, 09:00 to 17:00 UTC. */\nfunction isWorki"
+ },
+ {
+  "at": 50661,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|expected:|actual:|Error\"; }\ncat > ed.py <<'E'\ndef ed(p,rs):\n    s=open(p,encoding='utf8').read()\n    for a,b in rs:\n        assert s.count(a)==1,a\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline='').write(s)\ned('src/sla.js',[\n('/** W"
+ },
+ {
+  "at": 55971,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|expected:|actual:|Error\"; }\nsed -i 's/isOverdue(ticket, now) {/isOverdue(ticket, now, desk) {/; s/return end > dueAt(ticket);/return end > dueAt(ticket, desk);/' src/sla.js\nt\ncat >> test/queue.test.js <<'E'\n\n// 2026-12-24 is a Thursday, and the day "
+ },
+ {
+  "at": 66715,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|expected:|actual:|Error\"; }\ngit commit -qam \"feat(sla): skip holidays and count every hour for urgent\n\ndueAt and isOverdue take the desk and read its holidays; the queue passes it on.\nUrgent tickets are due 2 hours after they were opened, on any day"
+ },
+ {
+  "at": 70843,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(queue): say since when a ticket is waiting\n\nAn overdue ticket shows Waiting since and the UTC day it was due; an empty\nqueue says Nothing is waiting.\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nnpm test 2>&1 | grep -E \"C2[0-9]|C30|^ℹ (pass|fail|skipped)\";"
+ }
+]

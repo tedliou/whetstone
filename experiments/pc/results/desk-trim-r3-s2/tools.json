@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2069,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30"
+ },
+ {
+  "at": 3592,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js"
+ },
+ {
+  "at": 18712,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst PRIORITY_LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\n/** The open tickets as text, one per line, the one due first on top. */\nexport function renderQueue(desk, now) {\n  const op"
+ },
+ {
+  "at": 21440,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(list): show the queue as text\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

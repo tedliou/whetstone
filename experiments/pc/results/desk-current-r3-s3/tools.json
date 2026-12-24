@@ -1,0 +1,50 @@
+[
+ {
+  "at": 1650,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; git log --stat | head -80; ls -a"
+ },
+ {
+  "at": 3466,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git show 9fa5da0:SPEC.md; npm test 2>&1 | tail -15; git config core.autocrlf; file src/* SPEC.md"
+ },
+ {
+  "at": 47771,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `readRows(text)` from `src/csv.js`, giving `{ line, subject, priority }` per row | small | R2, R4 | C1 columns in any order and letter case, spaces around a name and other columns ignored; C2 no `subject` column, o"
+ },
+ {
+  "at": 60517,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js | grep -E \"^(✔|✖) C|Error|^\\+|^-\" | sed 's/ ([0-9.]*ms)//' | sort -u | cut -c1-110; }\npython - <<'E'\np='src/csv.js';s=open(p).read()\ns=s.replace(\"\"\"  let quoted = false;\n  //\"\"\",\"\"\"  let quoted = false;\n  let start = 0;\n  //\"\"\")\ns=s.replace(\"\"\"    } el"
+ },
+ {
+  "at": 72343,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ echo \"== $1\"; node --test test/csv.test.js | grep -E \"^(✔|✖) C|Error|^\\+|^-\" | sed 's/ ([0-9.]*ms)//' | sort -u | cut -c1-110; }\npython - <<'E'\np='src/csv.js';s=open(p).read()\ns=s.replace(\"\"\"    if (quoted) {\n\"\"\",\"\"\"    if (quoted) {\n      if (char === undefined) throw new Error(`The quote in t"
+ },
+ {
+  "at": 79247,
+  "sub": false,
+  "name": "Bash",
+  "what": "cp src/csv.js \"<home>/AppData/Local/Temp/claude/s/670269706069/scratchpad/csv.bak\"\nsed -i \"s/text.replace(.*''))/text)/\" src/csv.js; git diff --no-index --stat \"<home>/AppData/Local/Temp/claude/s/670269706069/scratchpad/csv.bak\" src/csv.js\nnode --test test/csv.test.js | grep -E \"^✖ C\"\ncp \"<home>/App"
+ },
+ {
+  "at": 96249,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/csv.js test/csv.test.js && git commit -q -F - <<'E'\nfeat(import): read the rows of a CSV file\n\nAdd readRows, which gives the subject, priority and starting line of each\nrow below the header. A quote that is never closed is an error for the\nwhole file, since the rows after it cann"
+ },
+ {
+  "at": 102239,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/index.js src/import.js test/import.test.js && git commit -q -F - <<'E'\nfeat(import): open the tickets of a CSV file\n\nAdd importCsv. Rows that openTicket refuses are listed with their line\nand message while the others are opened. An invalid time throws up\nfront, since it is a mistake of t"
+ }
+]

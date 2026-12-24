@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1752,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -4 | head -60"
+ },
+ {
+  "at": 3211,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json; tail -n +1 src/*.js test/*.js"
+ },
+ {
+  "at": 31172,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'E' || true\nE\npython - <<'E'\ndef sub(p, *rs):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s\n    s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a,s.count(a)); s=s.replace(a,b)\n    if crlf: s=s.replace('\\n','\\r\\n')"
+ },
+ {
+  "at": 34515,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --stat -1 | tail -7"
+ }
+]

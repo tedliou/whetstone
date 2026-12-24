@@ -1,0 +1,38 @@
+[
+ {
+  "at": 3935,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5552,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/desk.js src/index.js test/desk.test.js; npm test 2>&1 | tail -15; file SPEC.md src/*; git config core.autocrlf; node -v"
+ },
+ {
+  "at": 20220,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket)` from `src/index.js` | small | R1, R2, R3 | C1 urgent within one day; C2 opened late in the day carries over to the next; C3 normal takes three working days; C4 high ends exactly at close; C5 opened "
+ },
+ {
+  "at": 28869,
+  "sub": false,
+  "name": "Bash",
+  "what": "t() { npm test 2>&1 | grep -E \"^✔|^✖|Error|^ *[+-] '\"; }\ncat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\nconst ALLOWED_HOURS = { urgent: 2 };\n\n/** When the working time allowed for the ticket is used up. */\nexport function "
+ },
+ {
+  "at": 66298,
+  "sub": false,
+  "name": "Bash",
+  "what": "t() { timeout 20 npm test 2>&1 | grep -E \"^✖|Error|^ *[+-] '|^ℹ (pass|fail)\"; }\ntasklist | grep -i node\nsed -i 's/C10 unknown priority is an error |/C10 unknown priority is an error; C15 unreadable `openedAt` is an error |/' SPEC.md\ncat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 "
+ },
+ {
+  "at": 125492,
+  "sub": false,
+  "name": "Bash",
+  "what": "t() { timeout 20 npm test 2>&1 | grep -E \"^✖|Error|^ *[+-] |^ℹ (pass|fail)\"; }\nsed -i '/^  const allowed = /d; s/^  if (!allowed) throw/  if (!Object.hasOwn(ALLOWED_HOURS, ticket.priority)) throw/; s/let left = allowed \\* HOUR/let left = ALLOWED_HOURS[ticket.priority] * HOUR/' src/sla.js\necho \"== re"
+ }
+]

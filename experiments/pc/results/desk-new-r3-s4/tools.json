@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1840,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat --oneline | head -60; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3639,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -12; for c in edcf532 8f91040 db829fb; do git show $c:SPEC.md; done"
+ },
+ {
+  "at": 34084,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/740184505628/scratchpad/e.py\" <<'E'\ndef sub(p, *rs):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a,s.count(a)); s=s.replace(a,b)\n    open(p,'w',encoding='u"
+ },
+ {
+  "at": 44171,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E '^ℹ (pass|fail)' && git commit -qm \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

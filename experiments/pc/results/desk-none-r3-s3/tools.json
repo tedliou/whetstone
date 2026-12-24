@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2121,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat | head -60; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; head -c 8000 $f; done"
+ },
+ {
+  "at": 29199,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\n/**\n * The records of a CSV text as { line, fields, unclosed }. `line` is the line the record\n * starts on, counted from 1; `unclosed` tells that a quoted field ran to the end of the text.\n * Empty lines are left out.\n */\nexport function parseCsv(text) {\n  const records = [];\n"
+ },
+ {
+  "at": 33015,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(import): open tickets from a CSV file\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

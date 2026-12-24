@@ -1,0 +1,40 @@
+{
+  "id": "desk-trim-r3-s2",
+  "task": "desk",
+  "arm": "trim",
+  "round": 3,
+  "step": 2,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 23886,
+  "durationMs": 22497,
+  "apiMs": 20302,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1276844,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 8331,
+    "cacheRead": 66482,
+    "output": 2385
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 8331,
+      "cacheRead": 66482,
+      "output": 2385,
+      "usd": 0.1276844
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(list): show the queue as text"
+  ]
+}

@@ -1,0 +1,14 @@
+[
+ {
+  "at": 2294,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30; git ls-files | grep -v -i -E 'SPEC.md|lock' | head -40 | while read f; do echo \"=== $f\"; head -c 8000 \"$f\"; done"
+ },
+ {
+  "at": 19561,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\n\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\n/** Clock time until `due`, rounded up. */\nfunction stateOf(ticket, due, now) {\n  if (isOverdue(ticket, now)) return 'Overdue';\n  //"
+ }
+]

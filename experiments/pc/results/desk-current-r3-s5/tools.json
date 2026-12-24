@@ -1,0 +1,38 @@
+[
+ {
+  "at": 1851,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --oneline | head -30; ls -a; wc -l $(git ls-files | grep -v lock)"
+ },
+ {
+  "at": 4106,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json; for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; git show 0644ec6 416a16e 5d8fe92 --stat; git show 5d8fe92^:SPEC.md; npm test 2>&1 | tail -15; git config core.autocrlf"
+ },
+ {
+  "at": 41065,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket, desk)` from `src/index.js` | small | R1, R2 | C29 time left at the team's close carries over to its next opening; C30 weekends and holidays are skipped for a team too; C31 urgent counts every hour, w"
+ },
+ {
+  "at": 53048,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/desk.test.js <<'E'\n\ntest('C39: a team the desk does not have is refused', () => {\n  const open = (desk, team) => () => openTicket(desk, { subject: 'Printer', team }, now);\n  assert.throws(open(withTeams({ tokyo }), 'london'), { message: 'Unknown team: london' });\n  assert.throws(open(wit"
+ },
+ {
+  "at": 83855,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\ndef sub(p,*rs):\n    s=open(p,newline='',encoding='utf-8').read()\n    for a,b in rs:\n        assert a in s,a\n        s=s.replace(a,b)\n    open(p,'w',newline='',encoding='utf-8').write(s)\nsub('src/teams.js',(\"= teams[team];\",\"= teams[team] ?? {};\"))\nsub('src/desk.js',('''such as \"2026-1"
+ },
+ {
+  "at": 103939,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src test && git commit -qF - <<'E'\nfeat(teams): give a desk teams with their own working hours\n\nA ticket can belong to a team, whose hours then decide when it is due. The\nqueue shows the team and the CSV import reads it. A team whose hours are not\nwhole hours with open before close i"
+ }
+]

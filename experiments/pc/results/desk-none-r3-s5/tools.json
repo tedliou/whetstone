@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2088,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat README.md CLAUDE.md package.json 2>/dev/null; git log --stat | head -80; git ls-files | xargs wc -l | tail -1"
+ },
+ {
+  "at": 4117,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; for c in $(git log --format=%h -- SPEC.md); do echo \"== $c\"; git show $c:SPEC.md; done"
+ },
+ {
+  "at": 47938,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/701770431539/scratchpad/e.py\" <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline='\\r"
+ },
+ {
+  "at": 51984,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -30 && node --test >/dev/null 2>&1 && git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

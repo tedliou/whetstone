@@ -1,0 +1,32 @@
+[
+ {
+  "at": 1818,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 2480,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in $(git ls-files | grep -vE 'SPEC.md|package|README|CLAUDE|lock'); do echo \"=== $f\"; head -c 12000 $f; done"
+ },
+ {
+  "at": 31843,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\n/**\n * Reads CSV text into rows of { line, fields }, where line is the one the row starts on.\n * Empty lines give no row. A quote only has a meaning at the start of a field.\n */\nexport function parseCsv(text) {\n  const rows = [];\n  let line = 1;\n  let start = 1;\n  let fields ="
+ },
+ {
+  "at": 45865,
+  "sub": false,
+  "name": "Bash",
+  "what": "mut(){ cp $1 \"$1.bak\"; sed -i \"$2\" $1; cmp -s $1 $1.bak && echo NOCHANGE; echo \"$2 => $(npm test 2>&1 | grep -E ' fail [0-9]+$')\"; mv $1.bak $1; }\nmut src/csv.js 's/line: start/line/'\nmut src/csv.js \"s/ && !hadQuotes;/;/\"\nmut src/csv.js \"s/ && field === '' && !hadQuotes) {/) {/\"\nmut src/csv.js \"s/if"
+ },
+ {
+  "at": 56957,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(import): open tickets from a CSV file\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

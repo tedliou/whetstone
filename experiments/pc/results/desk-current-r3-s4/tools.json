@@ -1,0 +1,56 @@
+[
+ {
+  "at": 1708,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -120; ls -a"
+ },
+ {
+  "at": 2276,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in $(git ls-files | grep -v -e SPEC.md -e lock); do echo \"=== $f\"; head -c 9000 $f; done"
+ },
+ {
+  "at": 13456,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show 9fa5da0:SPEC.md; git show 72ced0d:SPEC.md | tail -12; node -v; npm test 2>&1 | tail -9"
+ },
+ {
+  "at": 25908,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket, desk)` from `src/index.js` | small | R1, R2 | C17 a holiday between opening and due time is skipped; C18 opened on a holiday, the time starts at the next opening, past further holidays and a weekend;"
+ },
+ {
+  "at": 36115,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/m.py\" <<'E'\ndef sub(p,prs):\n    s=open(p,encoding='utf8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a,s.count(a)); s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline='').write(s)\nsub('src/sla.js',[\n(\"const ALLOWED_HOURS = {\",\"/** Working hours, except fo"
+ },
+ {
+  "at": 45279,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/m2.py\" <<'E'\nexec(open(__import__('sys').argv[1]).read().split(\"sub('src\")[0])\nsub('src/sla.js',[\n(\"const isWeekend = (time) => [0, 6].includes(new Date(time).getUTCDay());\",\n\"const isWeekend = (time) => [0, 6].includes(new Date(time).getUTCDay());\\nconst dayOf = (time) => new Date(time"
+ },
+ {
+  "at": 55287,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/m3.py\" <<'E'\nexec(open(__import__('sys').argv[1]).read().split(\"sub('src\")[0])\nsub('src/sla.js',[\n(\"const dayOf = (time) => new Date(time).toISOString().slice(0, 10);\",\n\"const dayOf = (time) => new Date(time).toISOString().slice(0, 10);\\nconst isDay = (text) => !Number.isNaN(Date.parse("
+ },
+ {
+  "at": 63717,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/stateOf(ticket, now) {/stateOf(ticket, now, desk) {/; s/isOverdue(ticket, now))/isOverdue(ticket, now, desk))/; s/dueAt(ticket) - now/dueAt(ticket, desk) - now/; s/stateOf(ticket, now)}/stateOf(ticket, now, desk)}/' src/queue.js\ncat >> test/queue.test.js <<'E'\n\ntest('C26: the order follows"
+ },
+ {
+  "at": 74940,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nrm \"$TEMP\"/m.py \"$TEMP\"/m2.py \"$TEMP\"/m3.py\ngit add SPEC.md src test\ngit commit -qF - <<'E'\nfeat(sla): skip holidays and count every hour for urgent tickets\n\ndueAt and isOverdue take the desk and read its holidays, and the queue\npasses it on for the time left and the order. A holiday that is "
+ }
+]

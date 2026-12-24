@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1728,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -80; wc -c $(git ls-files)"
+ },
+ {
+  "at": 3699,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git log -p --format=%h -- SPEC.md | grep '^[+]'; grep -c $'\\r' src/*.js"
+ },
+ {
+  "at": 27785,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/e.py\" <<'E'\nimport re\ndef sub(f,*prs):\n    s=open(f,encoding='utf-8',newline='').read()\n    for a,b in prs:\n        assert a in s,(f,a); s=s.replace(a,b)\n    open(f,'w',encoding='utf-8',newline='').write(s)\nsub('src/desk.js',(\" * A desk is { nextId, tickets }. A ticket is\",\" * A desk is"
+ },
+ {
+  "at": 31090,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test > \"$TEMP/t.log\" 2>&1; r=$?; tail -12 \"$TEMP/t.log\"; [ $r = 0 ] && git add -A && git commit -qm \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git show --stat --oneline"
+ }
+]

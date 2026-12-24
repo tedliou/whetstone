@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2188,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; git log --stat | head -60; cat package.json README.md GLOSSARY.md CLAUDE.md pyproject.toml 2>/dev/null"
+ },
+ {
+  "at": 3989,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git show 9aaa11d -- SPEC.md; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 25202,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderQueue(desk, now)` from `src/index.js` | small | R1, R2, R3, R4, R5 | C1 the line of an open ticket; C2 every priority has its label; C3 90, 60 and 59 minutes left; C4 part of a minute rounds up, and more tha"
+ },
+ {
+  "at": 33815,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|^  [+-] |Error' | sort -u; }\ncat > src/queue.js <<'E'\nimport { dueAt } from './sla.js';\n\nconst HOUR = 60 * 60 * 1000;\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\n/** The open tickets as text, one line "
+ },
+ {
+  "at": 40267,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|^  [+-] |Error' | sort -u; }\ncat > src/queue.js <<'E'\nimport { dueAt } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\nfunction stateOf(ticket, now) {\n  const le"
+ },
+ {
+  "at": 45523,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|^  [+-] |Error' | sort -u; }\nsed -i \"s/^  return desk.tickets$/&\\n    .toSorted((a, b) => dueAt(a) - dueAt(b))/\" src/queue.js\necho GREEN C7; t\ncat >> test/queue.test.js <<'E'\n\ntest('C8: tickets due at the same time keep their i"
+ },
+ {
+  "at": 57355,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|^  [+-] |Error' | sort -u; }\npython - <<'E' || echo PYFAIL\np='src/queue.js';s=open(p,encoding='utf8').read()\ns=s.replace(\"\"\"  const left = (dueAt(ticket) - now) / MINUTE;\n  // Rounded before choosing the unit, so 59.5 minutes i"
+ },
+ {
+  "at": 61966,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src/index.js src/queue.js test/queue.test.js && git commit -q -F - <<'E'\nfeat(queue): show the open tickets as text\n\nAdd renderQueue, one line per open ticket with the one due first on top.\nTime left is rounded up before the unit is chosen, so 59.5 minutes shows\nas 1 h and not 60 min"
+ }
+]

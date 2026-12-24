@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1933,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat CLAUDE.md README.md package.json 2>/dev/null; git ls-files | grep -v lock | xargs wc -l"
+ },
+ {
+  "at": 3991,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git log --stat | head -60; for c in $(git log --format=%h -- SPEC.md); do git show $c:SPEC.md; done; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 46662,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/store.js <<'E'\n/** The desk as text, for loadDesk to read back. */\nexport function saveDesk(desk) {\n  return JSON.stringify({ version: 2, ...desk });\n}\n\n/** The desk from a text of saveDesk, or from a file of version 1, which holds only tickets without a team. */\nexport function loadDesk(t"
+ },
+ {
+  "at": 49872,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

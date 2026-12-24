@@ -1,0 +1,40 @@
+{
+  "id": "retry-minimal-r1",
+  "task": "retry",
+  "arm": "minimal",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 77146,
+  "durationMs": 75706,
+  "apiMs": 31130,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.18165,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 11728,
+    "cacheRead": 67830,
+    "output": 3711
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 11728,
+      "cacheRead": 67830,
+      "output": 3711,
+      "usd": 0.18165
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(client): retry requests that can succeed later"
+  ]
+}

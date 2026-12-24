@@ -1,0 +1,56 @@
+[
+ {
+  "at": 4562,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 39982,
+  "sub": false,
+  "name": "Bash",
+  "what": "node --version; npm test 2>&1 | tail -12\ncat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `getJson(url, options)` with a fake `fetch` and mocked timers | small | R1, R2, R3 (T1) | C1: a 503 followed by a 200 returns the body.<br>C2: a rejected `fetch` followed by"
+ },
+ {
+  "at": 50484,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\ncat > src/client.js <<'E'\nexport class HttpError extends Error {\n  constructor(status) {\n    super(`HTTP ${status}`);\n    this.name = 'HttpError';\n    this.status = stat"
+ },
+ {
+  "at": 66430,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('src/client.js','utf8');\nconst a=s.indexOf('/** Returns the parsed'), b=s.indexOf('function canSucceedLater');\n"
+ },
+ {
+  "at": 76185,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('src/client.js','utf8');\ns=s.replace('await wait(BACKOFF_MS[retry]);','await wait(retryAfterMs(response) ?? BAC"
+ },
+ {
+  "at": 79583,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nsed -i \"s/if (seconds) return Number(seconds) \\* 1000;/if (seconds) return Math.min(Number(seconds) * 1000, MAX_RETRY_AFTER_MS);/; s/^const BACKOFF_MS.*/&\\nconst MAX_RET"
+ },
+ {
+  "at": 99410,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('src/client.js','utf8');\nconst a=s.indexOf('/** The wait the server'), b=s.indexOf('function wait(');\ns=s.slice"
+ },
+ {
+  "at": 116532,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nnode - <<'E'\nconst fs=require('fs');let s=fs.readFileSync('src/client.js','utf8');\ns=s.replace('BACKOFF_MS[retry]);','BACKOFF_MS[retry], signal);');\ns=s.slice(0,s.indexO"
+ },
+ {
+  "at": 138825,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | sed '/failing tests/,$!d' | grep -E \"^✖|actual|expected|Error\" ; npm test 2>&1 | grep -E \"^ℹ (pass|fail)\"; }\nnode - <<'E'\nconst fs=require('fs');let t=fs.readFileSync('test/client.test.js','utf8');\nt=t.replace(\"return { ...outcome, calls: attempts.length, waits\",\"return { ...ou"
+ }
+]

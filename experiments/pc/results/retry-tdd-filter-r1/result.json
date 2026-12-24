@@ -1,0 +1,42 @@
+{
+  "id": "retry-tdd-filter-r1",
+  "task": "retry",
+  "arm": "tdd-filter",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 279348,
+  "durationMs": 278201,
+  "apiMs": 82863,
+  "turns": 10,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.46109140000000004,
+  "tokens": {
+    "input": 18,
+    "cacheWrite": 26247,
+    "cacheRead": 174717,
+    "output": 10805
+  },
+  "perModel": [
+    {
+      "input": 18,
+      "cacheWrite": 26247,
+      "cacheRead": 174717,
+      "output": 10805,
+      "usd": 0.46109140000000004
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(client): honour Retry-After and abort signals",
+    "feat(client): retry with backoff",
+    "docs(spec): add testing section"
+  ]
+}

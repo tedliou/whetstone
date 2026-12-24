@@ -1,0 +1,40 @@
+{
+  "id": "retry-none-r1",
+  "task": "retry",
+  "arm": "none",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 37453,
+  "durationMs": 35426,
+  "apiMs": 32260,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.186858,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 10997,
+    "cacheRead": 62310,
+    "output": 4319
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 10997,
+      "cacheRead": 62310,
+      "output": 4319,
+      "usd": 0.186858
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(client): retry requests that can succeed later"
+  ]
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "at": 2268,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README* CLAUDE.md GLOSSARY.md 2>/dev/null; git ls-files | grep -Ev 'lock|SPEC|README|package.json' | xargs wc -l"
+ },
+ {
+  "at": 4060,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/* test/*; npm test 2>&1 | tail -30; node -v; file SPEC.md src/client.js; git config core.autocrlf"
+ },
+ {
+  "at": 39712,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\nSeam: `getJson` from `src/index.js`, with a fake `fetch` passed in and the global timers replaced by a fake clock, so no test waits for real time.\n\n| Seam | Size | Covers | Ticket | Cases |\n|---|---|---|---|---|\n| `getJson` | small | R1 | T1 | C1: a 429, 500, 503, 59"
+ },
+ {
+  "at": 162786,
+  "sub": false,
+  "name": "Bash",
+  "what": "ps -ef | grep -E 'cat|bash' ; git status --short; git log --oneline | head -3; cat src/client.js | tail -6"
+ },
+ {
+  "at": 165961,
+  "sub": false,
+  "name": "Bash",
+  "what": "for p in 1891 2011 1913; do echo \"$p cwd=$(readlink /proc/$p/cwd) out=$(readlink /proc/$p/fd/1)\"; done"
+ },
+ {
+  "at": 170309,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill 1891; kill 2011; sleep 1; ps -p 1891; ps -p 2011\ncat > src/client.js <<'E'\nexport class HttpError extends Error {\n  constructor(status) {\n    super(`HTTP ${status}`);\n    this.name = 'HttpError';\n    this.status = status;\n  }\n}\n\nconst isRetryable = (status) => status === 429 || status >= 500;\n\n"
+ },
+ {
+  "at": 179310,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/client.test.js <<'E'\n\ntest('a status that stays 500 is asked 4 times with growing waits, then thrown', async (t) => {\n  const clock = fakeClock(t);\n  const fetch = fakeFetch(status(500), status(500), status(500), status(500), ok);\n  await assert.rejects(getJson(URL, { fetch }), { name: '"
+ },
+ {
+  "at": 194745,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ timeout 30 npm test 2>&1 </dev/null | grep -E '^(✖|ℹ (pass|fail))|Error|^ *[+-] '; }\nsed -i 's|^      if (response.ok) return response.json();|      // Not awaited: a body that fails to parse must not count as a failed fetch.\\n&|' src/client.js\ncat >> README.md <<'E'\n\n`getJson(url)` tries up to"
+ },
+ {
+  "at": 212031,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ timeout 30 npm test 2>&1 </dev/null | grep -E '^(✖|ℹ (pass|fail|cancelled))|Error|^ *[+-] '; }\ncat >> test/client.test.js <<'E'\n\ntest('an abort during a request ends it with the reason and asks no more', async (t) => {\n  fakeClock(t);\n  const controller = new AbortController();\n  const reason ="
+ }
+]

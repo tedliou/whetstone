@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2424,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -vE 'SPEC.md|lock|\\.(png|ico)$' | head -40 | xargs tail -n +1"
+ },
+ {
+  "at": 26677,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/client.js'\ns=open(p).read()\ni=s.index('/** Returns')\ns=\"import { setTimeout as sleep } from 'node:timers/promises';\\n\\n\"+s[:i]+'''const MAX_ATTEMPTS = 4;\nconst MAX_RETRY_AFTER_SECONDS = 30;\n\n/** Milliseconds to wait after the given failed attempt (1-based). */\nfunction retryDel"
+ },
+ {
+  "at": 71911,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/^import { setTimeout as sleep } from/import timers from/; s/await sleep(/await timers.setTimeout(/\" src/client.js\nnpm test 2>&1 | tail -40; cat src/client.js; git status --short"
+ },
+ {
+  "at": 74615,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(client): retry requests that can succeed later\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

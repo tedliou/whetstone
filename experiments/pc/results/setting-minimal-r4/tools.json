@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2999,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules | head -150; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4397,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 13802,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/css.js <<'E'\nexport function toCss(settings) {\n  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: ${settings.lineHeight}; white-space: ${settings.wordWrap ? 'pre-wrap' : 'pre'}; }`;\n}\nE\nsed -i 's/^  tabSize: 2,/&\\n  lineHeight: 1.5,\\n  wordWr"
+ },
+ {
+  "at": 16538,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(settings): add line height and word wrap\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3397,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; wc -c $(git ls-files) | tail -1"
+ },
+ {
+  "at": 5582,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in README.md package.json src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 16954,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/^  tabSize: 2,/&\\n  lineHeight: 1.5,\\n  wordWrap: true,/\" src/defaults.js\ncat > src/css.js <<'E'\nexport function toCss(settings) {\n  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';\n  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height:"
+ }
+]

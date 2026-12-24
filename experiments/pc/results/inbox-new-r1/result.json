@@ -1,0 +1,40 @@
+{
+  "id": "inbox-new-r1",
+  "task": "inbox",
+  "arm": "new",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 45685,
+  "durationMs": 44409,
+  "apiMs": 34615,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2117734,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 13447,
+    "cacheRead": 66787,
+    "output": 4540
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 13447,
+      "cacheRead": 66787,
+      "output": 4540,
+      "usd": 0.2117734
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(inbox): render the inbox panel"
+  ]
+}

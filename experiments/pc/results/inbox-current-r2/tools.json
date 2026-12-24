@@ -1,0 +1,44 @@
+[
+ {
+  "at": 4849,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules | head -100; cat package.json README.md GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 6806,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -100 src/*.js test/*.js; ls -a; npm test 2>&1 | tail -30; git log --stat | head -30; file SPEC.md src/*"
+ },
+ {
+  "at": 33850,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Testing\nAll cases run with `npm test`. Each case belongs to the one ticket named before it.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderInbox(state, now)` in `src/inbox.js` | small | R1, R2, R3, R4, R5, R6 | **T1:** C1 heading in every status, an unknown o"
+ },
+ {
+  "at": 45047,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s|^  'item.unread'.*|&\\n  'inbox.loading': 'Loading your notifications…',|\" src/messages.js\ncat > src/inbox.js <<'EOF'\nimport { t } from './messages.js';\n\n/** The inbox panel. */\nexport function renderInbox(state, now) {\n  return `<section class=\"inbox\"><h2>${t('app.title')}</h2>${renderBody"
+ },
+ {
+  "at": 69143,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's|^/\\*\\* The inbox panel. \\*/|/** The panel for { status, items, error }; `status` is \"loading\", \"error\", or \"ready\", and `error` is untrusted text. */|' src/inbox.js\nT(){ echo \"== $1\"; npm test 2>&1 | grep -E \"^✖|Error|^ℹ (pass|fail)|^[+-] \"; }\nT T1 && git add src test && git commit -qm \"fe"
+ },
+ {
+  "at": 94002,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ echo \"== $1\"; npm test 2>&1 | grep -E \"^✖|Error|^ℹ (pass|fail)\"; }\n# C7\ncat >> test/inbox.test.js <<'EOF'\n\nconst itemAt = (id, at) => ({ id, title: `Title ${id}`, read: true, at });\nconst idsIn = (html) => [...html.matchAll(/<li data-id=\"(\\w+)\"/g)].map((m) => m[1]);\n\ntest('items come out newest"
+ },
+ {
+  "at": 108133,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(inbox): show the item list, unread badge, and item age\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nnpm test 2>&1 | grep -E \"^✔|^✖|^ℹ (pass|fail)\"; git status --short; git log --oneline"
+ }
+]

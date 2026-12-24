@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2318,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -1"
+ },
+ {
+  "at": 4599,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in README.md package.json src/* test/*; do echo \"=== $f\"; cat $f; done; ls -a; node --test 2>&1 | tail -15"
+ },
+ {
+  "at": 35107,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/messages.js'; s=open(p,encoding='utf-8').read()\ns=s.replace(\"\"\"  'item.unread': 'Unread',\n\"\"\",\"\"\"  'item.unread': 'Unread',\n  'inbox.loading': 'Loading your notifications…',\n  'inbox.error': \"We couldn't load your notifications.\",\n  'inbox.retry': 'Try again',\n  'inbox.empty': "
+ },
+ {
+  "at": 45596,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > test/item.test.js <<'E'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { renderItem } from '../src/item.js';\n\nconst now = new Date('2026-03-03T12:00:00Z');\n\ntest('a title from a user cannot inject HTML', () => {\n  const html = renderItem({ id: '1', title: '<i"
+ }
+]

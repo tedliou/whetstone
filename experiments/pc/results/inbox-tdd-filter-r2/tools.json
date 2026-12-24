@@ -1,0 +1,44 @@
+[
+ {
+  "at": 2244,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json *.md 2>/dev/null | head -300"
+ },
+ {
+  "at": 3843,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -100 src/*.js test/*.js; npm test 2>&1 | tail -20"
+ },
+ {
+  "at": 25030,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > /tmp/t.md <<'EOF'\n## Testing\nAll seams are small: pure functions, with the clock passed in as `now`. Run with `npm test`.\n\n| Seam | Size | Covers | Ticket | Cases |\n|---|---|---|---|---|\n| `renderInbox(state, now)` | small | R1, R2, R3, R4 | T1 | C1: loading, error, and ready without items eac"
+ },
+ {
+  "at": 27996,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > test/inbox.test.js <<'EOF'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { renderInbox } from '../src/inbox.js';\n\nconst NOW = new Date('2026-03-02T12:00:00Z');\n\ntest('each status without items shows the heading and only its own part', () => {\n  const parts ="
+ },
+ {
+  "at": 36666,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -n 14,45p SPEC.md\nr(){ npm test 2>&1 | grep -E '^(✔|✖)|Error' ; echo ---; }\nsed -i \"/'item.unread'/a\\\\\n  'inbox.loading': 'Loading your notifications…',\\\\\n  'inbox.error': \\\"We couldn't load your notifications.\\\",\\\\\n  'inbox.retry': 'Try again',\\\\\n  'inbox.empty': \\\"You're all caught up\\\",\" src/"
+ },
+ {
+  "at": 63083,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nr(){ npm test 2>&1 | grep -E '^(✔|✖)|Error|^ +[+-] ' || true; echo ---; }\ngit add SPEC.md src/inbox.js src/messages.js test/inbox.test.js\ngit commit -qm \"feat(inbox): panel with loading, error, and empty states\n\nAdd the Testing and Decisions sections to the spec.\n\nRefs: T1\nCo-Authored-By: Cla"
+ },
+ {
+  "at": 77134,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nr(){ npm test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (tests|fail)' || true; echo ---; }\ncat >> test/item.test.js <<'EOF'\n\ntest('a time with HTML in it cannot leave the datetime attribute', () => {\n  const at = 'Mar 2 2026 (\"><img src=x>)'; // Date ignores the part in parentheses\n  const html = rende"
+ }
+]

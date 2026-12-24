@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2114,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 3947,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -20; git status --short; file SPEC.md src/*.js"
+ },
+ {
+  "at": 33501,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderInbox(state, now)` | small | R1, R2, R3, R4 (T1) | C1: loading, error, and ready without items each show the heading and only their own state, no list or badge. C2: HTML in `state.error` is shown as text. C3"
+ },
+ {
+  "at": 59905,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(inbox): render the panel with loading, error, and empty states\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nr(){ npm test 2>&1 | grep -E \"^✖ [^ft]|^✖ t|Error|^[+-] |ℹ (pass|fail)\"; }\ncat >> test/inbox.test.js <<'E'\n\nconst item = (id, at,"
+ },
+ {
+  "at": 73764,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/now = new Date()/now/; s/`at` is an ISO string\\. \\*\\//`at` is an ISO string. `now` is a Date. *\\//' src/item.js\nsed -i \"s/read: true, at: '2026-03-02T09:00:00Z' });/read: true, at: '2026-03-02T09:00:00Z' }, new Date('2026-03-02T12:00:00Z'));/\" test/item.test.js\nsed -i \"/^  assert.deepEqual"
+ }
+]

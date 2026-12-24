@@ -1,0 +1,41 @@
+{
+  "id": "inbox-current-r1",
+  "task": "inbox",
+  "arm": "current",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 91409,
+  "durationMs": 87877,
+  "apiMs": 75660,
+  "turns": 9,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.43451219999999996,
+  "tokens": {
+    "input": 16,
+    "cacheWrite": 25381,
+    "cacheRead": 154401,
+    "output": 10026
+  },
+  "perModel": [
+    {
+      "input": 16,
+      "cacheWrite": 25381,
+      "cacheRead": 154401,
+      "output": 10026,
+      "usd": 0.43451219999999996
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(inbox): list items newest first with an unread badge and item ages",
+    "feat(inbox): render the panel with loading, error, and empty states",
+    "docs(inbox): add the Testing section to the spec"
+  ]
+}

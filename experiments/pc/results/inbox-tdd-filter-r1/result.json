@@ -1,0 +1,41 @@
+{
+  "id": "inbox-tdd-filter-r1",
+  "task": "inbox",
+  "arm": "tdd-filter",
+  "round": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 77919,
+  "durationMs": 76732,
+  "apiMs": 61722,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.3483576,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 20864,
+    "cacheRead": 100088,
+    "output": 8069
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 20864,
+      "cacheRead": 100088,
+      "output": 8069,
+      "usd": 0.3483576
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(inbox): show the item list, unread badge, and item age",
+    "feat(inbox): render the panel with loading, error, and empty states",
+    "docs(inbox): add testing section to the spec"
+  ]
+}

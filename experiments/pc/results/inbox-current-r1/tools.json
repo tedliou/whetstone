@@ -1,0 +1,50 @@
+[
+ {
+  "at": 4473,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; ls -a; cat package.json pyproject.toml README.md CLAUDE.md GLOSSARY.md 2>/dev/null"
+ },
+ {
+  "at": 6148,
+  "sub": false,
+  "name": "Bash",
+  "what": "head -100 src/*.js test/*.js; npm test 2>&1 | tail -30; git log -3 --format=%B; git config core.autocrlf"
+ },
+ {
+  "at": 34195,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderInbox(state, now)`, states | small | R1, R2, R3, R4 | T1-a: the heading is there for every status, also an unknown one. T1-b: loading has no list and no badge, even when the state still holds unread items. T"
+ },
+ {
+  "at": 43677,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test 2>&1 | grep -E '^(✔|✖)|Error|^ℹ (pass|fail)' | sort -u; }\necho \"--- c red\"\ncat >> test/inbox.test.js <<'E'\n\ntest('an error text from the server is shown as text, between the message and the retry button', () => {\n  const html = renderInbox({ status: 'error', items: [], error: '<im"
+ },
+ {
+  "at": 61275,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test 2>&1 | grep -E '^(✖)|Error|^ℹ (pass|fail)|^[+-] ' | sort -u; }\nsed -i 's|^/\\*\\* The whole panel. \\*/|/** The whole panel. `state` is { status, items, error }; `now` is a Date. */|' src/inbox.js\nrun\ngit add src/inbox.js src/messages.js test/inbox.test.js\ngit commit -qm \"feat(inbox)"
+ },
+ {
+  "at": 70080,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test 2>&1 | grep -E '^(✖)|Error|^ℹ (pass|fail)|^[+-] ' | sort -u; }\necho \"--- 2e red\"\ncat >> test/item.test.js <<'E'\n\nconst at = '2026-03-02T09:00:00Z';\nconst ageAfter = (ms, time = at) => {\n  const html = renderItem({ id: '1', title: 'Hi', read: true, at: time }, new Date(Date.parse(t"
+ },
+ {
+  "at": 84605,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test 2>&1 | grep -E '^(✖)|Error|^ℹ (pass|fail)|^[+-] ' | sort -u; }\n# Date.parse ignores text in parentheses, so this is a parseable time carrying HTML\nsed -i \"s|const time = '.*img.*|const time = 'Mon, 02 Mar 2026 09:00:00 GMT (<img src=x>)'; // Date ignores text in parentheses|\" test"
+ },
+ {
+  "at": 88152,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src test && git commit -qm \"feat(inbox): list items newest first with an unread badge and item ages\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; npm test 2>&1 | grep -E '^ℹ (pass|fail)'; git status --short; git log --oneline"
+ }
+]

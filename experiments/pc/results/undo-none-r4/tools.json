@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3470,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json README* CLAUDE.md 2>/dev/null; git ls-files | grep -vE 'lock|SPEC|README|package.json' | xargs wc -c"
+ },
+ {
+  "at": 5340,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*; git log --stat | head -30"
+ },
+ {
+  "at": 131261,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/edits.js <<'E'\n/** Recorded edits are `{ start, removed, inserted }`, with both texts, so that they can be inverted. */\n\nexport function invert(edits) {\n  return edits.map(({ start, removed, inserted }) => ({ start, removed: inserted, inserted: removed })).reverse();\n}\n\n/**\n * Runs recorde"
+ },
+ {
+  "at": 150641,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/edits.js'\ns=open(p,encoding='utf-8',newline='').read()\ndef r(a,b):\n    global s\n    assert a in s,a\n    s=s.replace(a,b)\nr(\"\"\"way back: `{ index, mark, gone }`, where `index` is the place of the mark in the list before the\n * edits and `gone` tells whether it disappeared or onl"
+ },
+ {
+  "at": 154444,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

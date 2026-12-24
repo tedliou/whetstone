@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2171,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; wc -c $(git ls-files) | tail -1"
+ },
+ {
+  "at": 4095,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; git log --stat | head -30; node --version; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 127861,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'E' || true\nE\npython - <<'E'\nimport re\np='src/document.js'; s=open(p,encoding='utf8',newline='').read(); assert '\\r' not in s\na=s.index('/** Replaces the text'); b=s.index('function moveMark')\ns=\"const MAX_STEPS = 100;\\n\\n\"+s[:a].replace(\"  return { text, selection"
+ },
+ {
+  "at": 138261,
+  "sub": false,
+  "name": "Bash",
+  "what": "ls -la \"$TMPDIR/e.py\" && [ ! -s \"$TMPDIR/e.py\" -o \"$(wc -c <\"$TMPDIR/e.py\")\" -le 2 ] && rm \"$TMPDIR/e.py\"\ngit add -A\nm(){ sed -i \"$2\" $1; git diff --quiet && echo \"NOT APPLIED $2\"; echo \"$2 => $(npm test 2>&1 | grep '^ℹ fail')\"; git checkout -q -- $1; }\nm src/document.js 's/redoSteps: \\[\\], typing: "
+ },
+ {
+  "at": 157472,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/type(select(typeEach(d, 'ab'), 0), 'c')/type(select(typeEach(d, 'ab'), 1), 'c')/\" test/history.test.js\ncat >> test/history.test.js <<'E'\n\ntest('replaceAll replaces every occurrence, whatever the length of the new word', () => {\n  for (const [to, expected] of [['', '--'], ['b', 'b-b-b'], ['"
+ }
+]

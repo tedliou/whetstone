@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3063,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; wc -c $(git ls-files | grep -v lock)|tail -60"
+ },
+ {
+  "at": 4954,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*; git log --stat | head -20"
+ },
+ {
+  "at": 92324,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'E' || true\nE\npython - <<'E'\np='src/document.js'; s=open(p,encoding='utf8',newline='').read()\ncrlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\na=s.index('/** Replaces the text'); b=s.index('function moveMark')\nold=s[a:b]\nraw=old.replace('/** Replaces the text between two"
+ },
+ {
+  "at": 96916,
+  "sub": false,
+  "name": "Bash",
+  "what": "rm -f \"$TMPDIR/e.py\"; git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

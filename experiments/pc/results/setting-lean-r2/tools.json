@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3917,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5266,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 15523,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/css.js <<'E'\nexport function toCss(settings) {\n  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';\n  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: ${settings.lineHeight}; white-space: ${whiteSpace}; }`;\n}\nE\nsed -i 's/^  tabSize: 2"
+ },
+ {
+  "at": 20585,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E '(pass|fail) [0-9]'\ncp src/panel.js \"$TEMP/panel.bak\"; sed -i \"s/value ? ' checked' : ''/' checked'/\" src/panel.js; git diff src/panel.js | grep \"checked'\"\nnpm test 2>&1 | grep -E '(pass|fail) [0-9]'\ncp \"$TEMP/panel.bak\" src/panel.js; rm \"$TEMP/panel.bak\"\nnpm test 2>&1 | grep"
+ },
+ {
+  "at": 24792,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(settings): add line height and word wrap\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

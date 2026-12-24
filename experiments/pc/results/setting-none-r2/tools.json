@@ -1,0 +1,14 @@
+[
+ {
+  "at": 3509,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -60); do echo \"=== $f\"; head -c 8000 $f; done"
+ },
+ {
+  "at": 14154,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/css.js <<'E'\nexport function toCss(settings) {\n  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';\n  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: ${settings.lineHeight}; white-space: ${whiteSpace}; }`;\n}\nE\nsed -i \"s/^  tabSize: 2"
+ }
+]

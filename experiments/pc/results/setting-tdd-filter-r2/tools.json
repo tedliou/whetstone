@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2313,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 11344,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `toCss(settings)` | small | R2 | T1: word wrap on gives `pre-wrap`, off gives `pre` |\n| `renderPanel(settings)` | small | R2 | T1: the \"Wrap long lines\" checkbox is checked when word wrap is on, and not when off |\n"
+ },
+ {
+  "at": 19477,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/  tabSize: 2,/&\\n  lineHeight: 1.5,\\n  wordWrap: true,/\" src/defaults.js\ncat > src/css.js <<'E'\nexport function toCss(settings) {\n  const whiteSpace = settings.wordWrap ? 'pre-wrap' : 'pre';\n  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: "
+ },
+ {
+  "at": 23750,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(settings): add line height and word wrap\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline"
+ }
+]

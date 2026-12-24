@@ -1,0 +1,38 @@
+[
+ {
+  "at": 4923,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v SPEC.md | grep -v lock | head -60); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 15212,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/759725101364/scratchpad/t.md\" <<'E'\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `loadSettings(json)` | small | R1, R2 | C1: nothing saved gives `lineHeight` 1.5 and `wordWrap` true. C2: a saved `wordWrap` of false wins over the default tr"
+ },
+ {
+  "at": 21100,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/| R1, R2 |$/| R1, R2, C1 to C8 |/' SPEC.md; git diff --stat; git commit -qam \"docs(spec): add the Testing section\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nsed -i \"s/import { loadSettings }/import { loadSettings, renderPanel, toCss }/\" test/settings.test.js\ncat >> test/sett"
+ },
+ {
+  "at": 24944,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/settings.test.js <<'E'\n\n/** The input tag inside the label with this text. */\nfunction inputLabelled(label, settings) {\n  const line = renderPanel(settings).split('\\n').find((l) => l.includes(`<label>${label}<`));\n  assert.ok(line, `no \"${label}\" in the panel`);\n  return line.match(/<inp"
+ },
+ {
+  "at": 35324,
+  "sub": false,
+  "name": "Bash",
+  "what": "t() { npm test 2>&1 | grep -E \"^✔|^✖|Error|^ℹ fail\" | sort -u; }\ncat >> test/settings.test.js <<'E'\n\ntest('long lines wrap when nothing is saved', () => {\n  assert.equal(loadSettings('').wordWrap, true);\n});\nE\necho RED1; t\nsed -i \"s/^  lineHeight: 1.5,/&\\n  wordWrap: true,/\" src/defaults.js\n# Passes"
+ },
+ {
+  "at": 40969,
+  "sub": false,
+  "name": "Bash",
+  "what": "t() { npm test 2>&1 | grep -E \"^✔|^✖|Error|^ℹ fail\" | sort -u; }\ncat >> test/settings.test.js <<'E'\n\ntest('the wrap checkbox is checked when wrap is on', () => {\n  const input = inputLabelled('Wrap long lines', loadSettings('{\"wordWrap\":true}'));\n  assert.match(input, / name=\"wordWrap\"/);\n  assert.m"
+ }
+]

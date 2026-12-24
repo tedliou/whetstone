@@ -1,0 +1,40 @@
+{
+  "id": "setting-lean-r2",
+  "task": "setting",
+  "arm": "lean",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 27404,
+  "durationMs": 24490,
+  "apiMs": 17570,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1336552,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 9976,
+    "cacheRead": 77996,
+    "output": 1910
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 9976,
+      "cacheRead": 77996,
+      "output": 1910,
+      "usd": 0.1336552
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(settings): add line height and word wrap"
+  ]
+}

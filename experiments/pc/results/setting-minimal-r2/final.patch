@@ -1,0 +1,63 @@
+diff --git a/src/css.js b/src/css.js
+index 5b8ad62..1923855 100644
+--- a/src/css.js
++++ b/src/css.js
+@@ -1,3 +1,3 @@
+ export function toCss(settings) {
+-  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; }`;
++  return `.editor { font-size: ${settings.fontSize}px; tab-size: ${settings.tabSize}; line-height: ${settings.lineHeight}; white-space: ${settings.wordWrap ? 'pre-wrap' : 'pre'}; }`;
+ }
+diff --git a/src/defaults.js b/src/defaults.js
+index 5869719..cbefa3f 100644
+--- a/src/defaults.js
++++ b/src/defaults.js
+@@ -1,4 +1,6 @@
+ export const defaults = {
+   fontSize: 14,
+   tabSize: 2,
++  lineHeight: 1.5,
++  wordWrap: true,
+ };
+diff --git a/src/panel.js b/src/panel.js
+index b458b5b..6dc4a1a 100644
+--- a/src/panel.js
++++ b/src/panel.js
+@@ -1,8 +1,15 @@
+ const FIELDS = [
+   { key: 'fontSize', label: 'Font size', type: 'number' },
+   { key: 'tabSize', label: 'Tab size', type: 'number' },
++  { key: 'lineHeight', label: 'Line height', type: 'number', step: 0.1 },
++  { key: 'wordWrap', label: 'Wrap long lines', type: 'checkbox' },
+ ];
+ 
++function valueAttributes(field, value) {
++  if (field.type === 'checkbox') return value ? ' checked' : '';
++  return `${field.step ? ` step="${field.step}"` : ''} value="${value}"`;
++}
++
+ export function renderPanel(settings) {
+-  return FIELDS.map((f) => `<label>${f.label}<input name="${f.key}" type="${f.type}" value="${settings[f.key]}"></label>`).join('\n');
++  return FIELDS.map((f) => `<label>${f.label}<input name="${f.key}" type="${f.type}"${valueAttributes(f, settings[f.key])}></label>`).join('\n');
+ }
+diff --git a/test/settings.test.js b/test/settings.test.js
+index 70e148b..1adfa2d 100644
+--- a/test/settings.test.js
++++ b/test/settings.test.js
+@@ -1,7 +1,16 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { loadSettings } from '../src/index.js';
++import { loadSettings, renderPanel, toCss } from '../src/index.js';
+ 
+ test('saved values win over the defaults', () => {
+   assert.deepEqual(loadSettings('{"tabSize":4,"nope":1}'), { ...loadSettings(''), tabSize: 4 });
+ });
++
++test('a saved word wrap choice reaches the checkbox and the CSS', () => {
++  const on = loadSettings('');
++  const off = loadSettings('{"wordWrap":false}');
++  assert.match(renderPanel(on), /name="wordWrap"[^>]* checked/);
++  assert.doesNotMatch(renderPanel(off), /checked/);
++  assert.match(toCss(on), /white-space: pre-wrap;/);
++  assert.match(toCss(off), /white-space: pre;/);
++});

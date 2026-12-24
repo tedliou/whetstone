@@ -1,0 +1,56 @@
+[
+ {
+  "at": 2118,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git ls-files | grep -v lock | while read f; do echo \"=== $f\"; head -c 8000 \"$f\"; done"
+ },
+ {
+  "at": 11894,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their to-do list in board cannot record when a task is due, so they cannot see what is urgent.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|---|---"
+ },
+ {
+  "at": 13932,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 30072,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/x\" 2>/dev/null; rm -f \"$TMPDIR/x\"\npython - <<'EOF'\nimport re\ndef sub(p,*prs):\n    s=open(p,encoding='utf8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newline='').write(s)\nsub('src/parse.js',\n(\"{ name, titl"
+ },
+ {
+  "at": 41940,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$OLDPWD/.m\" 2>/dev/null </dev/null; rm -f \"$OLDPWD/.m\"\ngit commit -qa -F - <<'EOF'\nfeat(board): give tasks a due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nEOF\npython - <<'EOF'\ndef sub(p,*prs):\n    s=open(p,encoding='utf8',newline='').read()\n    for a,b in prs:\n        asser"
+ },
+ {
+  "at": 52566,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-date diff"
+ },
+ {
+  "at": 54540,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat SPEC.md && git diff main...HEAD -- . ':!SPEC.md' && git ls-files | grep -v node_modules && cat package.json README.md; for f in $(git ls-files | grep js$); do echo \"== $f\"; cat -n $f; done; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 65117,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 70847,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -q -F - <<'EOF'\nfeat(board): due days for tasks\n\nTasks can now carry a due day, so that people can see what is urgent.\n- `add ... --due 2026-03-05` works anywhere among the words of the title.\n- `list` shows `(due 2026-03-05)` after the title.\n- `list --due-by 2026-03"
+ }
+]

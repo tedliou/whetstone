@@ -1,0 +1,75 @@
+
+13b210c  (HEAD -> feat/due-dates)
+feat(board): due days for tasks
+
+People could not record when a task is due, or see what needs attention
+by a given day.
+
+- `add ... --due 2026-03-05` sets a due day, anywhere among the words of
+  the title. A value that is not a real calendar date is an error.
+- `list` shows `(due 2026-03-05)` after the title.
+- `list --due-by 2026-03-05` shows only open tasks due on or before that
+  day; tasks without a due day are left out.
+- Boards saved before this change work without migration: the due field
+  is optional.
+
+Checked with the test suite, by breaking the main rules on purpose to see
+a test fail, and by a separate review against the spec.
+
+Left open by the spec: giving the option twice is an error. The form
+`--due=2026-03-05` is not recognised and stays in the title;
+`list --due-by=2026-03-05` shows the unfiltered list.
+
+Look at: takeDay and isCalendarDay in src/parse.js.
+
+This commit removes the finished SPEC.md.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 --------------------------
+ 1 file changed, 26 deletions(-)
+
+5f0fd4d 
+test(board): a second --due is an error
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ test/board.test.js | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+09368e5 
+feat(board): list tasks due by a day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  1 +
+ SPEC.md            |  2 +-
+ src/board.js       |  4 +++-
+ src/parse.js       |  7 +++++--
+ test/board.test.js | 26 ++++++++++++++++++++++++++
+ 5 files changed, 36 insertions(+), 4 deletions(-)
+
+64dd0f1 
+feat(board): add tasks with a due day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  7 ++++---
+ SPEC.md            |  2 +-
+ src/board.js       | 10 ++++++++--
+ src/parse.js       | 25 ++++++++++++++++++++++---
+ test/board.test.js | 20 ++++++++++++++++++++
+ 5 files changed, 55 insertions(+), 9 deletions(-)
+
+8316e47 
+docs: spec for due days
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)

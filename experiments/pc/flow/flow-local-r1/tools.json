@@ -1,0 +1,74 @@
+[
+ {
+  "at": 3738,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git log --stat | head -40; for f in $(git ls-files | grep -v lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 13327,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their to-do list on the board cannot record when a task is due, so they cannot see which tasks need attention by a given day.\n\n## Requirements\n| ID | What the user sees | How to check "
+ },
+ {
+  "at": 15419,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 30657,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, '--due');\n    const title = words.join(' ').trim();\n "
+ },
+ {
+  "at": 42469,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\ndef sub(p,*prs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in prs:\n        assert a in s,a\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\nsub('src/parse.js',\n (\"{ name, id } | { name }.\",\"{ name, id } | { name, dueBy? }.\"),\n (\"  if ("
+ },
+ {
+  "at": 44820,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-days branch"
+ },
+ {
+  "at": 49300,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r1/repo; git status --short; git branch; git show feat/due-dates:SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; git ls-files; tail -n +1 src/*.js package.json README* *.md"
+ },
+ {
+  "at": 58156,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r1/repo; node --version; npm test 2>&1 | grep -E '^. (pass|fail)'; node --input-type=module -e '\nimport {execute as x,emptyBoard} from \"./src/index.js\";\nconst t=(b,a)=>{try{const r=x(b,a);console.log(JSON.stringify(a),JSON.stringify(r));return r.board}catch(e){console.log(JS"
+ },
+ {
+  "at": 60759,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r1/repo; npm test 2>&1 | tail -12; git status --short"
+ },
+ {
+  "at": 67236,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 73620,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/board.test.js <<'EOF'\n\ntest('a second --due is an error', () => {\n  const words = ['Buy milk', '--due', '2026-03-05', '--due', '2026-03-06'];\n  assert.throws(() => execute(emptyBoard(), ['add', ...words]), /--due/);\n});\nEOF\ncp src/parse.js src/parse.js.bak; sed -i 's/if (words.includes(o"
+ },
+ {
+  "at": 80231,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nnpm test\ngit add test/board.test.js\ngit commit -q -F - <<'EOF'\ntest(board): a second --due is an error\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nEOF\ngit rm -q SPEC.md\ngit commit -q -F - <<'EOF'\nfeat(board): due days for tasks\n\nPeople could not record when a task is due, or see "
+ }
+]

@@ -1,0 +1,29 @@
+{
+  "id": "flow-auto-r2",
+  "kind": "auto",
+  "round": 2,
+  "source": "claude -p, whole flow",
+  "wallMs": 78344,
+  "durationMs": 10482,
+  "turns": 2,
+  "apiPriceUsd": 0.4458826,
+  "perModel": [
+    {
+      "input": 26,
+      "cacheWrite": 35635,
+      "cacheRead": 224553,
+      "output": 8073
+    }
+  ],
+  "skills": [
+    "whetstone:implement"
+  ],
+  "agents": 1,
+  "branch": "main",
+  "specBranch": "feat/due-dates",
+  "clean": true,
+  "merged": true,
+  "specLeft": false,
+  "pushed": null,
+  "permissionDenials": 0
+}

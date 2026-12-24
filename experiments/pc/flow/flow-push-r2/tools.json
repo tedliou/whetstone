@@ -1,0 +1,74 @@
+[
+ {
+  "at": 2565,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git log --format='%an %s%n%b'; for f in $(git ls-files | grep -v lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 10696,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep tasks on the board cannot record when a task is due, so they cannot see which tasks need attention first.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values"
+ },
+ {
+  "at": 11077,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 30939,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/edit.mjs\" <<'EOF'\nimport fs from 'node:fs';\nconst sub = (f, pairs) => { let s = fs.readFileSync(f, 'utf8'); for (const [a, b] of pairs) { if (!s.includes(a)) throw new Error(f + ': ' + a); s = s.replace(a, () => b); } fs.writeFileSync(f, s); };\nsub('src/parse.js', [\n[\"/** Turns argument"
+ },
+ {
+  "at": 37631,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add README.md SPEC.md src test && git commit -qm \"feat(board): due days for tasks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -3"
+ },
+ {
+  "at": 39727,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-days branch"
+ },
+ {
+  "at": 42235,
+  "sub": true,
+  "name": "Bash",
+  "what": "git ls-files && cat SPEC.md && git diff main...HEAD -- . ':!SPEC.md' && for f in $(git ls-files | grep -E '\\.(js|mjs|json|md)$' | grep -v SPEC.md); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 53873,
+  "sub": true,
+  "name": "Bash",
+  "what": "node --version && npm test 2>&1 | grep -E '^. (pass|fail)' ; cat > \"<home>/AppData/Local/Temp/claude/s/603699381185/scratchpad/t.mjs\" <<'E'\nimport {execute as x,emptyBoard as e} from 'file:///<lab>/flow/flow-push-r2/repo/src/index.js';\nconst old={nextId:2,tasks:[{id:1,title:'Old',done:false}]};\ncons"
+ },
+ {
+  "at": 58044,
+  "sub": true,
+  "name": "Bash",
+  "what": "ls -la x && rmdir x; ls; git status --short --ignored; npm test 2>&1 | tail -12; git status --short --ignored; git log --oneline -1"
+ },
+ {
+  "at": 66183,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 70880,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -q -F - <<'EOF' && npm test 2>&1 | grep -E 'pass|fail' && git push -u origin feat/due-dates; git status -sb; git log --oneline -4\nchore: remove the spec for due days\n\nTasks can now have a due day. `add ... --due 2026-03-05` sets it from\nanywhere in the title, `list` s"
+ },
+ {
+  "at": 76613,
+  "sub": false,
+  "name": "Bash",
+  "what": "command -v glab && glab auth status 2>&1 | sed -E 's/(oken[^:]*:).*/\\1 [hidden]/'; git config --get-regexp '^remote' ; git ls-remote origin"
+ }
+]

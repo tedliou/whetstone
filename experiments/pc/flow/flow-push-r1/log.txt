@@ -1,0 +1,68 @@
+
+05b8dba  (HEAD -> feat/due-dates, origin/feat/due-dates)
+feat(board): due dates on tasks
+
+People could not record when a task is due or see which tasks need
+attention first. Now:
+
+- `add ... --due 2026-03-05` sets a due day, anywhere among the title words;
+  a missing day or one that is not a real calendar date is an error
+- `list` shows `(due 2026-03-05)` after the title
+- `list --due-by 2026-03-05` shows only open tasks due on or before that day
+
+The day is stored as YYYY-MM-DD text in an optional `due` field, so boards
+saved before this change need no migration.
+
+Checked with `npm test` (5 pass), by breaking the date, boundary, filter and
+title rules on purpose and seeing a test fail for each, and by a separate
+review against the spec.
+
+Left open by the spec:
+- giving the same option twice is an error (no test covers this)
+- `--due=2026-03-05` is not recognised: it becomes part of the title, and
+  `list --due-by=...` lists everything
+
+Look at: `takeDay` and `isDay` in src/parse.js.
+
+The spec is removed here; it is in the first commit of this branch.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 -------------------------
+ 1 file changed, 25 deletions(-)
+
+5731f4a 
+feat(board): filter the list with --due-by
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  2 +-
+ SPEC.md            |  2 +-
+ src/board.js       |  5 +++--
+ src/parse.js       |  4 ++--
+ test/board.test.js | 27 +++++++++++++++++++++++++++
+ 5 files changed, 34 insertions(+), 6 deletions(-)
+
+538f894 
+feat(board): add tasks with a due day and show it in the list
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  2 +-
+ SPEC.md            |  2 +-
+ src/board.js       |  9 +++++++--
+ src/parse.js       | 25 ++++++++++++++++++++++---
+ test/board.test.js | 18 ++++++++++++++++++
+ 5 files changed, 49 insertions(+), 7 deletions(-)
+
+d4ae023 
+docs: spec for due dates on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)

@@ -1,0 +1,62 @@
+
+c0d4a57  (HEAD -> feat/due-dates, origin/feat/due-dates)
+chore(spec): remove the finished spec for due days
+
+Tasks on the board can now have a due day, so people can see what comes first.
+
+What changed
+- `add ... --due 2026-03-05` sets a due day, anywhere among the title words.
+- `list` shows `(due 2026-03-05)` after the title of a task that has one.
+- `list --due-by 2026-03-05` shows only open tasks due on or before that day.
+- A missing value or a date that is not in the calendar is an error.
+- Boards saved before this change work without a migration.
+
+How it was checked
+- `npm test` passes on Node 26. Node 20, the declared minimum, was not run.
+- Seven rules were broken on purpose; each break makes a test fail.
+- A separate review against the spec found no defects.
+
+What the spec left open
+- Giving the same option twice is an error.
+- Only the form with a space is read. `add a --due=2026-03-05` keeps that
+  text in the title, and `list --due-by=2026-03-05` lists every open task.
+
+What to look at
+- `takeDay` and `isCalendarDay` in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 -------------------------
+ 1 file changed, 25 deletions(-)
+
+9e521f6 
+test(board): reject a due day without its day part
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ test/board.test.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+19e8819 
+feat(board): add due days to tasks and list --due-by
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  6 +++---
+ SPEC.md            |  2 +-
+ src/board.js       | 14 ++++++++++----
+ src/parse.js       | 27 +++++++++++++++++++++++----
+ test/board.test.js | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 82 insertions(+), 12 deletions(-)
+
+f648a1c 
+docs(spec): due days for tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)

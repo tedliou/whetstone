@@ -1,0 +1,56 @@
+[
+ {
+  "at": 2351,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log --oneline --all | head; git remote -v; git ls-files; for f in $(git ls-files | grep -v lock | head -30); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 11102,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due dates on tasks\n\n## Problem\nPeople who keep their to-do list on the board cannot record when a task is due, so they cannot see what needs doing by a given day.\n\n## Requirements\n| ID | What the user sees | How to check it, with r"
+ },
+ {
+  "at": 13361,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 36005,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ncat > \"<home>/AppData/Local/Temp/claude/s/034025714246/scratchpad/t1.py\" <<'EOF'\ndef sub(p, *prs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\nsub('src/parse.js',"
+ },
+ {
+  "at": 46047,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review due-dates branch"
+ },
+ {
+  "at": 48007,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r3/repo; cat SPEC.md; git ls-files; git diff main...HEAD -- . ':!SPEC.md'; for f in $(git ls-files | grep -E '\\.(m?js|json)$|README|GLOSS'); do echo \"=== $f\"; cat -n $f; done"
+ },
+ {
+  "at": 56591,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r3/repo; node --version; cat > \"$TEMP/rv.mjs\" <<'E'\nconst { execute, emptyBoard } = await import('file:///<lab>/flow/flow-auto-r3/repo/src/index.js');\nconst t=(b,...a)=>{try{const r=execute(b,a);console.log(JSON.stringify(a),'=>',JSON.stringify(r));return r.board}catch(e){con"
+ },
+ {
+  "at": 63254,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 68624,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ngit rm -q SPEC.md\ngit commit -q -F - <<'EOF'\nchore(spec): finish due dates on tasks\n\nWhat changed: `add --due <day>` sets a due day from anywhere among the\nwords of the title, `list` shows it after the title, and\n`list --due-by <day>` keeps open tasks due on or before that day.\nTasks without "
+ }
+]

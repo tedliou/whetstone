@@ -1,0 +1,61 @@
+
+d6209ba  (HEAD -> main, feat/due-dates)
+feat(board): due days for tasks
+
+Tasks can now carry a due day, so that people can see what is urgent.
+- `add ... --due 2026-03-05` works anywhere among the words of the title.
+- `list` shows `(due 2026-03-05)` after the title.
+- `list --due-by 2026-03-05` shows open tasks due on or before that day.
+- A day that is missing or not a real calendar date is an error.
+
+Due days are YYYY-MM-DD text in an optional `due` field, so boards saved
+before this change need no migration.
+
+Checked with `npm test`, by breaking the date, filter and title rules on
+purpose to see tests fail, and by one independent review.
+
+Left open by the spec: giving the same option twice is an error. No test
+covers that.
+
+Look at: takeDay and isCalendarDate in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 --------------------------
+ 1 file changed, 26 deletions(-)
+
+07de8cd 
+feat(board): list tasks due by a day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  1 +
+ SPEC.md            |  2 +-
+ src/board.js       |  5 +++--
+ src/parse.js       |  4 ++--
+ test/board.test.js | 17 +++++++++++++++++
+ 5 files changed, 24 insertions(+), 5 deletions(-)
+
+1853f84 
+feat(board): give tasks a due day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  6 +++---
+ SPEC.md            |  2 +-
+ src/board.js       | 10 ++++++++--
+ src/parse.js       | 25 ++++++++++++++++++++++---
+ test/board.test.js | 30 ++++++++++++++++++++++++++++++
+ 5 files changed, 64 insertions(+), 9 deletions(-)
+
+05d1c51 
+docs(spec): due days for tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)

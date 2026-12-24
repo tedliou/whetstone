@@ -1,0 +1,74 @@
+[
+ {
+  "at": 2378,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git ls-files | grep -v -i -E 'lock|\\.png' | xargs tail -n +1"
+ },
+ {
+  "at": 10103,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep tasks on the board cannot record when a task is due, so they cannot see what needs doing first.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|---|---"
+ },
+ {
+  "at": 12356,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 26573,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'EOF' || true\nEOF\ncat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, words } = takeDay(rest, "
+ },
+ {
+  "at": 36598,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(board): set and show due days\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\npython - <<'EOF'\ndef sub(p, *prs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',n"
+ },
+ {
+  "at": 39717,
+  "sub": false,
+  "name": "Agent",
+  "what": "Fresh review of branch"
+ },
+ {
+  "at": 47198,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r2/repo; git log --oneline feat/due-dates | head; git show feat/due-dates:SPEC.md; git ls-tree -r --name-only feat/due-dates; git diff main...feat/due-dates -- . ':!SPEC.md'"
+ },
+ {
+  "at": 48537,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-auto-r2/repo; D=<home>/AppData/Local/Temp/claude/s/037271666822/scratchpad/review1; mkdir -p $D; git archive feat/due-dates | tar -x -C $D; cd $D; for f in $(find . -name '*.js' -o -name '*.mjs' -o -name package.json -o -name README.md -o -name GLOSSARY.md| grep -v node_modules); "
+ },
+ {
+  "at": 58853,
+  "sub": true,
+  "name": "Bash",
+  "what": "D=<home>/AppData/Local/Temp/claude/s/037271666822/scratchpad/review1; cd $D; node --version; node --test 2>&1 | grep -E '^. (pass|fail)|^# (pass|fail)'; cat > ../probe1.mjs <<'E'\nconst {execute:x,emptyBoard}=await import('file:///<home>/AppData/Local/Temp/claude/s/037271666822/scratchpad/review1/src"
+ },
+ {
+  "at": 60885,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <home>/AppData/Local/Temp/claude/s/037271666822/scratchpad/review1; node --test; echo \"exit $?\""
+ },
+ {
+  "at": 67269,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 72548,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -qF - <<'EOF'\nfeat(board): due days on tasks\n\nTasks can now have a due day, so people can see what needs doing first.\n\n- `add ... --due 2026-03-05` sets it, anywhere among the title words.\n  A missing value or one that is not a real YYYY-MM-DD date is an error.\n- `lis"
+ }
+]

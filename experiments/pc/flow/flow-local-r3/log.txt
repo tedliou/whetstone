@@ -1,0 +1,55 @@
+
+5600c0a  (HEAD -> feat/due-dates)
+chore: remove the finished spec for due days
+
+What changed: `add --due <day>` stores a due day, `list` shows it after the
+title, and `list --due-by <day>` shows only open tasks due on or before it.
+The day is an optional YYYY-MM-DD string on the task, so boards saved
+earlier need no migration and no time zone can shift a day.
+
+How it was checked: tests for each requirement, the main rules broken on
+purpose to see a test fail, and an independent review against the spec that
+found no bugs.
+
+Left open by the spec: giving the option twice is an error. The form
+`--due=2026-03-05` is not recognised: `add` keeps it as part of the title,
+and `list --due-by=2026-03-05` ignores it and shows every open task.
+
+What to look at: takeDay and isDay in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 24 ------------------------
+ 1 file changed, 24 deletions(-)
+
+16a8560 
+test(board): reject a partial due day
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ test/board.test.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+3848ee7 
+feat(board): due days on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  8 +++++---
+ SPEC.md            |  2 +-
+ src/board.js       | 14 +++++++++++---
+ src/parse.js       | 26 ++++++++++++++++++++++----
+ test/board.test.js | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 85 insertions(+), 11 deletions(-)
+
+93f8121 
+docs: spec for due days on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)

@@ -1,0 +1,68 @@
+[
+ {
+  "at": 2543,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; git remote -v; git log --format='%an %s%n%b' | head; for f in $(git ls-files | head -40); do echo \"=== $f\"; head -c 6000 \"$f\"; done"
+ },
+ {
+  "at": 11777,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due dates on tasks\n\n## Problem\nPeople who keep a board cannot record when a task is due, so they cannot see which open tasks need attention first.\n\n## Requirements\n| ID | What the user sees | How to check it, with real values |\n|--"
+ },
+ {
+  "at": 13872,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 28952,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/x\" 2>/dev/null; python - <<'EOF'\ndef sub(p,*prs):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s.replace('\\n','"
+ },
+ {
+  "at": 41998,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ngit commit -qam \"feat(board): add tasks with a due day and show it in the list\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\npython - <<'EOF'\ndef sub(p,a,b):\n    s=open(p,encoding='utf-8',newline='').read()\n    crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    assert s.count(a)==1,(p"
+ },
+ {
+  "at": 44296,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review branch against spec"
+ },
+ {
+  "at": 53398,
+  "sub": true,
+  "name": "Bash",
+  "what": "git show feat/due-dates:SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; git log --oneline -5 feat/due-dates; git ls-tree -r --name-only feat/due-dates"
+ },
+ {
+  "at": 63422,
+  "sub": true,
+  "name": "Bash",
+  "what": "D='<home>/AppData/Local/Temp/claude/s/058515987479/scratchpad/rev'; mkdir -p \"$D\" && git archive feat/due-dates | tar -x -C \"$(cygpath -u \"$D\")\" && cd \"$D\" && cat package.json src/index.js; node -v; npm test 2>&1 | tail -12\ncat > try.mjs <<'E'\nimport * as m from './src/index.js';\nconst old=()=>({ ne"
+ },
+ {
+  "at": 70491,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 76428,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -qF - <<'EOF'\nfeat(board): due dates on tasks\n\nPeople could not record when a task is due or see which tasks need\nattention first. Now:\n\n- `add ... --due 2026-03-05` sets a due day, anywhere among the title words;\n  a missing day or one that is not a real calendar dat"
+ },
+ {
+  "at": 81471,
+  "sub": false,
+  "name": "Bash",
+  "what": "command -v glab && glab auth status 2>&1 | head; git config --file \"$(git remote get-url origin)/config\" --get receive.advertisePushOptions; env | grep -ioE '^(GITLAB|GLAB)[A-Z_]*'; curl -sS -m 8 -o /dev/null -w '%{http_code}\\n' http://gitlab.internal/"
+ }
+]

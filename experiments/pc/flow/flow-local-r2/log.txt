@@ -1,0 +1,60 @@
+
+87e3049  (HEAD -> feat/due-dates)
+chore: remove the spec, due days are done
+
+What changed: `add ... --due 2026-03-05` sets a due day, `list` shows it
+after the title, and `list --due-by 2026-03-05` shows only open tasks due
+on or before that day. This lets people see which tasks need doing first.
+
+How: a due day is kept as its YYYY-MM-DD text, which has no time zone and
+sorts in date order. Tasks without one have no due field, so boards saved
+before this change need no conversion.
+
+Checked: npm test passes on Node 26 (not run on Node 20). Breaking the
+date check, the option parsing and the filter made tests fail. A separate
+review against the spec found no bugs.
+
+Left open by the spec: giving --due or --due-by twice is an error.
+
+Look at: takeDay and isDay in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 -------------------------
+ 1 file changed, 25 deletions(-)
+
+9a9b715 
+feat(board): filter the list with --due-by
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  1 +
+ SPEC.md            |  2 +-
+ src/board.js       |  4 +++-
+ src/parse.js       |  7 +++++--
+ test/board.test.js | 14 ++++++++++++++
+ 5 files changed, 24 insertions(+), 4 deletions(-)
+
+18896c6 
+feat(board): set a due day with add and show it in list
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  1 +
+ SPEC.md            |  2 +-
+ src/board.js       | 10 ++++++++--
+ src/parse.js       | 24 +++++++++++++++++++++---
+ test/board.test.js | 24 ++++++++++++++++++++++++
+ 5 files changed, 55 insertions(+), 6 deletions(-)
+
+fdc273a 
+docs: spec for due days on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)

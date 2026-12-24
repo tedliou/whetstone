@@ -1,0 +1,80 @@
+[
+ {
+  "at": 2467,
+  "sub": false,
+  "name": "Bash",
+  "what": "git log --all --oneline | head; git branch -a; git remote -v; git ls-files; for f in $(git ls-files | grep -v lock | head -40); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 11868,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days for tasks\n\n## Problem\nPeople who keep their to-do list on the board cannot record when a task is due, so they cannot see which open tasks come first.\n\n## Requirements\n| ID | What the user sees | How to check it, with real "
+ },
+ {
+  "at": 12251,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 33133,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/p.mjs\" <<'EOF'\nimport fs from 'node:fs';\nconst sub = (f, pairs) => { let s = fs.readFileSync(f,'utf8'); for (const [a,b] of pairs) { if (!s.includes(a)) throw new Error(f+': '+a); s = s.replace(a, () => b); } fs.writeFileSync(f, s); };\nsub('src/parse.js', [\n[\"/** Turns arguments into a "
+ },
+ {
+  "at": 38837,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -q -m \"feat(board): add due days to tasks and list --due-by\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nm(){ sed -i \"$2\" \"$1\"; if git diff --quiet; then echo \"NOT APPLIED: $3\"; elif npm test >/dev/null 2>&1; then echo \"SURVIVED: $3\"; else echo \"caught: $3\"; fi;"
+ },
+ {
+  "at": 41183,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review branch against spec"
+ },
+ {
+  "at": 50089,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-push-r3/repo; git show feat/due-dates:SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; git ls-tree -r --name-only feat/due-dates"
+ },
+ {
+  "at": 51513,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-push-r3/repo; D=<home>/AppData/Local/Temp/claude/s/967973802396/scratchpad/rev1; mkdir -p $D && git archive feat/due-dates | tar x -C $D; cd $D; for f in $(git -C <lab>/flow/flow-push-r3/repo ls-tree -r --name-only feat/due-dates | grep -v SPEC.md); do echo \"=== $f\"; head -c 9000 "
+ },
+ {
+  "at": 53366,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/'2026-3-5', 'tomorrow'/'2026-3-5', '2026-03', 'tomorrow'/\" test/board.test.js\nnpm test 2>&1 | grep -E '^. (pass|fail)'\ncp src/parse.js \"$TEMP/parse.bak\"; sed -i '/if (!\\/^/d' src/parse.js; npm test >/dev/null 2>&1 && echo SURVIVED || echo caught; cp \"$TEMP/parse.bak\" src/parse.js; rm \"$TEM"
+ },
+ {
+  "at": 60012,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <home>/AppData/Local/Temp/claude/s/967973802396/scratchpad/rev1; node -v; npm test 2>&1 | tail -12\ncat > try.mjs <<'E'\nimport {execute,emptyBoard} from './src/index.js';\nconst old={nextId:2,tasks:[{id:1,title:'Buy milk',done:false}]};\nfor (const a of [['add','Pay','--due','2026-03-05','rent'],['a"
+ },
+ {
+  "at": 66594,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 72557,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E 'pass|fail'\ngit rm -q SPEC.md && git commit -q -F - <<'EOF'\nchore(spec): remove the finished spec for due days\n\nTasks on the board can now have a due day, so people can see what comes first.\n\nWhat changed\n- `add ... --due 2026-03-05` sets a due day, anywhere among the title w"
+ },
+ {
+  "at": 79303,
+  "sub": false,
+  "name": "Bash",
+  "what": "command -v glab && glab auth status 2>&1 | head; git config --get-regexp 'gitlab|glab'; curl -sS -m 8 -o /dev/null -w '%{http_code}\\n' http://gitlab.internal/"
+ }
+]

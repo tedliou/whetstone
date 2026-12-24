@@ -1,0 +1,74 @@
+[
+ {
+  "at": 3000,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; git branch -a; for f in $(git ls-files); do echo \"=== $f\"; head -c 8000 \"$f\"; done"
+ },
+ {
+  "at": 11485,
+  "sub": false,
+  "name": "Bash",
+  "what": "git switch -c feat/due-dates && cat > SPEC.md <<'EOF'\n# feat(board): due days on tasks\n\n## Problem\nPeople who keep their to-dos on the board cannot record when a task is due, so they cannot see what is urgent without remembering it or typing the day into the title.\n\n## Requirements\n| ID | What the u"
+ },
+ {
+  "at": 13379,
+  "sub": false,
+  "name": "Skill",
+  "what": "whetstone:implement"
+ },
+ {
+  "at": 35842,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'EOF'\n/** Turns arguments into a command: { name, title, due? } | { name, id } | { name, dueBy? }. Days are YYYY-MM-DD. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { day: due, others } = takeDay(rest, '--due');\n    const tit"
+ },
+ {
+  "at": 41035,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): due days on tasks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nm(){ sed -i \"$2\" \"$1\"; git diff --quiet && echo \"NOT APPLIED: $2\"; npm test 2>&1 | grep -E '^✖ .*ms|^ℹ fail' | sort -u; git checkout -q -- src; echo \"-- $2\"; }\nm src/board.js 's/t.d"
+ },
+ {
+  "at": 43475,
+  "sub": false,
+  "name": "Agent",
+  "what": "Fresh review of due days"
+ },
+ {
+  "at": 51985,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/flow/flow-local-r3/repo; git show feat/due-dates:SPEC.md; git diff main...feat/due-dates -- . ':!SPEC.md'; git ls-tree -r --name-only feat/due-dates; D=<home>/AppData/Local/Temp/claude/s/755634976859/scratchpad/review1; mkdir -p $D; git archive feat/due-dates | tar -x -C \"$(cygpath -u $D)\""
+ },
+ {
+  "at": 54129,
+  "sub": false,
+  "name": "Bash",
+  "what": "node -e \"for (const t of ['2026-03','2026','2026-03-5']){const d=new Date(t+'T00:00:00Z');console.log(t,!isNaN(d)&&d.toISOString().startsWith(t))}\"\nsed -i \"s/'2026-3-5', 'tomorrow'/'2026-3-5', '2026-03', 'tomorrow'/\" test/board.test.js\nsed -i 's/^  if (!\\/.*$//' src/parse.js; npm test 2>&1 | grep -E"
+ },
+ {
+  "at": 57468,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"test(board): reject a partial due day\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git status -sb; git log --oneline"
+ },
+ {
+  "at": 61323,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <home>/AppData/Local/Temp/claude/s/755634976859/scratchpad/review1; cat package.json src/index.js; node -v; npm test 2>&1 | tail -12\ncat > ../probe1.mjs <<'E'\nconst {pathToFileURL}=await import('url');\nconst u=f=>pathToFileURL(process.argv[2]+'/src/'+f).href;\nconst {parse}=await import(u('parse.j"
+ },
+ {
+  "at": 70186,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 74011,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git commit -q -F - <<'EOF'\nchore: remove the finished spec for due days\n\nWhat changed: `add --due <day>` stores a due day, `list` shows it after the\ntitle, and `list --due-by <day>` shows only open tasks due on or before it.\nThe day is an optional YYYY-MM-DD string on the task, "
+ }
+]

@@ -1,0 +1,29 @@
+{
+  "id": "flow-local-r2",
+  "kind": "local",
+  "round": 2,
+  "source": "claude -p, whole flow",
+  "wallMs": 71954,
+  "durationMs": 9496,
+  "turns": 2,
+  "apiPriceUsd": 0.4246690000000001,
+  "perModel": [
+    {
+      "input": 24,
+      "cacheWrite": 34427,
+      "cacheRead": 209455,
+      "output": 7340
+    }
+  ],
+  "skills": [
+    "whetstone:implement"
+  ],
+  "agents": 1,
+  "branch": "feat/due-dates",
+  "specBranch": "feat/due-dates",
+  "clean": true,
+  "merged": false,
+  "specLeft": false,
+  "pushed": null,
+  "permissionDenials": 0
+}

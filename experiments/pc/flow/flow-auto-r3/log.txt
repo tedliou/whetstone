@@ -1,0 +1,60 @@
+
+7fc896e  (HEAD -> main, feat/due-dates)
+chore(spec): finish due dates on tasks
+
+What changed: `add --due <day>` sets a due day from anywhere among the
+words of the title, `list` shows it after the title, and
+`list --due-by <day>` keeps open tasks due on or before that day.
+Tasks without a due day keep their old shape, so older boards still work.
+
+Checked: npm test passes; breaking the date check, the boundary of
+--due-by, the handling of tasks without a day or already done, and the
+removal of the option from the title each made a test fail. A fresh
+review against the spec found no faults.
+
+Left open by the spec: giving the option twice is an error. The form
+--due=2026-03-05 is not recognised and stays part of the title;
+`list --due-by=2026-03-05` shows the whole list.
+
+Look at: takeDay and isDay in src/parse.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 --------------------------
+ 1 file changed, 26 deletions(-)
+
+9dfb130 
+feat(board): filter the list with --due-by
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  2 +-
+ SPEC.md            |  2 +-
+ src/board.js       |  5 +++--
+ src/parse.js       |  7 +++++--
+ test/board.test.js | 11 +++++++++++
+ 5 files changed, 21 insertions(+), 6 deletions(-)
+
+ff251ea 
+feat(board): set a due day with add --due
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ README.md          |  2 +-
+ SPEC.md            |  2 +-
+ src/board.js       |  9 +++++++--
+ src/parse.js       | 24 +++++++++++++++++++++---
+ test/board.test.js | 20 ++++++++++++++++++++
+ 5 files changed, 50 insertions(+), 7 deletions(-)
+
+1f2f89f 
+docs(spec): due dates on tasks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
+ SPEC.md | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)

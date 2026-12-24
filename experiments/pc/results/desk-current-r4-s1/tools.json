@@ -1,0 +1,44 @@
+[
+ {
+  "at": 3935,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat | head -40"
+ },
+ {
+  "at": 5562,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*; npm test 2>&1 | tail -20; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 21975,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `dueAt(ticket)` | small | R1, R2, R3 (T1) | C1 urgent, high and normal each get their own allowance; C2 time left at the close of a day carries to the next morning; C3 opened on a weekend; C4 opened before 09:00; C"
+ },
+ {
+  "at": 34210,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test --test-reporter=tap 2>&1 | grep -E \"^ *(not ok|error:|expected:|actual:)|^# (pass|fail)\"; }\ncat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\n\nexport function dueAt(ticket) {\n  let left = 2 * HOUR;\n  let at ="
+ },
+ {
+  "at": 36612,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test --test-reporter=tap 2>&1 | grep -E \"^ *(not ok|error:|expected:|actual:)|^# (pass|fail)\"; }\nsed -i 's/const available = midnight + CLOSES - start;/const available = Math.max(0, midnight + CLOSES - start);/' src/sla.js; t\necho \"--- cycle 7: weekend\"\ncat >> test/sla.test.js <<'E'\n\ntes"
+ },
+ {
+  "at": 54464,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ timeout 10 node --test --test-reporter=tap 2>&1 | grep -E \"^ *(not ok|error:|expected:|actual:)|^# (pass|fail)\" || echo \"HUNG/no result\"; }\ncat > src/sla.js <<'E'\nconst HOUR = 60 * 60 * 1000;\nconst DAY = 24 * HOUR;\nconst OPENS = 9 * HOUR;\nconst CLOSES = 17 * HOUR;\n\n/** Working hours allowed for"
+ },
+ {
+  "at": 80250,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/index.js src/sla.js test/sla.test.js && git commit -qF - <<'E'\nfeat(sla): work out when a ticket is due\n\nAdd dueAt and isOverdue, counting working time Monday to Friday,\n09:00 to 17:00 UTC. An unknown priority or unreadable openedAt throws.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <nore"
+ }
+]

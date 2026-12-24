@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1932,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -1; cat package.json CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 3719,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/* test/*; do echo \"=== $f\"; cat $f; done; git log --stat | head -60; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 36662,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.py\" 2>/dev/null <<'E' || true\nE\npython - <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in rs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\nsub('src/desk.js',\n(\"\"\" * A desk is { nextId, "
+ },
+ {
+  "at": 47519,
+  "sub": false,
+  "name": "Bash",
+  "what": "ls -la \"$TMPDIR/e.py\" ; [ -f \"$TMPDIR/e.py\" ] && [ ! -s \"$TMPDIR/e.py\" ] && [ -n \"$(find \"$TMPDIR/e.py\" -mmin -15)\" ] && rm \"$TMPDIR/e.py\"\ngit add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --"
+ }
+]

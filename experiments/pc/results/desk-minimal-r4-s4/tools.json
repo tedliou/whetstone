@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1778,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -80; wc -l $(git ls-files)"
+ },
+ {
+  "at": 4148,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/*.js test/*.js; for c in b2abcee 896d3bf a4463a0; do git show $c:SPEC.md; done"
+ },
+ {
+  "at": 22432,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/369862470707/scratchpad/e.py\" <<'E'\ndef sub(p,*rs):\n    s=open(p,encoding='utf-8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in rs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='"
+ },
+ {
+  "at": 25097,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

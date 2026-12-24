@@ -1,0 +1,41 @@
+{
+  "id": "desk-current-r4-s2",
+  "task": "desk",
+  "arm": "current",
+  "round": 4,
+  "step": 2,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 54053,
+  "durationMs": 52900,
+  "apiMs": 44848,
+  "turns": 7,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.30811,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 20485,
+    "cacheRead": 118610,
+    "output": 6023
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 20485,
+      "cacheRead": 118610,
+      "output": 6023,
+      "usd": 0.30811
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(list): show the queue as text",
+    "docs(list): add the Testing section to the spec"
+  ]
+}

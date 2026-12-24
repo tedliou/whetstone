@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2335,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; git show --stat HEAD~2 HEAD~1 HEAD; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -40); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 9474,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show HEAD~2 HEAD -- SPEC.md; npm test 2>&1 | tail -12; git config core.autocrlf; file SPEC.md src/index.js"
+ },
+ {
+  "at": 22600,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `renderQueue(desk, now)` | small | R1, R2, R3, R4, R5 (T1) | C1 one open ticket gives one line in the agreed format; C2 no tickets, or only closed ones, gives `No open tickets`; C3 closed tickets are left out, open"
+ },
+ {
+  "at": 31645,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test test/queue.test.js 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|^ +[+-] |^\\s+(actual|expected):\" | sort -u; }\ncat >> test/queue.test.js <<'E'\n\ntest('C3: closed tickets are left out and open ones are joined by a newline', () => {\n  let desk = emptyDesk();\n  for (const subject of ['One', 'Two'"
+ },
+ {
+  "at": 46968,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ node --test test/queue.test.js 2>&1 | grep -E \"^✖|^ℹ (pass|fail)|^\\s+(actual|expected):\" | sort -u; }\nwrite(){ cat > src/queue.js <<E\nimport { dueAt$2 } from './sla.js';\n\nconst MINUTE = 60 * 1000;\nconst HOUR = 60 * MINUTE;\n\nconst LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n"
+ },
+ {
+  "at": 51724,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/index.js src/queue.js test/queue.test.js && git commit -qF - <<'E'\nfeat(list): show the queue as text\n\nAdd renderQueue: one line per open ticket, the one due first on top.\nLeft open by the spec: minutes that round up to 60 show as \"1 h\", the due\ntime itself shows as \"0 min\", and line bre"
+ }
+]

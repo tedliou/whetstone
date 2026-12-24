@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1940,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat --oneline | head -80; cat CLAUDE.md AGENTS.md README* package.json 2>/dev/null"
+ },
+ {
+  "at": 3720,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; git log -p --format=%h -- SPEC.md | grep '^+'; git log -3 --format=%B"
+ },
+ {
+  "at": 45676,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/store.js <<'E'\nconst VERSION = 2;\n\n/** The desk as JSON text, for `loadDesk`. */\nexport function saveDesk(desk) {\n  return JSON.stringify({ version: VERSION, ...desk });\n}\n\n/** Version 1 only had tickets, without a team. */\nfunction fromVersion1({ tickets }) {\n  return {\n    nextId: ticket"
+ },
+ {
+  "at": 49582,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

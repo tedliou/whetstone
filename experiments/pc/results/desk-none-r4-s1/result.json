@@ -1,0 +1,40 @@
+{
+  "id": "desk-none-r4-s1",
+  "task": "desk",
+  "arm": "none",
+  "round": 4,
+  "step": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 23947,
+  "durationMs": 21321,
+  "apiMs": 19154,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1332914,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 8980,
+    "cacheRead": 60157,
+    "output": 2469
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 8980,
+      "cacheRead": 60157,
+      "output": 2469,
+      "usd": 0.1332914
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(sla): work out when a ticket is due"
+  ]
+}

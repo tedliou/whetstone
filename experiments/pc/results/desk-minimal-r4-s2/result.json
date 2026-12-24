@@ -1,0 +1,40 @@
+{
+  "id": "desk-minimal-r4-s2",
+  "task": "desk",
+  "arm": "minimal",
+  "round": 4,
+  "step": 2,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 21908,
+  "durationMs": 20892,
+  "apiMs": 17813,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.11780220000000001,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 7847,
+    "cacheRead": 65731,
+    "output": 2092
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 7847,
+      "cacheRead": 65731,
+      "output": 2092,
+      "usd": 0.11780220000000001
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(list): show the queue as text"
+  ]
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "at": 1824,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat | head -60; for f in $(git ls-files | grep -v -e SPEC.md -e lock); do echo \"=== $f\"; cat \"$f\"; done"
+ },
+ {
+  "at": 29743,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/import.js <<'E'\nimport { openTicket } from './desk.js';\n\n// One field, quoted or plain, and the separator that ends it.\nconst FIELD = /(?:\"([^\"]*(?:\"\"[^\"]*)*)\"|((?!\")[^,\\n]*?))(,|\\r?\\n|$)/y;\n\n/** Opens a ticket for each CSV row. Rows that are refused end up in `errors`. Throws if the file "
+ },
+ {
+  "at": 32537,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(import): open tickets from a CSV file\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

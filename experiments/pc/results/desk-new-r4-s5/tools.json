@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2120,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -150; cat package.json README.md CLAUDE.md 2>/dev/null; git ls-files | grep -v lock | xargs wc -l | tail -80"
+ },
+ {
+  "at": 4030,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git log --stat | head -80; git log -p --format=%h -- SPEC.md | grep '^[-+]' | head -150"
+ },
+ {
+  "at": 44668,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/e.py\" <<'E'\nimport re\ndef sub(p,*prs):\n    s=open(p,encoding='utf-8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s.replace('\\n','\\r\\n') if crlf e"
+ },
+ {
+  "at": 51078,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E 'ℹ (pass|fail)' && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

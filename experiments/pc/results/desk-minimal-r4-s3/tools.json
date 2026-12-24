@@ -1,0 +1,20 @@
+[
+ {
+  "at": 1690,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; git ls-files | grep -v -e SPEC.md -e lock | xargs tail -n +1"
+ },
+ {
+  "at": 23529,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\nimport { openTicket } from './desk.js';\n\n/**\n * Opens a ticket for each row of a CSV file with a `subject` and an optional `priority` column.\n * Rows that cannot be opened are listed in `errors` by the line they start on.\n */\nexport function importCsv(desk, text, now) {\n  cons"
+ },
+ {
+  "at": 27583,
+  "sub": false,
+  "name": "Bash",
+  "what": "f=\"$TMPDIR/x.mjs\"; ls -la \"$f\"; [ -f \"$f\" ] && [ ! -s \"$f\" ] && rm \"$f\"\ngit add -A && git commit -qm \"feat(import): open tickets from a CSV file\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

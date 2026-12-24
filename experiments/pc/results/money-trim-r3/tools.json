@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2353,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -e lock -e SPEC | head -40 | xargs tail -n +1"
+ },
+ {
+  "at": 30924,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Rounds to a whole cent, half a cent up. Float noise is dropped first, so 14.499999999999998 counts as 14.5. */\nexport function roundCents(cents) {\n  return Math.round(Number(cents.toFixed(6)));\n}\n\n/** Cents as dollars with two decimals, without a currency sign. */\nexport"
+ },
+ {
+  "at": 42494,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > test/order.test.js <<'E'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createOrder, invoiceText, salesCsv, saveOrders, loadOrders } from '../src/index.js';\n\ntest('an order is in whole cents, with discount and tax rounded half a cent up', () => {\n  const ca"
+ },
+ {
+  "at": 45213,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

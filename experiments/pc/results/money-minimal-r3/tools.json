@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2901,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4764,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 38125,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/money.js <<'E'\n/** Amounts are integer cents; this gives dollars with two decimals, for output only. */\nexport function toDollars(cents) {\n  return (cents / 100).toFixed(2);\n}\nE\ncat > src/tax.js <<'E'\nexport const TAX_PERCENT = 5;\n\n/** Tax in cents, rounded half up. */\nexport function taxO"
+ },
+ {
+  "at": 41218,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "at": 3680,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -e SPEC.md -e lock | head -40 | xargs tail -n +1"
+ },
+ {
+  "at": 34826,
+  "sub": false,
+  "name": "Bash",
+  "what": "file src/*.js test/*.js | grep CRLF\ncat > src/money.js <<'E'\n/** Amounts are integer cents everywhere in the app; dollars exist only in displayed text and version 1 files. */\n\n/**\n * Nearest cent, half a cent up. Rounding to 15 significant digits first removes\n * floating-point noise, so that 1.005 "
+ },
+ {
+  "at": 38075,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nDiscount and tax are rounded half up to the cent when computed. Saved files\nare now version 2, in cents; version 1 files are converted on load.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -"
+ }
+]

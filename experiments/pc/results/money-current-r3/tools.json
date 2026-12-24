@@ -1,0 +1,38 @@
+[
+ {
+  "at": 4511,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -60); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 40051,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12; node -e '\nlet c=[];for(let a of [1000,1250,2500,3995,5000,10])for(let p=1;p<1000;p++){let P=p/10;let exact=Math.floor((a*p+500)/1000);let n=Math.round(a*P/100);if(n!==exact)c.push([a,P,n,exact])}console.log(c.slice(0,8));\nc=[];for(let a of [1250,2500,3750,5000,10,3995])for("
+ },
+ {
+  "at": 53138,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's/(1.15% of \\$10.00 is 11.5 cents)/(2.28% of $12.50 is 28.5 cents)/' SPEC.md\nT='\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'\ngit add SPEC.md && git commit -qm \"docs(spec): add testing section and decisions\n$T\"\ncat > ed.py <<'E'\nimport sys\np,a,b=sys.argv[1:4]\ns=open(p,encoding='u"
+ },
+ {
+  "at": 54589,
+  "sub": false,
+  "name": "Bash",
+  "what": "node -e '\nlet bad=0,n=0;for(let a=5;a<200000;a+=5)for(let p=1;p<10000;p+=37){let P=p/100;n++;if(Math.round(Number((a*P/100).toPrecision(15)))!==Math.floor((a*p+5000)/10000))bad++}console.log(n,bad)\nbad=0;for(let a=0;a<2e6;a++)if(Math.round(Number((a*0.05).toPrecision(15)))!==Math.floor((a*5+50)/100)"
+ },
+ {
+  "at": 72149,
+  "sub": false,
+  "name": "Bash",
+  "what": "run(){ echo \"--- $1\"; node --test 2>&1 | grep -E '^(✖|✔)|expected:|actual:' | sort | uniq; }\ncat >> test/order.test.js <<'E'\n\ntest('I1 all invoice amounts show as dollars with two decimals', () => {\n  const text = invoiceText(createOrder('A1', [{ sku: 'mug', quantity: 2 }], { percentOff: 10 }));\n  a"
+ },
+ {
+  "at": 88713,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"refactor(money): keep every amount in integer cents\n\nCatalog prices and order amounts are whole cents. Discount and tax are\nrounded when computed; only the invoice and the export show dollars.\nThe saved file still says version 1 here; T2, next, corrects that, so\ndo not "
+ }
+]

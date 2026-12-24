@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2442,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; wc -c $(git ls-files | grep -Ev 'lock|node_modules') | tail -80"
+ },
+ {
+  "at": 4203,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; git check-attr -a src/board.js; file src/* README.md"
+ },
+ {
+  "at": 41232,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\nimport { PRIORITIES } from './board.js';\n\nconst OPTIONS = { add: ['--due', '--priority'], done: [], list: ['--due-by', '--tag'] };\n\n/**\n * Turns arguments into a command: { name, title, due, priority, tags } | { name, id } | { name, filters }.\n * A filter is an [option, valu"
+ },
+ {
+  "at": 45890,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(board): due dates, priorities, and tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

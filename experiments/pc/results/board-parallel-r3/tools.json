@@ -1,0 +1,116 @@
+[
+ {
+  "at": 2145,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json CLAUDE.md README.md 2>/dev/null; git worktree list; cat .gitignore; ls -a"
+ },
+ {
+  "at": 3906,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git log --stat | head -20; git status --short"
+ },
+ {
+  "at": 18694,
+  "sub": false,
+  "name": "Agent",
+  "what": "T1 due dates"
+ },
+ {
+  "at": 27659,
+  "sub": false,
+  "name": "Agent",
+  "what": "T2 priorities"
+ },
+ {
+  "at": 36656,
+  "sub": false,
+  "name": "Agent",
+  "what": "T3 tags"
+ },
+ {
+  "at": 39152,
+  "sub": true,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md package.json README.md; for f in $(git ls-files | grep '\\.js$'); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 39227,
+  "sub": true,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md README.md package.json; for f in $(git ls-files src test bin); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 39313,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat SPEC.md README.md package.json; git ls-files; for f in $(git ls-files | grep -E '\\.(js|mjs)$'); do echo \"=== $f\"; cat $f; done"
+ },
+ {
+  "at": 57068,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/e.mjs\" <<'E'\nimport fs from 'node:fs';\nconst ed=(f,...rs)=>{let s=fs.readFileSync(f,'utf8');for(const [a,b] of rs){if(!s.includes(a))throw new Error(a);s=s.replace(a,()=>b);}fs.writeFileSync(f,s);};\ned('src/parse.js',\n[\"/** Turns arguments into a command: { name, title } | { name, id } "
+ },
+ {
+  "at": 60916,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/975097666889/scratchpad/e.py\" <<'E'\ndef sub(p, prs):\n    s=open(p,encoding='utf8',newline='').read(); crlf='\\r\\n' in s; s=s.replace('\\r\\n','\\n')\n    for a,b in prs:\n        assert s.count(a)==1,a\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf8',newlin"
+ },
+ {
+  "at": 61610,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.mjs\" 2>/dev/null <<'E' || echo tmpfail\nimport fs from 'node:fs';\nconst ed=(f,...rs)=>{let s=fs.readFileSync(f,'utf8');const crlf=s.includes('\\r\\n');s=s.replaceAll('\\r\\n','\\n');for(const [a,b] of rs){if(!s.includes(a))throw new Error(a);s=s.replace(a,()=>b)}fs.writeFileSync(f,crlf?s."
+ },
+ {
+  "at": 62237,
+  "sub": true,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -9 && git commit -qam \"feat(board): priorities\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git log -1 --format='%h %D' && git status --short"
+ },
+ {
+  "at": 66294,
+  "sub": true,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E 'pass|fail' && git add README.md src test && git commit -q -m \"feat(board): tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git rev-parse HEAD"
+ },
+ {
+  "at": 66876,
+  "sub": true,
+  "name": "Bash",
+  "what": "node -e \"\nconst fs=require('fs');let s=fs.readFileSync('README.md','utf8');\ns=s.replace(/\\r?\\nOptions:\\r?\\n\\r?\\n/,'');fs.writeFileSync('README.md',s)\"\ncat README.md; npm test 2>&1 | grep -E 'ℹ (pass|fail)'\ngit commit -qam \"feat(board): due dates\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.co"
+ },
+ {
+  "at": 68486,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 72107,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 73828,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 76445,
+  "sub": false,
+  "name": "Bash",
+  "what": "git merge --no-edit worktree-agent-a41f6327418484387 | tail -2\nfor b in ae1b3afdc1252b3ef a54a9ffb0e92406fb; do echo \"=== $b\"; git show worktree-agent-$b:src/parse.js; git show worktree-agent-$b:src/board.js; git show worktree-agent-$b:README.md; git show worktree-agent-$b:test/board.test.js; done\ne"
+ },
+ {
+  "at": 101669,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\ncat > src/parse.js <<'E'\nimport { PRIORITIES } from './board.js';\n\n/** Turns arguments into a command: { name, title, due, priority, tags } | { name, id } | { name, dueBy, tag }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { options, word"
+ }
+]

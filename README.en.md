@@ -44,7 +44,7 @@ you decide                      runs on its own                   automatic, or 
 | Step | Result |
 |---|---|
 | align | Settles the direction with questions and writes it as `SPEC.md` on the change's own branch |
-| implement | Builds it in one session: settles the whole design, writes the code, adds the tests worth keeping, has a fresh reviewer look once, and leaves a branch ready to merge with a summary |
+| implement | Builds it in one session: follows the spec, adds the tests worth keeping, has a fresh reviewer look once, and leaves a branch ready to merge with a summary |
 
 - The spec and the progress are on the branch. When a conversation gets long, `/clear` and run `/implement <branch>`; another machine can go on the same way.
 - `SPEC.md` exists only while the work goes on. It is removed at the end and never stays in your project.

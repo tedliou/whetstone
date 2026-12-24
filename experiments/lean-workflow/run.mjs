@@ -19,7 +19,7 @@ const arg = (name, fallback) => {
 const here = dirname(fileURLToPath(import.meta.url));
 const work = resolve(arg('work'));
 const out = resolve(arg('out'));
-const rounds = Number(arg('rounds', 6));
+const rounds = Number(arg('rounds', 4));
 const only = arg('one');
 const TIMEOUT = 40 * 60_000;
 const FLAGS = [

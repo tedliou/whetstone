@@ -1,0 +1,20 @@
+[
+ {
+  "at": 2315,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -vE 'SPEC.md|lock|\\.(png|ico)$'); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 26416,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -12\ncat >> SPEC.md <<'E'\n\n## Testing\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `parkingFee` from `src/index.js` | small | R1, R2, R3 | 15 minutes is free; one second over 15 minutes is charged from the first minute; 60 minutes is one hour; 61 minutes is two hours; 09:"
+ },
+ {
+  "at": 44113,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nt() { echo \"$1\"; npm test 2>&1 | grep -E \" (pass|fail) [0-9]|Error|!==\" || true; }\nt T1\ngit add src test && git commit -qm \"feat(fee): charge a stay within one day\n\nAn invalid Date is rejected like a reversed stay, so it never parks for free.\n\nRefs: T1\nCo-Authored-By: Claude Opus 5.6 <noreply"
+ }
+]

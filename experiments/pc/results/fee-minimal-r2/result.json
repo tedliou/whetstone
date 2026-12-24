@@ -1,0 +1,40 @@
+{
+  "id": "fee-minimal-r2",
+  "task": "fee",
+  "arm": "minimal",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 22212,
+  "durationMs": 20258,
+  "apiMs": 17862,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1146302,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 8100,
+    "cacheRead": 59751,
+    "output": 1892
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 8100,
+      "cacheRead": 59751,
+      "output": 1892,
+      "usd": 0.1146302
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(fee): calculate the parking fee"
+  ]
+}

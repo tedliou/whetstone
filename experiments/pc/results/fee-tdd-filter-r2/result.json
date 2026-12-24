@@ -1,0 +1,42 @@
+{
+  "id": "fee-tdd-filter-r2",
+  "task": "fee",
+  "arm": "tdd-filter",
+  "round": 2,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 50751,
+  "durationMs": 49525,
+  "apiMs": 38505,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.22685660000000002,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 15227,
+    "cacheRead": 55843,
+    "output": 4692
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 15227,
+      "cacheRead": 55843,
+      "output": 4692,
+      "usd": 0.22685660000000002
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(fee): cap each day of a stay and discount members",
+    "feat(fee): charge a stay within one day",
+    "docs(spec): add the Testing section"
+  ]
+}

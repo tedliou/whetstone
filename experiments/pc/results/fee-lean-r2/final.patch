@@ -1,0 +1,71 @@
+diff --git a/src/fee.js b/src/fee.js
+new file mode 100644
+index 0000000..8a24961
+--- /dev/null
++++ b/src/fee.js
+@@ -0,0 +1,25 @@
++import { minutesBetween } from './duration.js';
++
++const FREE_MINUTES = 15;
++const HOURLY_RATE = 40;
++const DAILY_CAP = 200;
++const HOUR = 3_600_000;
++
++/** Parking fee in whole dollars. Hours count from entry; the daily cap follows UTC calendar days. */
++export function parkingFee(entry, exit, { member = false } = {}) {
++  if (exit < entry) throw new RangeError('exit is before entry');
++
++  const minutes = minutesBetween(entry, exit);
++  if (minutes <= FREE_MINUTES) return 0;
++
++  const feeByDay = new Map();
++  for (let hour = 0; hour < Math.ceil(minutes / 60); hour++) {
++    // An hour belongs to the day in which it starts.
++    const day = new Date(entry.getTime() + hour * HOUR).toISOString().slice(0, 10);
++    feeByDay.set(day, Math.min((feeByDay.get(day) ?? 0) + HOURLY_RATE, DAILY_CAP));
++  }
++
++  let total = 0;
++  for (const fee of feeByDay.values()) total += fee;
++  return member ? Math.floor((total * 9) / 10) : total;
++}
+diff --git a/src/index.js b/src/index.js
+index 9411317..4910562 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { minutesBetween } from './duration.js';
++export { parkingFee } from './fee.js';
+diff --git a/test/fee.test.js b/test/fee.test.js
+new file mode 100644
+index 0000000..7a5af98
+--- /dev/null
++++ b/test/fee.test.js
+@@ -0,0 +1,27 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { parkingFee } from '../src/index.js';
++
++const at = (time) => new Date(`2026-03-${time}Z`);
++
++test('parking fee', () => {
++  const cases = [
++    ['free limit', '02T09:00:00', '02T09:15:00', 0],
++    ['one second over the free limit', '02T09:00:00', '02T09:15:01', 40],
++    ['one full hour', '02T09:00:00', '02T10:00:00', 40],
++    ['second hour started', '02T09:00:00', '02T10:01:00', 80],
++    ['daily cap', '02T08:00:00', '02T20:00:00', 200],
++    ['cap applies to each day', '02T20:00:00', '03T06:00:00', 360],
++    ['hour across midnight belongs to the day it starts in', '02T18:30:00', '03T05:30:00', 400],
++    ['hour across midnight does not count for the next day', '02T23:30:00', '03T04:30:00', 200],
++    ['member discount', '02T09:00:00', '02T10:00:00', 36, { member: true }],
++    ['member discount comes after the cap', '02T08:00:00', '02T20:00:00', 180, { member: true }],
++  ];
++  for (const [name, entry, exit, fee, options] of cases) {
++    assert.equal(parkingFee(at(entry), at(exit), options), fee, name);
++  }
++});
++
++test('an exit before the entry is rejected, even by less than a minute', () => {
++  assert.throws(() => parkingFee(at('02T09:00:30'), at('02T09:00:00')), RangeError);
++});

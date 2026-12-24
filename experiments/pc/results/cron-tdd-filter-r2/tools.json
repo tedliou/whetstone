@@ -1,0 +1,56 @@
+[
+ {
+  "at": 2538,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | grep -v node_modules | head -100; cat SPEC.md; cat package.json *.toml README.md CLAUDE.md AGENTS.md GLOSSARY.md 2>/dev/null; git status --short --ignored"
+ },
+ {
+  "at": 4286,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; node --version; npm test 2>&1 | tail -20; git log --format='%an %ae %B' -3; cat .gitattributes; file SPEC.md"
+ },
+ {
+  "at": 79365,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Decisions\nPoints the requirements leave open. The cases in Testing cover each one.\n- `*/2` as a day of month or weekday is a restriction. A list that contains a bare `*` counts as `*`.\n- `sun` at the end of a range is 7, so `fri-sun` is valid. `6-0` runs backwards and is a"
+ },
+ {
+  "at": 97424,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='src/expression.js'\ns=open(p).read()\ns=s.replace(\"\"\"    const [from, to = from] = range === '*' ? [field.min, field.max] : range.split('-').map((t) => parseValue(t, field));\n    for (let value = from; value <= to; value += Number(step)) values.add(value);\n\"\"\",\"\"\"    let [from, to "
+ },
+ {
+  "at": 119439,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='src/expression.js'\ns=open(p).read()\ns=s.replace(\"\"\"  if (texts.length < FIELDS.length) throw new Error(`Missing field: ${FIELDS[texts.length].name}`);\n\"\"\",\"\"\"  const missing = FIELDS.slice(texts.length).map((field) => field.name);\n  if (missing.length > 0) throw new Error(`Missin"
+ },
+ {
+  "at": 135521,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='src/next-run.js'\ns=open(p).read()\ns=s.replace(\"\"\"  const schedule = parseExpression(expression);\n\"\"\",\"\"\"  const schedule = parseExpression(expression);\n  offsetAt(after.getTime(), timeZone); // Throws for an invalid date or time zone, which the search may never look at.\n\"\"\")\ns=s."
+ },
+ {
+  "at": 148776,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='src/next-run.js'\ns=open(p).read()\ns=s.replace(\"\"\"  for (let from = after.getTime() + 1, to; from < end; from = to) {\n    to = Math.min(\"\"\",\"\"\"  for (let from = after.getTime() + 1, to; from < end; from = to) {\n    to = Math.min(\"\"\")\ns=s.replace(\"\"\"    const run = firstRun(schedul"
+ },
+ {
+  "at": 168309,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='test/next-run.test.js'\ns=open(p,encoding='utf8').read()\ns=s.replace(\"2011-11-06T02:30Z\",\"2011-11-06T03:00Z\") # 00:30 at UTC-2:30\nopen(p,'w',newline='\\n',encoding='utf8').write(s)\np='src/expression.js'\ns=open(p).read()\ns=s.replace(\"any: text.split(',').includes('*') };\",\"any: text"
+ },
+ {
+  "at": 195088,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> README.md <<'EOF'\n\n\n`nextRun(expression, after, timeZone)` returns the first run later than `after`, or `null` when there is none in the next 5 years:\n\n```js\nnextRun('0 9 * * mon-fri', new Date(), 'Europe/Berlin');\n```\nEOF\ngit add README.md src test && git commit -qm \"feat(cron): find the nex"
+ }
+]

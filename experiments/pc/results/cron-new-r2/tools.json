@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2422,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git ls-files | grep -v -e SPEC.md -e lock | head -40 | xargs wc"
+ },
+ {
+  "at": 4188,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md package.json src/* test/*; node -v; git log --stat | head -20"
+ },
+ {
+  "at": 90349,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/expression.js <<'E'\nconst FIELDS = [\n  { key: 'minute', name: 'minute', min: 0, max: 59 },\n  { key: 'hour', name: 'hour', min: 0, max: 23 },\n  { key: 'day', name: 'day of month', min: 1, max: 31 },\n  {\n    key: 'month', name: 'month', min: 1, max: 12,\n    names: ['jan', 'feb', 'mar', 'apr'"
+ },
+ {
+  "at": 96801,
+  "sub": false,
+  "name": "Bash",
+  "what": "m(){ cp \"$1\" \"$1.bak\"; sed -i \"$2\" \"$1\"; if cmp -s \"$1\" \"$1.bak\"; then echo \"NOCHANGE $2\"; elif npm test >/dev/null 2>&1; then echo \"SURVIVED $2\"; else echo \"caught $2\"; fi; mv \"$1.bak\" \"$1\"; }\nN=src/next-run.js; X=src/expression.js\nm $N 's/offset > after.getTime()/offset >= after.getTime()/'\nm $N '"
+ },
+ {
+  "at": 116795,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"/^    \\['30 \\*\\/2 \\* \\* \\*'/a\\\\    ['30 0-4/2 * * *', 'Europe/Berlin', '2026-10-25T00:00Z', '2026-10-25T00:30Z', '2026-10-25T01:30Z', '2026-10-25T03:30Z'],\" test/next-run.test.js\nsed -i \"/'2096-02-29T00:00Z', null/a\\\\    ['0 0 29 2 *', '2099-02-28T00:00Z', null],\\n    ['0 0 29 2 *', '2099-03"
+ }
+]

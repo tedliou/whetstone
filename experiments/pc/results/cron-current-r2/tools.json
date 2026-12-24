@@ -1,0 +1,68 @@
+[
+ {
+  "at": 4738,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; for f in $(git ls-files | grep -v SPEC.md | head -40); do echo \"=== $f\"; head -c 6000 \"$f\"; done"
+ },
+ {
+  "at": 59392,
+  "sub": false,
+  "name": "Bash",
+  "what": "node --version; npm test 2>&1 | tail -12\ncat >> SPEC.md <<'EOF'\n\n## Testing\nBoth seams are pure functions, so every test is small. T1 covers the P cases, T2 the N cases.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| `parseExpression(expression)` in `src/expression.js` | small | R2, R4 | P1 e"
+ },
+ {
+  "at": 73635,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/expression.test.js <<'EOF'\n\ntest('months and weekdays can be names in any letter case, also in ranges', () => {\n  const { month, weekday } = parseExpression('0 0 * jan,JUL,Oct-dec/2 Mon-fri');\n  assert.deepEqual([...month.values], [1, 7, 10, 12]);\n  assert.deepEqual([...weekday.values], "
+ },
+ {
+  "at": 88009,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -8; }\necho \"--- P4 red\"\ncat >> test/expression.test.js <<'EOF'\n\ntest('an expression has exactly five fields, whatever white space is between them', () => {\n  for (const text of ['', '* * * *', '* * "
+ },
+ {
+  "at": 93184,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 20 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -8; echo \"exit ${PIPESTATUS[0]}\"; }\necho \"--- P7 red (an endless loop until fixed)\"\ncat >> test/expression.test.js <<'EOF'\n\ntest('a step of 0 is an error that names the field', () => {\n  "
+ },
+ {
+  "at": 121568,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 60 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -8; echo \"exit ${PIPESTATUS[0]}\"; }\npython - <<'EOF'\np='src/expression.js';s=open(p,encoding='utf8').read()\ns=s.replace(r\"\"\"const ITEM = /^(?:\\*|(\\w+)(?:-(\\w+))?)(?:\\/(\\d+))?$/;\n\n\"\"\",r\"\"\""
+ },
+ {
+  "at": 148014,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 60 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -8; echo \"exit ${PIPESTATUS[0]}\"; }\ncat > test/next-run.test.js <<'EOF'\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { nextRun } from '../src/index.js"
+ },
+ {
+  "at": 162481,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 60 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -${1:-8}; echo \"exit ${PIPESTATUS[0]}\"; }\necho \"--- N9 red (endless loop, so under a time limit)\"\ncat >> test/next-run.test.js <<'EOF'\n\ntest('there is no next run when nothing matches in "
+ },
+ {
+  "at": 195310,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 60 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -${1:-8}; echo \"exit ${PIPESTATUS[0]}\"; }\npython - <<'EOF'\np='src/next-run.js';s=open(p,encoding='utf8').read()\ns=s.replace(\"\"\"    const offset = offsetAt(day, timeZone);\n    const later "
+ },
+ {
+  "at": 219379,
+  "sub": false,
+  "name": "Bash",
+  "what": "T() { timeout 60 npm test 2>&1 | grep -E \"Error|Missing|did not match|^\\s+[+-] |^ℹ (pass|fail)\" | sort -u | head -${1:-8}; echo \"exit ${PIPESTATUS[0]}\"; }\npython - <<'EOF'\np='src/next-run.js';s=open(p,encoding='utf8').read()\na=s.index(\"  const lastDay\"); b=s.index(\"function startOfDay\")\ns=s[:a]+\"\"\" "
+ },
+ {
+  "at": 257315,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> README.md <<'EOF'\n\n`nextRun('0 9 * * mon-fri', new Date(), 'Europe/Berlin')` is the next Date the job runs, or `null` when there is none in the next 5 years. A wrong expression throws an error that names the field.\nEOF\nnpm test 2>&1 | tail -34 && git add README.md src test && git commit -qm \""
+ }
+]

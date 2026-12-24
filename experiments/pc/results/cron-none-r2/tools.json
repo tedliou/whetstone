@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3646,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat README* package.json pyproject.toml CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5161,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; node -v; git log --stat | head -30"
+ },
+ {
+  "at": 69763,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/expression.js <<'E'\nconst MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];\nconst WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];\n\nconst FIELDS = [\n  { key: 'minute', label: 'minute', min: 0, max: 59 },\n  { key: 'hour', label: 'hou"
+ },
+ {
+  "at": 81360,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/next-run.js';s=open(p,newline='').read()\na=\"\"\"    const found = Math.min(firstRunOn(job, day, after, timeZone), firstRunOn(job, day + DAY, after, timeZone));\n    if (found !== Infinity) return found <= limit.getTime() ? new Date(found) : null;\n\"\"\"\nassert a in s\ns=s.replace(a,\"\""
+ }
+]

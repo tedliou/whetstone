@@ -1,0 +1,32 @@
+[
+ {
+  "at": 4050,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 5718,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/index.js src/zone.js test/zone.test.js; node -v; node --test 2>&1 | tail -30; cat .gitattributes; git config core.autocrlf; file src/*"
+ },
+ {
+  "at": 77216,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/expression.js <<'E'\nconst FIELDS = [\n  { name: 'minute', min: 0, max: 59 },\n  { name: 'hour', min: 0, max: 23 },\n  { name: 'day of month', min: 1, max: 31 },\n  { name: 'month', min: 1, max: 12, words: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] },\n "
+ },
+ {
+  "at": 94669,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='src/next.js'\ns=open(p,newline='').read()\na=s.index(\"  // Clocks that go back over\"); b=s.index(\"  return null;\\n}\")\ns=s[:a]+'''  const laterRunsOn = (date) => runsOn(job, date, timeZone).filter((run) => run > after.getTime());\n  // Clocks that go back over midnight mix the runs of "
+ },
+ {
+  "at": 101715,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(cron): find the next time a job runs\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

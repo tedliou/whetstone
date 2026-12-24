@@ -1,0 +1,40 @@
+{
+  "id": "board-lean-r4",
+  "task": "board",
+  "arm": "lean",
+  "round": 4,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 48627,
+  "durationMs": 47316,
+  "apiMs": 42461,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.23059759999999999,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 14112,
+    "cacheRead": 68108,
+    "output": 5202
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 14112,
+      "cacheRead": 68108,
+      "output": 5202,
+      "usd": 0.23059759999999999
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(board): due dates, priorities, and tags"
+  ]
+}

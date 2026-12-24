@@ -1,0 +1,140 @@
+[
+ {
+  "at": 1910,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json CLAUDE.md README.md 2>/dev/null; git worktree list"
+ },
+ {
+  "at": 3395,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; cat .gitignore; git check-ignore .claude"
+ },
+ {
+  "at": 21338,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/brief.md\" <<'EOF'\n# Brief for each ticket subagent\n\nYou are in your own git worktree of a small Node repo. Read SPEC.md, src/, test/ and README.md there. Two other subagents build the other tickets at the same time; the branches get m"
+ },
+ {
+  "at": 23610,
+  "sub": false,
+  "name": "Agent",
+  "what": "T1 due dates"
+ },
+ {
+  "at": 24951,
+  "sub": false,
+  "name": "Agent",
+  "what": "T2 priorities"
+ },
+ {
+  "at": 26243,
+  "sub": false,
+  "name": "Agent",
+  "what": "T3 tags"
+ },
+ {
+  "at": 28519,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat <home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/brief.md; cat SPEC.md; git ls-files; cat package.json"
+ },
+ {
+  "at": 28872,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat <home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/brief.md; cat SPEC.md; git ls-files | grep -v lock; cat package.json; wc -l $(git ls-files | grep -E '\\.(ts|tsx|js|jsx|css|sql|mjs|html|md)$')"
+ },
+ {
+  "at": 28889,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat <home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/brief.md SPEC.md; git ls-files | head -100; cat package.json; wc -l $(git ls-files | grep -v lock)"
+ },
+ {
+  "at": 29892,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js README.md; file src/* test/* README.md"
+ },
+ {
+  "at": 30718,
+  "sub": true,
+  "name": "Bash",
+  "what": "tail -n +1 README.md src/*.js test/board.test.js; file src/*.js README.md test/*.js"
+ },
+ {
+  "at": 30745,
+  "sub": true,
+  "name": "Bash",
+  "what": "for f in README.md src/*.js test/*.js; do echo \"== $f\"; cat -A $f | sed 's/\\$$//'; done"
+ },
+ {
+  "at": 44474,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/t2.py\" <<'E'\nimport re\ndef sub(p,prs):\n    s=open(p,newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',newline='').write(s)\nbrief=open('<home>/AppData/Local/Temp/claude/s/8607998"
+ },
+ {
+  "at": 48334,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/860799894717/scratchpad/t3.py\" <<'E'\ndef sub(f, *prs):\n    s=open(f,encoding='utf8',newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(f,a); s=s.replace(a,b)\n    open(f,'w',encoding='utf8',newline='').write(s)\nbrief=open('<home>/AppData/Loc"
+ },
+ {
+  "at": 48952,
+  "sub": true,
+  "name": "Bash",
+  "what": "git add README.md src test && git commit -qm \"feat(board): priorities\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git log -1 --format='%h %D' && git status --short"
+ },
+ {
+  "at": 50286,
+  "sub": true,
+  "name": "Bash",
+  "what": "cat > src/parse.js <<'E'\n/** Turns arguments into a command: { name, title, due } | { name, id } | { name, dueBy }. */\nexport function parse(argv) {\n  const [name, ...rest] = argv;\n  if (name === 'add') {\n    const { options, words } = splitOptions(rest, ['due']);\n    const title = words.join(' ').t"
+ },
+ {
+  "at": 51353,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 53455,
+  "sub": true,
+  "name": "Bash",
+  "what": "npm test 2>&1 | grep -E 'pass|fail'; git add README.md src test && git commit -qm \"feat(board): tags\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1 && git branch --show-current"
+ },
+ {
+  "at": 54837,
+  "sub": true,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(board): due dates\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"; git status --short; git log --oneline -1; git branch --show-current"
+ },
+ {
+  "at": 57000,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 57720,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 60702,
+  "sub": false,
+  "name": "Bash",
+  "what": "git merge --no-edit worktree-agent-ad357ff17bf9b2868 | tail -3; git merge --no-edit worktree-agent-a2937bcd86cd69358; git diff; echo =======T3; git diff 68cd5a2 worktree-agent-ab31cb52744916f08; git status --short"
+ },
+ {
+  "at": 79787,
+  "sub": false,
+  "name": "Bash",
+  "what": "set -e\nA=worktree-agent-a2937bcd86cd69358; T=worktree-agent-ab31cb52744916f08\ngit merge --abort\ngit merge -s ours --no-commit $A $T\n{ git show HEAD:test/board.test.js; git show $A:test/board.test.js | tail -n +11; git show $T:test/board.test.js | tail -n +11; cat <<'EOF'\n\ntest('a task must pass ever"
+ }
+]

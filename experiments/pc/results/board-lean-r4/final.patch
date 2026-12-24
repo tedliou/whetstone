@@ -1,0 +1,201 @@
+diff --git a/README.md b/README.md
+index c28642e..71e6559 100644
+--- a/README.md
++++ b/README.md
+@@ -4,4 +4,15 @@ A to-do list on the command line. `npm test` runs the tests.
+ 
+     add <title>     add a task
+     done <id>       finish a task
+-    list            show open tasks
++    list            show open tasks, high priority first
++
++Options for `add`, anywhere among the words of the title:
++
++    --due 2026-03-05     set the due day
++    --priority high      set the priority: high (!), normal, or low (~)
++    #home                add a tag
++
++Options for `list`, which can be combined:
++
++    --due-by 2026-03-05  show only tasks due on or before that day
++    --tag home           show only tasks with that tag
+diff --git a/src/board.js b/src/board.js
+index bc65f9e..8553d18 100644
+--- a/src/board.js
++++ b/src/board.js
+@@ -1,4 +1,10 @@
+-/** A board is { nextId, tasks }; a task is { id, title, done }. */
++const RANK = { high: 0, normal: 1, low: 2 };
++const PRIORITY_MARK = { high: ' !', normal: '', low: ' ~' };
++
++/**
++ * A board is { nextId, tasks }; a task is { id, title, done, due, priority, tags }.
++ * Tasks saved by older versions lack due, priority, and tags.
++ */
+ export function emptyBoard() {
+   return { nextId: 1, tasks: [] };
+ }
+@@ -6,7 +12,8 @@ export function emptyBoard() {
+ export function run(board, command) {
+   switch (command.name) {
+     case 'add': {
+-      const task = { id: board.nextId, title: command.title, done: false };
++      const { title, due, priority, tags } = command;
++      const task = { id: board.nextId, title, done: false, due, priority, tags };
+       return { board: { nextId: board.nextId + 1, tasks: [...board.tasks, task] }, output: `Added ${task.id}` };
+     }
+     case 'done': {
+@@ -15,8 +22,23 @@ export function run(board, command) {
+       return { board: { ...board, tasks }, output: `Done ${command.id}` };
+     }
+     case 'list': {
+-      const open = board.tasks.filter((t) => !t.done);
+-      return { board, output: open.map((t) => `${t.id}. ${t.title}`).join('\n') };
++      const shown = board.tasks
++        .filter((t) => !t.done)
++        .filter((t) => !command.dueBy || (t.due && t.due <= command.dueBy))
++        .filter((t) => !command.tag || t.tags?.includes(command.tag))
++        .sort((a, b) => rank(a) - rank(b) || a.id - b.id);
++      return { board, output: shown.map(line).join('\n') };
+     }
+   }
+ }
++
++function rank(task) {
++  return RANK[task.priority ?? 'normal'];
++}
++
++function line(task) {
++  const due = task.due ? ` (due ${task.due})` : '';
++  const priority = PRIORITY_MARK[task.priority ?? 'normal'];
++  const tags = (task.tags ?? []).map((tag) => ` #${tag}`).join('');
++  return `${task.id}. ${task.title}${due}${priority}${tags}`;
++}
+diff --git a/src/parse.js b/src/parse.js
+index d198b8d..30dc85f 100644
+--- a/src/parse.js
++++ b/src/parse.js
+@@ -1,16 +1,59 @@
+-/** Turns arguments into a command: { name, title } | { name, id } | { name }. */
++const PRIORITIES = ['high', 'normal', 'low'];
++
++/**
++ * Turns arguments into a command:
++ * { name, title, due, priority, tags } | { name, id } | { name, dueBy, tag }.
++ */
+ export function parse(argv) {
+   const [name, ...rest] = argv;
+   if (name === 'add') {
+-    const title = rest.join(' ').trim();
++    const { words, options } = splitOptions(rest, ['--due', '--priority']);
++    const text = words.join(' ');
++    // A lone "#" names no tag, so it stays in the title.
++    const title = text.replace(/(^|\s+)#\S+/g, '').trim();
+     if (!title) throw new Error('add needs a title');
+-    return { name, title };
++    const tags = text.split(/\s+/).filter((w) => /^#./.test(w)).map((w) => w.slice(1).toLowerCase());
++    const priority = options['--priority'] ?? 'normal';
++    if (!PRIORITIES.includes(priority)) throw new Error(`Unknown priority: ${priority}`);
++    return { name, title, due: parseDay(options['--due']), priority, tags: [...new Set(tags)] };
+   }
+   if (name === 'done') {
+-    const id = Number(rest[0]);
++    const { words } = splitOptions(rest, []);
++    const id = Number(words[0]);
+     if (!Number.isInteger(id)) throw new Error('done needs a task id');
+     return { name, id };
+   }
+-  if (name === 'list') return { name };
++  if (name === 'list') {
++    const { options } = splitOptions(rest, ['--due-by', '--tag']);
++    return { name, dueBy: parseDay(options['--due-by']), tag: options['--tag']?.toLowerCase() };
++  }
+   throw new Error(`Unknown command: ${name}`);
+ }
++
++/** Separates `--option value` pairs from the other arguments. */
++function splitOptions(args, allowed) {
++  const words = [];
++  const options = {};
++  for (let i = 0; i < args.length; i++) {
++    const arg = args[i];
++    if (!arg.startsWith('--')) {
++      words.push(arg);
++      continue;
++    }
++    if (!allowed.includes(arg)) throw new Error(`Unknown option: ${arg}`);
++    const value = args[++i];
++    if (!value || value.startsWith('--')) throw new Error(`${arg} needs a value`);
++    options[arg] = value;
++  }
++  return { words, options };
++}
++
++function parseDay(value) {
++  if (value === undefined) return undefined;
++  const date = new Date(`${value}T00:00:00Z`);
++  // Days past the end of a month can roll over, so compare with what was typed.
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
++    throw new Error(`Not a date: ${value}`);
++  }
++  return value;
++}
+diff --git a/test/board.test.js b/test/board.test.js
+index e9569fa..734443c 100644
+--- a/test/board.test.js
++++ b/test/board.test.js
+@@ -8,3 +8,54 @@ test('a finished task leaves the list', () => {
+   ({ board } = execute(board, ['done', '1']));
+   assert.equal(execute(board, ['list']).output, '2. Call Sam');
+ });
++
++function boardOf(...adds) {
++  return adds.reduce((board, argv) => execute(board, ['add', ...argv]).board, emptyBoard());
++}
++
++test('add takes options and tags out of the title', () => {
++  const cases = [
++    [['Fix', '--due', '2026-03-05', 'sink', '#Home', '--priority', 'high', 'now', '#urgent', '#HOME'], '1. Fix sink now (due 2026-03-05) ! #home #urgent'],
++    [['Fix #Home sink', '--priority', 'low'], '1. Fix sink ~ #home'],
++    [['Fix', 'sink#2', '#', '--priority', 'normal'], '1. Fix sink#2 #'],
++    [['Party', '--due', '2028-02-29'], '1. Party (due 2028-02-29)'],
++  ];
++  for (const [argv, expected] of cases) assert.equal(execute(boardOf(argv), ['list']).output, expected);
++});
++
++test('bad input throws', () => {
++  const cases = [
++    [['add', 'x', '--due', '2026-02-30'], /Not a date/],
++    [['add', 'x', '--due', '2026-13-01'], /Not a date/],
++    [['add', 'x', '--due', '2026-3-5'], /Not a date/],
++    [['add', 'x', '--due'], /needs a value/],
++    [['add', 'x', '--priority', 'urgent'], /Unknown priority/],
++    [['add', 'x', '--tag', 'home'], /Unknown option/],
++    [['add', '#home'], /needs a title/],
++    [['list', '--due-by', '2026-02-30'], /Not a date/],
++    [['list', '--due', '2026-03-05'], /Unknown option/],
++    [['done', '1', '--force'], /Unknown option/],
++  ];
++  for (const [argv, message] of cases) assert.throws(() => execute(boardOf(['x']), argv), message, argv.join(' '));
++});
++
++test('list sorts by priority and applies every filter, also on older boards', () => {
++  const added = boardOf(
++    ['b', '--priority', 'low', '--due', '2026-03-05', '#home'],
++    ['c', '--due', '2026-03-06', '#home'],
++    ['d', '--priority', 'high', '--due', '2026-03-04'],
++    ['e', '--priority', 'high', '#home'],
++  );
++  const old = { id: 0, title: 'a', done: false };
++  const board = JSON.parse(JSON.stringify({ ...added, tasks: [old, ...added.tasks] }));
++  const cases = [
++    [[], [3, 4, 0, 2, 1]],
++    [['--due-by', '2026-03-05'], [3, 1]],
++    [['--tag', 'HOME'], [4, 2, 1]],
++    [['--tag', 'home', '--due-by', '2026-03-05'], [1]],
++  ];
++  for (const [options, ids] of cases) {
++    const { output } = execute(board, ['list', ...options]);
++    assert.deepEqual(output.split('\n').map((l) => parseInt(l, 10)), ids, options.join(' '));
++  }
++});

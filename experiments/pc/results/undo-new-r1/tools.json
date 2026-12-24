@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2191,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | grep -v node_modules | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; git ls-files | grep -v lock | xargs wc -l | tail -1"
+ },
+ {
+  "at": 4236,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat -A src/index.js | head -3; cat src/*.js test/*.js; git log --stat | head -20; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 134610,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/p.py\" 2>/dev/null <<'E' || true\nE\npython - <<'E'\nimport io\ndef sub(p,prs):\n    s=io.open(p,newline='').read()\n    for a,b in prs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    io.open(p,'w',newline='').write(s)\nsub('src/document.js',[\n(\"export function createDocument(text ="
+ },
+ {
+  "at": 150492,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(undo): undo and redo\" -m \"Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -1"
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "at": 4311,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md; cat package.json README* CLAUDE.md GLOSSARY.md 2>/dev/null; git log --stat | head -40"
+ },
+ {
+  "at": 6132,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n 50 src/*.js test/*.js; npm test 2>&1 | tail -15; git config core.autocrlf; file SPEC.md src/*"
+ },
+ {
+  "at": 33779,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='SPEC.md'\ns=open(p,encoding='utf-8',newline='').read()\ns=s.replace('''| ID | Ticket | Covers |\n|---|---|---|\n| T1 | Panel with loading, error, and empty states | R1, R2, R3, R4 |\n| T2 | List, badge, and item age | R5, R6, R7 |''','''| ID | Ticket | Covers | Testing cases |\n|---|---|"
+ },
+ {
+  "at": 42872,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ npm test 2>&1 | grep -E \"^(✔|✖|ℹ (pass|fail))|Error\"; }\necho \"--- error red\"\ncat >> test/inbox.test.js <<'E'\n\ntest('an error without a text shows only the message and a retry button', () => {\n  const html = renderInbox({ status: 'error' }, NOW);\n  assert.ok(\n    html.endsWith(\n      `</h2><p cl"
+ },
+ {
+  "at": 69387,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ npm test 2>&1 | sed '/failing tests/,$d' | grep -E \"^(✖|ℹ (pass|fail))\"; npm test 2>&1 | grep -E \"Error\" | head -4; }\necho \"--- list red\"\ncat >> test/inbox.test.js <<'E'\n\nfunction item(id, at, read = true) {\n  return { id, title: `Title ${id}`, read, at };\n}\n\nfunction idsIn(html) {\n  return [.."
+ },
+ {
+  "at": 85511,
+  "sub": false,
+  "name": "Bash",
+  "what": "T(){ npm test 2>&1 | sed '/failing tests/,$d' | grep -E \"^(✖|ℹ (pass|fail))\"; npm test 2>&1 | grep -E \"Error|^[+-] '\" | head -6; }\necho \"--- minutes red\"\ncat >> test/item.test.js <<'E'\n\n/** The age shown for an item created at `at`, seen at `now`. */\nfunction ageAt(at, now) {\n  const html = renderIt"
+ },
+ {
+  "at": 118452,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add SPEC.md src test && git commit -qm \"feat(inbox): list items newest first with unread badge and age\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && npm test 2>&1 | grep -E \"ℹ (pass|fail)\"; git status --short; git log --oneline"
+ }
+]

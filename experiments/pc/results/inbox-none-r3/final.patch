@@ -1,0 +1,195 @@
+diff --git a/src/age.js b/src/age.js
+new file mode 100644
+index 0000000..a8c24ca
+--- /dev/null
++++ b/src/age.js
+@@ -0,0 +1,15 @@
++import { t } from './messages.js';
++
++const MINUTE = 60_000;
++const HOUR = 60 * MINUTE;
++const DAY = 24 * HOUR;
++
++/** Age of the ISO time `at` as seen from the Date `now`. A time in the future counts as "Just now". */
++export function formatAge(at, now) {
++  const date = new Date(at);
++  const age = now - date;
++  if (age < MINUTE) return t('age.now');
++  if (age < HOUR) return t('age.minutes', { count: Math.floor(age / MINUTE) });
++  if (age < DAY) return t('age.hours', { count: Math.floor(age / HOUR) });
++  return date.toISOString().slice(0, 10);
++}
+diff --git a/src/inbox.js b/src/inbox.js
+new file mode 100644
+index 0000000..3bd8a98
+--- /dev/null
++++ b/src/inbox.js
+@@ -0,0 +1,43 @@
++import { escapeHtml } from './html.js';
++import { renderItem } from './item.js';
++import { t } from './messages.js';
++
++const MAX_BADGE = 99;
++
++/** The inbox panel. `state` is { status: 'loading' | 'error' | 'ready', items, error }; `now` is a Date. */
++export function renderInbox(state, now) {
++  const badge = state.status === 'ready' ? renderBadge(state.items ?? []) : '';
++  return `<section class="inbox"><h2>${t('app.title')}${badge}</h2>${renderBody(state, now)}</section>`;
++}
++
++function renderBody({ status, items, error }, now) {
++  switch (status) {
++    case 'loading':
++      return `<p class="loading">${t('inbox.loading')}</p>`;
++    case 'error':
++      return renderError(error);
++    case 'ready':
++      return items?.length ? renderList(items, now) : `<p class="empty">${t('inbox.empty')}</p>`;
++    default:
++      throw new Error(`Unknown inbox status: ${status}`);
++  }
++}
++
++function renderError(error) {
++  const detail = error ? `<p class="error-detail">${escapeHtml(error)}</p>` : '';
++  return `<p class="error">${t('inbox.error')}</p>${detail}<button data-action="retry" type="button">${t('inbox.retry')}</button>`;
++}
++
++function renderList(items, now) {
++  const newestFirst = [...items].sort((a, b) => new Date(b.at) - new Date(a.at));
++  return `<ul>${newestFirst.map((item) => renderItem(item, now)).join('')}</ul>`;
++}
++
++function renderBadge(items) {
++  const count = items.filter((item) => !item.read).length;
++  if (count === 0) return '';
++  const text = count > MAX_BADGE ? t('badge.overflow', { max: MAX_BADGE }) : count;
++  const label = t(count === 1 ? 'badge.label.one' : 'badge.label.other', { count });
++  // role="img" because screen readers may ignore aria-label on a plain span.
++  return ` <span class="badge" aria-label="${label}" role="img">${text}</span>`;
++}
+diff --git a/src/item.js b/src/item.js
+index 895431c..49074a2 100644
+--- a/src/item.js
++++ b/src/item.js
+@@ -1,8 +1,10 @@
++import { formatAge } from './age.js';
+ import { escapeHtml } from './html.js';
+ import { t } from './messages.js';
+ 
+-/** One notification: { id, title, read, at } where `at` is an ISO string. */
+-export function renderItem(item) {
++/** One notification: { id, title, read, at } where `at` is an ISO string. `now` is a Date. */
++export function renderItem(item, now = new Date()) {
+   const dot = item.read ? '' : `<span class="dot" title="${t('item.unread')}"></span>`;
+-  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b></li>`;
++  const time = `<time datetime="${escapeHtml(item.at)}">${formatAge(item.at, now)}</time>`;
++  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b> ${time}</li>`;
+ }
+diff --git a/src/messages.js b/src/messages.js
+index be83826..650db51 100644
+--- a/src/messages.js
++++ b/src/messages.js
+@@ -2,6 +2,16 @@
+ export const messages = {
+   'app.title': 'Inbox',
+   'item.unread': 'Unread',
++  'inbox.loading': 'Loading your notifications…',
++  'inbox.error': "We couldn't load your notifications.",
++  'inbox.retry': 'Try again',
++  'inbox.empty': "You're all caught up",
++  'badge.overflow': '{max}+',
++  'badge.label.one': '{count} unread notification',
++  'badge.label.other': '{count} unread notifications',
++  'age.now': 'Just now',
++  'age.minutes': '{count} min ago',
++  'age.hours': '{count} hr ago',
+ };
+ 
+ export function t(key, params = {}) {
+diff --git a/test/inbox.test.js b/test/inbox.test.js
+new file mode 100644
+index 0000000..749ba0c
+--- /dev/null
++++ b/test/inbox.test.js
+@@ -0,0 +1,80 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { renderInbox } from '../src/inbox.js';
++
++const now = new Date('2026-03-10T12:00:00Z');
++const ago = (ms) => new Date(now - ms).toISOString();
++const make = (n, props = {}) =>
++  Array.from({ length: n }, (_, i) => ({ id: String(i), title: `Item ${i}`, read: false, at: ago(0), ...props }));
++const ready = (items) => renderInbox({ status: 'ready', items }, now);
++
++test('the heading is there in every status', () => {
++  for (const state of [{ status: 'loading' }, { status: 'error' }, { status: 'ready', items: [] }, { status: 'ready', items: make(1) }]) {
++    assert.match(renderInbox(state, now), /^<section class="inbox"><h2>Inbox.*<\/h2>.*<\/section>$/);
++  }
++});
++
++test('loading shows no list and no badge, even with old items', () => {
++  const html = renderInbox({ status: 'loading', items: make(2) }, now);
++  assert.ok(html.includes('<p class="loading">Loading your notifications…</p>'));
++  assert.doesNotMatch(html, /<ul|badge/);
++});
++
++test('error shows the server text escaped, and a retry button', () => {
++  const html = renderInbox({ status: 'error', error: '<img src=x>' }, now);
++  assert.ok(html.includes(`<p class="error">We couldn't load your notifications.</p>`));
++  assert.ok(html.includes('&lt;img src=x&gt;'));
++  assert.ok(!html.includes('<img'));
++  assert.match(html, /<button data-action="retry"[^>]*>Try again<\/button>/);
++});
++
++test('error without a server text shows no detail', () => {
++  assert.doesNotMatch(renderInbox({ status: 'error' }, now), /error-detail|undefined/);
++});
++
++test('ready without items shows the empty text', () => {
++  const html = ready([]);
++  assert.ok(html.includes(`<p class="empty">You're all caught up</p>`));
++  assert.doesNotMatch(html, /<ul|badge/);
++});
++
++test('items come out newest first and the given array is not changed', () => {
++  const items = [
++    { id: 'old', title: 'a', read: true, at: '2026-03-01T09:00:00Z' },
++    { id: 'mid', title: 'b', read: true, at: '2026-03-02T09:00:00+02:00' },
++    { id: 'new', title: 'c', read: true, at: '2026-03-02T08:00:00Z' },
++  ];
++  const before = structuredClone(items);
++  assert.deepEqual([...ready(items).matchAll(/data-id="(\w+)"/g)].map((m) => m[1]), ['new', 'mid', 'old']);
++  assert.deepEqual(items, before);
++});
++
++test('the badge shows the unread count', () => {
++  for (const [count, text, label] of [
++    [1, '1', '1 unread notification'],
++    [12, '12', '12 unread notifications'],
++    [99, '99', '99 unread notifications'],
++    [100, '99+', '100 unread notifications'],
++  ]) {
++    const [, gotLabel, gotText] = ready([...make(count), ...make(1, { read: true })])
++      .match(/<h2>.*<span class="badge" aria-label="([^"]*)"[^>]*>([^<]*)<\/span><\/h2>/);
++    assert.equal(gotLabel, label);
++    assert.equal(gotText, text);
++  }
++  assert.ok(!ready(make(2, { read: true })).includes('badge'));
++});
++
++test('each item shows its age, rounded down', () => {
++  const s = 1000, m = 60 * s, h = 60 * m;
++  for (const [ms, text] of [
++    [-5 * s, 'Just now'],
++    [m - 1, 'Just now'],
++    [m, '1 min ago'],
++    [h - 1, '59 min ago'],
++    [h, '1 hr ago'],
++    [24 * h - 1, '23 hr ago'],
++    [24 * h, '2026-03-09'],
++  ]) {
++    assert.ok(ready(make(1, { at: ago(ms) })).includes(`<time datetime="${ago(ms)}">${text}</time>`), text);
++  }
++});

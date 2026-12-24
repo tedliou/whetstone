@@ -1,0 +1,282 @@
+diff --git a/SPEC.md b/SPEC.md
+index b248bc1..a009a57 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -15,7 +15,14 @@ The inbox only has single items. Users need the whole panel, with a count and cl
+ | R7 | Each item shows its age in `<time datetime="<at>">`: "Just now" under 1 minute, "5 min ago" under 1 hour, "3 hr ago" under 24 hours, else the date as `2026-03-02` (UTC). Numbers are rounded down. | 59 minutes is "59 min ago", 60 minutes is "1 hr ago". |
+ 
+ ## Tickets
+-| ID | Ticket | Covers |
+-|---|---|---|
+-| T1 | Panel with loading, error, and empty states | R1, R2, R3, R4 |
+-| T2 | List, badge, and item age | R5, R6, R7 |
++| ID | Ticket | Covers | Testing cases |
++|---|---|---|---|
++| T1 | Panel with loading, error, and empty states | R1, R2, R3, R4 | C1-C6 |
++| T2 | List, badge, and item age | R5, R6, R7 | C7-C19 |
++
++## Testing
++| Seam | Size | Covers | Cases |
++|---|---|---|---|
++| `renderInbox(state, now)` | small | R1, R2, R3, R4 | C1: the heading is there for every status, also an unknown one. C2: loading shows no list and no badge, even with stale unread items. C3: error without a text shows only the message and the retry button. C4: error text with HTML is shown as text. C5: ready with no items shows no list and no badge. C6: ready with `items` missing counts as no items. |
++| `renderInbox(state, now)` | small | R5, R6, R7 | C7: items given oldest first come out newest first, also when their `at` values have different UTC offsets. C8: the given array is not changed. C9: no unread items, no badge. C10: 1 unread has the singular label. C11: 12 unread, read items not counted. C12: 99 unread shows "99". C13: 100 unread shows "99+" with the exact number in the label. C19: item ages are measured at the given `now`. |
++| `renderItem(item, now)` | small | R7 | C14: 59 seconds is "Just now", 1 minute is "1 min ago". C15: 59 minutes 59 seconds is "59 min ago", 60 minutes is "1 hr ago". C16: 23 hours 59 minutes is "23 hr ago", 24 hours is the UTC date. C17: an `at` in the future (clock skew) is "Just now". C18: an `at` with HTML in it cannot inject HTML. |
+diff --git a/src/inbox.js b/src/inbox.js
+new file mode 100644
+index 0000000..6752cdc
+--- /dev/null
++++ b/src/inbox.js
+@@ -0,0 +1,38 @@
++import { escapeHtml } from './html.js';
++import { renderItem } from './item.js';
++import { t } from './messages.js';
++
++/** Above this the badge shows "99+"; the label keeps the exact number. */
++const MAX_BADGE = 99;
++
++/** The inbox panel. `state` is { status, items, error }; `now` is a Date. */
++export function renderInbox(state, now) {
++  return `<section class="inbox"><h2>${t('app.title')}${renderBadge(state)}</h2>${renderBody(state, now)}</section>`;
++}
++
++function renderBadge({ status, items }) {
++  if (status !== 'ready') return '';
++  const unread = (items ?? []).filter((item) => !item.read).length;
++  if (unread === 0) return '';
++  const label = t(unread === 1 ? 'inbox.unread.one' : 'inbox.unread.other', { count: unread });
++  const text = unread > MAX_BADGE ? t('inbox.unread.overflow', { max: MAX_BADGE }) : unread;
++  return ` <span class="badge" role="img" aria-label="${label}">${text}</span>`;
++}
++
++function renderBody({ status, items, error }, now) {
++  if (status === 'loading') return `<p class="loading">${t('inbox.loading')}</p>`;
++  if (status === 'error') return renderError(error);
++  if (status === 'ready') return renderList(items ?? [], now);
++  return '';
++}
++
++function renderError(error) {
++  const detail = error ? `<p class="error-detail">${escapeHtml(error)}</p>` : '';
++  return `<p class="error">${t('inbox.error')}</p>${detail}<button data-action="retry">${t('inbox.retry')}</button>`;
++}
++
++function renderList(items, now) {
++  if (items.length === 0) return `<p class="empty">${t('inbox.empty')}</p>`;
++  const newestFirst = [...items].sort((a, b) => new Date(b.at) - new Date(a.at));
++  return `<ul>${newestFirst.map((item) => renderItem(item, now)).join('')}</ul>`;
++}
+diff --git a/src/item.js b/src/item.js
+index 895431c..99cbe26 100644
+--- a/src/item.js
++++ b/src/item.js
+@@ -1,8 +1,21 @@
+ import { escapeHtml } from './html.js';
+ import { t } from './messages.js';
+ 
+-/** One notification: { id, title, read, at } where `at` is an ISO string. */
+-export function renderItem(item) {
++const MINUTE = 60_000;
++const HOUR = 60 * MINUTE;
++const DAY = 24 * HOUR;
++
++/** One notification: { id, title, read, at } where `at` is an ISO string. Its age is measured at `now`, a Date. */
++export function renderItem(item, now = new Date()) {
+   const dot = item.read ? '' : `<span class="dot" title="${t('item.unread')}"></span>`;
+-  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b></li>`;
++  const time = `<time datetime="${escapeHtml(item.at)}">${formatAge(new Date(item.at), now)}</time>`;
++  return `<li data-id="${escapeHtml(item.id)}">${dot}<b>${escapeHtml(item.title)}</b>${time}</li>`;
++}
++
++function formatAge(at, now) {
++  const age = now - at;
++  if (age < MINUTE) return t('age.now');
++  if (age < HOUR) return t('age.minutes', { count: Math.floor(age / MINUTE) });
++  if (age < DAY) return t('age.hours', { count: Math.floor(age / HOUR) });
++  return at.toISOString().slice(0, 10);
+ }
+diff --git a/src/messages.js b/src/messages.js
+index be83826..fa23a80 100644
+--- a/src/messages.js
++++ b/src/messages.js
+@@ -1,7 +1,17 @@
+ /** Every user-facing string. Values with {name} are filled by `t`. */
+ export const messages = {
+   'app.title': 'Inbox',
++  'inbox.loading': 'Loading your notifications…',
++  'inbox.error': "We couldn't load your notifications.",
++  'inbox.retry': 'Try again',
++  'inbox.empty': "You're all caught up",
++  'inbox.unread.one': '{count} unread notification',
++  'inbox.unread.other': '{count} unread notifications',
++  'inbox.unread.overflow': '{max}+',
+   'item.unread': 'Unread',
++  'age.now': 'Just now',
++  'age.minutes': '{count} min ago',
++  'age.hours': '{count} hr ago',
+ };
+ 
+ export function t(key, params = {}) {
+diff --git a/test/inbox.test.js b/test/inbox.test.js
+new file mode 100644
+index 0000000..4e4bc1a
+--- /dev/null
++++ b/test/inbox.test.js
+@@ -0,0 +1,113 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { renderInbox } from '../src/inbox.js';
++
++const NOW = new Date('2026-03-02T12:00:00Z');
++
++test('the panel has its heading whatever the status', () => {
++  for (const status of ['loading', 'error', 'ready', 'unknown']) {
++    const html = renderInbox({ status, items: [] }, NOW);
++    assert.match(html, /^<section class="inbox"><h2>Inbox<\/h2>.*<\/section>$/, status);
++  }
++});
++
++function assertNoListOrBadge(html) {
++  assert.doesNotMatch(html, /<ul|<li|class="badge"/);
++}
++
++test('loading shows its message without a list or badge, even with stale unread items', () => {
++  const items = [{ id: '1', title: 'Old', read: false, at: '2026-03-02T09:00:00Z' }];
++  const html = renderInbox({ status: 'loading', items }, NOW);
++  assert.ok(html.includes('<p class="loading">Loading your notifications…</p>'));
++  assertNoListOrBadge(html);
++});
++
++test('an error without a text shows only the message and a retry button', () => {
++  const html = renderInbox({ status: 'error' }, NOW);
++  assert.ok(
++    html.endsWith(
++      `</h2><p class="error">We couldn't load your notifications.</p><button data-action="retry">Try again</button></section>`,
++    ),
++    html,
++  );
++});
++
++test('an error text from the server is shown after the message, as text', () => {
++  const html = renderInbox({ status: 'error', error: '<img src=x> & co' }, NOW);
++  assert.match(html, /notifications\.<\/p><p class="error-detail">&lt;img src=x&gt; &amp; co<\/p><button/);
++});
++
++test('a ready inbox with no items says so, without a list or badge', () => {
++  const html = renderInbox({ status: 'ready', items: [] }, NOW);
++  assert.ok(html.includes(`<p class="empty">You're all caught up</p>`));
++  assertNoListOrBadge(html);
++});
++
++test('a ready inbox whose items are missing counts as empty', () => {
++  for (const items of [undefined, null]) {
++    assert.match(renderInbox({ status: 'ready', items }, NOW), /<p class="empty">/);
++  }
++});
++
++function item(id, at, read = true) {
++  return { id, title: `Title ${id}`, read, at };
++}
++
++function idsIn(html) {
++  return [...html.matchAll(/<li data-id="([^"]*)"/g)].map((m) => m[1]);
++}
++
++test('items come out newest first, also across UTC offsets', () => {
++  const items = [
++    item('oldest', '2026-03-02T10:30:00+02:00'), // 08:30 UTC
++    item('middle', '2026-03-02T09:00:00Z'),
++    item('newest', '2026-03-02T08:00:00-02:00'), // 10:00 UTC
++  ];
++  const html = renderInbox({ status: 'ready', items }, NOW);
++  assert.match(html, /<\/h2><ul><li.*<\/li><\/ul><\/section>$/);
++  assert.deepEqual(idsIn(html), ['newest', 'middle', 'oldest']);
++});
++
++test('the given items keep their order', () => {
++  const items = [item('old', '2026-03-01T09:00:00Z'), item('new', '2026-03-02T09:00:00Z')];
++  renderInbox({ status: 'ready', items }, NOW);
++  assert.deepEqual(items.map(({ id }) => id), ['old', 'new']);
++});
++
++function inboxWith({ unread, read = 0 }) {
++  const items = Array.from({ length: unread + read }, (_, i) =>
++    item(String(i), '2026-03-02T09:00:00Z', i >= unread),
++  );
++  return renderInbox({ status: 'ready', items }, NOW);
++}
++
++function badgeIn(html) {
++  const [, label, text] =
++    html.match(/<h2>Inbox <span class="badge" role="img" aria-label="([^"]*)">([^<]*)<\/span><\/h2>/) ?? [];
++  return { label, text };
++}
++
++test('the badge counts the unread items only', () => {
++  assert.deepEqual(badgeIn(inboxWith({ unread: 12, read: 3 })), { label: '12 unread notifications', text: '12' });
++});
++
++test('there is no badge when every item is read', () => {
++  assert.doesNotMatch(inboxWith({ unread: 0, read: 2 }), /badge/);
++});
++
++test('one unread item has a singular label', () => {
++  assert.deepEqual(badgeIn(inboxWith({ unread: 1 })), { label: '1 unread notification', text: '1' });
++});
++
++test('99 unread is the highest number the badge shows', () => {
++  assert.deepEqual(badgeIn(inboxWith({ unread: 99 })), { label: '99 unread notifications', text: '99' });
++});
++
++test('100 unread shows 99+ with the exact number in the label', () => {
++  assert.deepEqual(badgeIn(inboxWith({ unread: 100 })), { label: '100 unread notifications', text: '99+' });
++});
++
++test('item ages are measured at the given now', () => {
++  const html = renderInbox({ status: 'ready', items: [item('1', '2026-03-02T09:00:00Z')] }, NOW);
++  assert.ok(html.includes('>3 hr ago</time>'), html);
++});
+diff --git a/test/item.test.js b/test/item.test.js
+index d29bc88..251c59f 100644
+--- a/test/item.test.js
++++ b/test/item.test.js
+@@ -6,3 +6,40 @@ test('a title from a user cannot inject HTML', () => {
+   const html = renderItem({ id: '1', title: '<img src=x>', read: true, at: '2026-03-02T09:00:00Z' });
+   assert.ok(!html.includes('<img'));
+ });
++
++/** The age shown for an item created at `at`, seen at `now`. */
++function ageAt(at, now) {
++  const html = renderItem({ id: '1', title: 'Hi', read: true, at }, new Date(now));
++  return html.match(/<time datetime="([^"]*)">([^<]*)<\/time><\/li>$/)?.slice(1);
++}
++
++const AT = '2026-03-02T09:00:00Z';
++
++test('an item is "Just now" until it is one minute old', () => {
++  assert.deepEqual(ageAt(AT, '2026-03-02T09:00:59.999Z'), [AT, 'Just now']);
++  assert.deepEqual(ageAt(AT, '2026-03-02T09:01:00Z'), [AT, '1 min ago']);
++});
++
++test('an age is in whole minutes until it is one hour', () => {
++  assert.deepEqual(ageAt(AT, '2026-03-02T09:59:59Z'), [AT, '59 min ago']);
++  assert.deepEqual(ageAt(AT, '2026-03-02T10:00:00Z'), [AT, '1 hr ago']);
++});
++
++test('an age is in whole hours until it is 24 hours, then it is the UTC date', () => {
++  assert.deepEqual(ageAt(AT, '2026-03-03T08:59:59Z'), [AT, '23 hr ago']);
++  assert.deepEqual(ageAt(AT, '2026-03-03T09:00:00Z'), [AT, '2026-03-02']);
++  const lateInUtc = '2026-03-03T01:00:00+02:00';
++  assert.deepEqual(ageAt(lateInUtc, '2026-03-05T00:00:00Z'), [lateInUtc, '2026-03-02']);
++});
++
++test('an item from the future is "Just now"', () => {
++  assert.deepEqual(ageAt(AT, '2026-03-02T08:00:00Z'), [AT, 'Just now']);
++});
++
++test('a creation time cannot inject HTML', () => {
++  // The legacy date parser ignores text in parentheses, so this is a valid date.
++  const at = '2 Mar 2026 09:00 UTC ("><img src=x>)';
++  const html = renderItem({ id: '1', title: 'Hi', read: true, at }, new Date('2026-03-02T09:05:00Z'));
++  assert.ok(!html.includes('<img'), html);
++  assert.ok(html.includes('5 min ago'), html);
++});

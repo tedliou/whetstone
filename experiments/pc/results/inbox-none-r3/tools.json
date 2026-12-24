@@ -1,0 +1,26 @@
+[
+ {
+  "at": 3458,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | grep -v -i -E 'lock|SPEC.md|png|svg' | xargs wc -c"
+ },
+ {
+  "at": 5321,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 README.md package.json src/* test/*; git log --stat | head -30"
+ },
+ {
+  "at": 31767,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/age.js <<'E'\nimport { t } from './messages.js';\n\nconst MINUTE = 60_000;\nconst HOUR = 60 * MINUTE;\nconst DAY = 24 * HOUR;\n\n/** Age of the ISO time `at` as seen from the Date `now`. A time in the future counts as \"Just now\". */\nexport function formatAge(at, now) {\n  const date = new Date(at)"
+ },
+ {
+  "at": 34879,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(inbox): render the inbox panel\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline | head -2"
+ }
+]

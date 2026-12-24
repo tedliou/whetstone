@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2327,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; ls -a; cat package.json README.md CLAUDE.md 2>/dev/null; wc -c $(git ls-files)"
+ },
+ {
+  "at": 4429,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/* test/*; git grep -nE \"renderItem|escape\" ; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 35991,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/inbox.js <<'E'\nimport { escapeHtml } from './html.js';\nimport { renderItem } from './item.js';\nimport { t } from './messages.js';\n\nconst MAX_BADGE = 99;\n\n/** The whole panel. `state` is { status: 'loading' | 'error' | 'ready', items, error }; `now` is a Date. */\nexport function renderInbox"
+ },
+ {
+  "at": 46994,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(inbox): render the inbox panel\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

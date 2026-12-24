@@ -1,0 +1,32 @@
+[
+ {
+  "at": 2006,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3587,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js; echo ------; cat test/*.js; git show --stat; node -v; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 38886,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > edit.py <<'E'\np='src/client.js'; s=open(p,encoding='utf-8',newline='').read()\ni=s.index('/** Returns')\ns=s[:i]+'''const MAX_ATTEMPTS = 4;\nconst FIRST_WAIT_MS = 1000;\nconst MAX_RETRY_AFTER_MS = 30_000;\n\n/**\n * Returns the parsed JSON body, or throws HttpError on a status outside 2xx.\n * Rejecte"
+ },
+ {
+  "at": 63051,
+  "sub": false,
+  "name": "Bash",
+  "what": "B=.git/client.bak; cp src/client.js $B\nm(){ sed -i \"$1\" src/client.js; cmp -s src/client.js $B && echo NOCHANGE; echo \"$1 => $(npm test 2>&1 | grep -aE ' fail [0-9]+')\"; cp $B src/client.js; }\nm 's/MAX_ATTEMPTS = 4/MAX_ATTEMPTS = 5/'\nm 's/>= 500/> 500/'\nm 's/!response || //'\nm 's/=== 429 ||/=== 428 "
+ },
+ {
+  "at": 78361,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(client): retry requests that can succeed later\n\nRetry rejected fetches, 429 and 5xx up to 4 attempts with backoff, honour\nRetry-After in whole seconds, and stop as soon as options.signal aborts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git statu"
+ }
+]

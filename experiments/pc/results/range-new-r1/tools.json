@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2199,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git ls-files | xargs wc -l | tail -40; cat package.json CLAUDE.md README.md 2>/dev/null"
+ },
+ {
+  "at": 4466,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 19051,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/report.test.js <<'E'\n\ntest('the report and the export cover the same whole days', () => {\n  const cases = [\n    ['2026-02-28T23:59:59.999Z', '2026-03-01', '2026-03-31', false],\n    ['2026-03-01T00:00:00Z', '2026-03-01', '2026-03-31', true],\n    ['2026-03-31T18:20:00Z', '2026-03-01', '202"
+ },
+ {
+  "at": 27880,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -q -F - <<'E'\nfix(report): count orders placed on the last day of the range\n\nThe report and the CSV export each compared against midnight at the start of\nthe last day. Both now use one range rule that covers the last day in full.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@ant"
+ }
+]

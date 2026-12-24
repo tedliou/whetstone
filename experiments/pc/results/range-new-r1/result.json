@@ -1,0 +1,40 @@
+{
+  "id": "range-new-r1",
+  "task": "range",
+  "arm": "new",
+  "round": 1,
+  "step": 0,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 30320,
+  "durationMs": 29345,
+  "apiMs": 20832,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1455782,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 10566,
+    "cacheRead": 63451,
+    "output": 2416
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 10566,
+      "cacheRead": 63451,
+      "output": 2416,
+      "usd": 0.1455782
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "fix(report): count orders placed on the last day of the range"
+  ]
+}

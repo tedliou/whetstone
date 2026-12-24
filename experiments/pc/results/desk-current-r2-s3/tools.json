@@ -1,0 +1,56 @@
+[
+ {
+  "at": 1716,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat -8 | head -120"
+ },
+ {
+  "at": 2284,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in $(git ls-files | grep -v -e SPEC.md -e lock | head -60); do echo \"=== $f\"; head -c 6000 $f; done"
+ },
+ {
+  "at": 19191,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show 9243e86 37de8e4 -- SPEC.md; git show 22ce3a9:SPEC.md; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 31494,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `readTicketRows(text)` from `src/csv.js`, returns `[{ line, subject, priority }]` | small | R2, R4 | C1 columns in another order, letter case or with spaces around the name, beside other columns; C2 n"
+ },
+ {
+  "at": 40720,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"/const priority = names/i\\\\  if (subject === -1) throw new Error('The file has no subject column');\" src/csv.js\nnode --test test/csv.test.js 2>&1 | grep -E \"Error|✖|✔\"\ncat >> test/csv.test.js <<'E'\n\nconst subjects = (text) => readTicketRows(text).map((row) => row.subject);\n\ntest('C3: a quote"
+ },
+ {
+  "at": 52012,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/p.py\" <<'E'\nimport sys\np='src/csv.js'; s=open(p,newline='').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nk=sys.argv[1]\nif k=='c4':\n    r(\"    } else if (char === '\\\\n') endRecord();\\n\",\"    } else if (char === '\\\\n' || (char === '\\\\r' && text[i + 1] =="
+ },
+ {
+  "at": 66208,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/p2.py\" <<'E'\nimport sys\np='src/csv.js'; s=open(p,newline='').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nk=sys.argv[1]\nif k=='c6':\n    r(\"  let start = 0;\\n  let line = 1;\\n\",\"  let line = 1;\\n  let start = 0;\\n  let startLine = 1;\\n\")\n    r(\"push({ l"
+ },
+ {
+  "at": 84827,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/csv.js test/csv.test.js; git commit -qm \"feat(import): read ticket rows from CSV text\n\nreadTicketRows gives the subject and priority of each row and the line it\nstarts on. A quote that is never closed is refused, as it would swallow\nthe rows after it. A byte order mark before the header "
+ },
+ {
+  "at": 89380,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/import.js src/index.js test/import.test.js; git commit -qm \"feat(import): open tickets from a CSV file\n\nimportCsv opens a ticket for each row and lists the refused rows with\ntheir line and message. A blank priority counts as none. A file that\ncannot be read at all throws.\n\nRefs: T2\nCo-Au"
+ }
+]

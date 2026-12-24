@@ -1,0 +1,40 @@
+{
+  "id": "desk-new-r2-s1",
+  "task": "desk",
+  "arm": "new",
+  "round": 2,
+  "step": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 41621,
+  "durationMs": 40456,
+  "apiMs": 27794,
+  "turns": 6,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1647838,
+  "tokens": {
+    "input": 12,
+    "cacheWrite": 10494,
+    "cacheRead": 78719,
+    "output": 3252
+  },
+  "perModel": [
+    {
+      "input": 12,
+      "cacheWrite": 10494,
+      "cacheRead": 78719,
+      "output": 3252,
+      "usd": 0.1647838
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(sla): work out when a ticket is due"
+  ]
+}

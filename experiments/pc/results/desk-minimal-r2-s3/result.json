@@ -1,0 +1,40 @@
+{
+  "id": "desk-minimal-r2-s3",
+  "task": "desk",
+  "arm": "minimal",
+  "round": 2,
+  "step": 3,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 31196,
+  "durationMs": 30233,
+  "apiMs": 27870,
+  "turns": 4,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.16125119999999998,
+  "tokens": {
+    "input": 8,
+    "cacheWrite": 10638,
+    "cacheRead": 56976,
+    "output": 3236
+  },
+  "perModel": [
+    {
+      "input": 8,
+      "cacheWrite": 10638,
+      "cacheRead": 56976,
+      "output": 3236,
+      "usd": 0.16125119999999998
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(import): open tickets from a CSV file"
+  ]
+}

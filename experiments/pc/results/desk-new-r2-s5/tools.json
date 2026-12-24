@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2073,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git log --oneline | head -20; git ls-files | head -100; git ls-files | xargs wc -l | tail -1; cat package.json README.md CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 4306,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat -A $f | grep -c '\\^M\\$$'; cat $f; done; npm test 2>&1 | tail -12; git log -p --format=%s -- SPEC.md | grep '^[+a-z]' | head -120"
+ },
+ {
+  "at": 56163,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/ed.py\" <<'E'\nimport sys\ndef sub(p,*rs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in rs:\n        assert s.count(a)==1,(p,a); s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\nsub('src/desk.js',\n(\" * { id, subject, priority, status, openedAt, closed"
+ },
+ {
+  "at": 90249,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && npm test 2>&1 | grep -E '^ℹ (pass|fail)'; git status --short; git log --oneline | head -1"
+ }
+]

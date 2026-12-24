@@ -1,0 +1,146 @@
+diff --git a/SPEC.md b/SPEC.md
+index f7de4fd..8013d44 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -15,3 +15,11 @@ Agents do not know which ticket has to be answered first.
+ | ID | Ticket | Covers |
+ |---|---|---|
+ | T1 | Due time and overdue | R1, R2, R3, R4 |
++
++## Testing
++| ID | Seam | Size | Covers | Cases |
++|---|---|---|---|---|
++| S1 | `dueAt(ticket)` from `src/index.js` | small | R1, R2, R3 | C1 allowance ends exactly at close: due then, for high (same day) and normal (third day); C2 allowance runs past close: rest carries to the next morning; C3 opened on a weekend; C4 opened before 09:00; C5 opened exactly at 17:00 or later; C6 allowance spans a weekend; C7 minutes, seconds and milliseconds are kept; C8 the machine's time zone does not change the result; C12 unknown priority or unreadable `openedAt`: throws instead of never returning |
++| S2 | `isOverdue(ticket, now)` from `src/index.js` | small | R4 | C9 open: not overdue at the due time, overdue 1 ms later; C10 closed at the due time: never overdue, however late `now` is; C11 closed after the due time: overdue |
++
++T1 covers C1 to C12.
+diff --git a/src/index.js b/src/index.js
+index e80d12c..c731582 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export { emptyDesk, openTicket, closeTicket, PRIORITIES } from './desk.js';
++export { dueAt, isOverdue } from './sla.js';
+diff --git a/src/sla.js b/src/sla.js
+new file mode 100644
+index 0000000..c1370ce
+--- /dev/null
++++ b/src/sla.js
+@@ -0,0 +1,31 @@
++const HOUR = 60 * 60 * 1000;
++const DAY = 24 * HOUR;
++const OPENS = 9 * HOUR;
++const CLOSES = 17 * HOUR;
++const ALLOWED = { urgent: 2 * HOUR, high: 8 * HOUR, normal: 24 * HOUR };
++
++const isWeekend = (time) => [0, 6].includes(new Date(time).getUTCDay());
++
++/** The moment the working time allowed for the ticket is used up. */
++export function dueAt(ticket) {
++  let at = Date.parse(ticket.openedAt);
++  let left = ALLOWED[ticket.priority];
++  if (left === undefined) throw new Error(`Unknown priority: ${ticket.priority}`);
++  if (Number.isNaN(at)) throw new Error(`Unreadable opening time: ${ticket.openedAt}`);
++  for (;;) {
++    const midnight = Math.floor(at / DAY) * DAY;
++    at = Math.max(at, midnight + OPENS);
++    if (!isWeekend(at)) {
++      const today = Math.max(0, midnight + CLOSES - at);
++      if (left <= today) return new Date(at + left);
++      left -= today;
++    }
++    at = midnight + DAY + OPENS;
++  }
++}
++
++/** Whether an open ticket is past its due time at `now`, or a closed one was closed after it. */
++export function isOverdue(ticket, now) {
++  const end = ticket.status === 'closed' ? new Date(ticket.closedAt) : now;
++  return end > dueAt(ticket);
++}
+diff --git a/test/sla.test.js b/test/sla.test.js
+new file mode 100644
+index 0000000..7eadd42
+--- /dev/null
++++ b/test/sla.test.js
+@@ -0,0 +1,80 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { dueAt, isOverdue } from '../src/index.js';
++
++const ticket = (priority, openedAt) => ({
++  id: 1, subject: 'Printer', priority, status: 'open', openedAt, closedAt: null,
++});
++const due = (priority, openedAt) => dueAt(ticket(priority, openedAt)).toISOString();
++
++test('C1: a high ticket whose time ends at the close of the day is due then', () => {
++  assert.equal(due('high', '2026-03-02T09:00:00.000Z'), '2026-03-02T17:00:00.000Z');
++});
++
++test('C2: time left at the close of the day carries on the next morning', () => {
++  assert.equal(due('urgent', '2026-03-02T16:00:00.000Z'), '2026-03-03T10:00:00.000Z');
++});
++
++test('C1: a normal ticket opened at the start of a day is due at the close of the third', () => {
++  assert.equal(due('normal', '2026-03-02T09:00:00.000Z'), '2026-03-04T17:00:00.000Z');
++});
++
++test('C3: a ticket opened on a weekend starts to count on Monday morning', () => {
++  assert.equal(due('urgent', '2026-03-07T12:00:00.000Z'), '2026-03-09T11:00:00.000Z');
++  assert.equal(due('urgent', '2026-03-08T23:00:00.000Z'), '2026-03-09T11:00:00.000Z');
++});
++
++test('C4: a ticket opened before the working day starts to count at 09:00', () => {
++  assert.equal(due('urgent', '2026-03-02T06:30:00.000Z'), '2026-03-02T11:00:00.000Z');
++});
++
++test('C5: a ticket opened at or after the close starts to count the next morning', () => {
++  assert.equal(due('urgent', '2026-03-02T17:00:00.000Z'), '2026-03-03T11:00:00.000Z');
++  assert.equal(due('urgent', '2026-03-02T20:00:00.000Z'), '2026-03-03T11:00:00.000Z');
++});
++
++test('C6: a weekend inside the allowed time does not count', () => {
++  assert.equal(due('urgent', '2026-03-06T16:00:00.000Z'), '2026-03-09T10:00:00.000Z');
++  assert.equal(due('normal', '2026-03-05T12:00:00.000Z'), '2026-03-10T12:00:00.000Z');
++});
++
++test('C7: minutes, seconds and milliseconds are kept', () => {
++  assert.equal(due('urgent', '2026-03-02T15:30:15.250Z'), '2026-03-03T09:30:15.250Z');
++});
++
++test('C8: the time zone of the machine does not change the due time', (t) => {
++  const before = process.env.TZ;
++  t.after(() => {
++    if (before === undefined) delete process.env.TZ;
++    else process.env.TZ = before;
++  });
++  for (const zone of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
++    process.env.TZ = zone;
++    assert.notEqual(new Date('2026-03-02T00:00:00Z').getTimezoneOffset(), 0);
++    assert.equal(due('urgent', '2026-03-06T15:00:00.000Z'), '2026-03-06T17:00:00.000Z');
++    assert.equal(due('urgent', '2026-03-09T09:00:00.000Z'), '2026-03-09T11:00:00.000Z');
++  }
++});
++
++test('C12: a ticket with an unknown priority or an unreadable opening time is refused', () => {
++  assert.throws(() => due('low', '2026-03-02T09:00:00.000Z'), /Unknown priority: low/);
++  assert.throws(() => due('high', 'yesterday'), /Unreadable opening time: yesterday/);
++});
++
++// Due 2026-03-02T11:00Z.
++const open = ticket('urgent', '2026-03-02T09:00:00.000Z');
++const closed = (closedAt) => ({ ...open, status: 'closed', closedAt });
++
++test('C9: an open ticket is overdue once its due time has passed, not at it', () => {
++  assert.equal(isOverdue(open, new Date('2026-03-02T11:00:00.000Z')), false);
++  assert.equal(isOverdue(open, new Date('2026-03-02T11:00:00.001Z')), true);
++});
++
++test('C10: a ticket closed by its due time is never overdue', () => {
++  assert.equal(isOverdue(closed('2026-03-02T11:00:00.000Z'), new Date('2026-04-01T09:00:00.000Z')), false);
++});
++
++test('C11: a ticket closed after its due time is overdue', () => {
++  assert.equal(isOverdue(closed('2026-03-02T11:00:00.001Z'), new Date('2026-03-02T11:00:00.001Z')), true);
++  assert.equal(isOverdue(closed('2026-03-02T11:00:00.001Z'), new Date('2026-03-02T10:00:00.000Z')), true);
++});

@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2091,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --oneline | head -20; cat README* CLAUDE.md package.json 2>/dev/null; git ls-files | xargs wc -l | tail -80"
+ },
+ {
+  "at": 4252,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; for c in 832ec66 3e22462 776aac7; do git show $c:SPEC.md; done; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 35493,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"<home>/AppData/Local/Temp/claude/s/905959090803/scratchpad/e.mjs\" <<'EOF'\nimport fs from 'node:fs';\nfunction edit(f, ...pairs) {\n  let s = fs.readFileSync(f, 'utf8');\n  for (const [a, b] of pairs) { if (s.split(a).length !== 2) throw new Error(f + ': ' + a); s = s.replace(a, () => b); }\n  fs."
+ },
+ {
+  "at": 38973,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git status --short && git commit -qm \"feat(teams): teams with their own hours, and saved desks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

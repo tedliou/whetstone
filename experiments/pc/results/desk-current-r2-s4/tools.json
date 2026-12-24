@@ -1,0 +1,74 @@
+[
+ {
+  "at": 1807,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git log --stat | head -120; git ls-files | head -100"
+ },
+ {
+  "at": 2284,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat package.json pyproject.toml README.md GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 3893,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js; git show b40052e 9243e86 | cat; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 4611,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 test/sla.test.js test/queue.test.js test/desk.test.js test/import.test.js; git log --format=%s%n%b | head -80; git show ac7bc7d:SPEC.md b6fc52e:SPEC.md"
+ },
+ {
+  "at": 33363,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `dueAt(ticket, desk)` from `src/index.js` | small | R1, R2 | C18 a holiday inside the allowed time does not count, nor does the weekend after it; C19 opened on a holiday: starts to count the next wo"
+ },
+ {
+  "at": 47278,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='test/sla.test.js'\ns=open(p,encoding='utf8',newline='').read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"due('urgent', '2026-03-02T16:00:00.000Z'), '2026-03-03T10:00\",\"due('high', '2026-03-02T10:00:00.000Z'), '2026-03-03T10:00\")\nr(\"due('urgent', '"
+ },
+ {
+  "at": 57511,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> test/sla.test.js <<'EOF'\n\n// Opened on Thursday with Friday a holiday, so due on Monday 2026-12-28T12:00Z.\nconst overHoliday = ticket('high', '2026-12-24T12:00:00.000Z');\nconst christmas = deskClosedOn('2026-12-25');\n\ntest('C25: a holiday moves the moment an open ticket becomes overdue', () ="
+ },
+ {
+  "at": 74772,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'EOF'\np='test/sla.test.js'\ns=open(p,encoding='utf8',newline='').read()\ns=s.replace(\"\"\"test('C23:\"\"\",\"\"\"test('C19: a ticket opened on a holiday starts to count the next working morning', () => {\n  assert.equal(due('high', '2026-12-25T12:00:00.000Z', deskClosedOn('2026-12-25')), '2026-12-28"
+ },
+ {
+  "at": 198559,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -8 \"<home>/AppData/Local/Temp/claude/6d0e9843a25ff71f/9eaccbd9-1f4a-4774-9d51-cbba3701ebc0/tasks/b12tafpw9.output\"; ls src; git diff --stat\npowershell -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name='node.exe'\\\" | Select ProcessId,ParentProcessId,CreationDate,CommandLine | For"
+ },
+ {
+  "at": 206859,
+  "sub": false,
+  "name": "Bash",
+  "what": "for p in /proc/[0-9]*; do echo \"pid=${p#/proc/} ppid=$(cat $p/ppid) win=$(cat $p/winpid) cwd=$(readlink $p/cwd) cmd=$(tr '\\0' ' ' <$p/cmdline | tr '\\n' ' ' | cut -c1-110) mut=$(tr '\\0' ' ' <$p/cmdline | grep -c 'mut src/sla.js')\"; done 2>/dev/null; echo self $$\npowershell -NoProfile -Command \"Get-Ci"
+ },
+ {
+  "at": 213565,
+  "sub": false,
+  "name": "Bash",
+  "what": "kill -9 8527; for p in 29560 24396 12520; do taskkill //F //PID $p; done\nmv src/sla.js.bak src/sla.js; ls src; cat src/sla.js; sleep 1\nmut(){ cp $1 $1.bak; sed -i \"$2\" $1; cmp -s $1 $1.bak && echo NOCHANGE; echo \"mutant: $2\"; timeout 20 node --test --test-timeout=5000 2>&1 | grep -E '^✖ C' | sort -u"
+ },
+ {
+  "at": 230161,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src test && git commit -qm \"feat(sla): leave out holidays and count every hour for urgent tickets\n\ndueAt and isOverdue take the desk to read its holidays, days in UTC;\nwithout a desk there are none. Urgent tickets are due 2 hours after they\nwere opened, on any day. The queue passes its desk "
+ }
+]

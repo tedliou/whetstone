@@ -1,0 +1,50 @@
+[
+ {
+  "at": 1845,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git log --stat | head -150; git ls-files | grep -v node_modules"
+ },
+ {
+  "at": 2367,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat package.json README* CLAUDE.md AGENTS.md GLOSSARY.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 4067,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -12"
+ },
+ {
+  "at": 4589,
+  "sub": false,
+  "name": "Bash",
+  "what": "git show 5bfcebd c5d54bd:SPEC.md; git log --format='%h %s%n%b' | tail -40"
+ },
+ {
+  "at": 47892,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'EOF'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `openTicket`, `closeTicket` from `src/index.js` | small | R1 | C34 a ticket keeps its team, also when closed, and the desk its teams; C35 no team, or `null`: the ticket's team is `null`; C36 an unkn"
+ },
+ {
+  "at": 61446,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|Error' | sort -u; }\ncat > src/teams.js <<'EOF'\n/** The working hours { open, close } of a team on the desk, whole hours in UTC. */\nexport function hoursOf(desk, team) {\n  const teams = desk?.teams ?? {};\n  if (!Object.hasOwn(teams, team)) throw new Err"
+ },
+ {
+  "at": 91319,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|Error' | sort -u; }\ncat >> test/sla.test.js <<'EOF'\n\ntest('C39: a ticket opened outside the hours of its team starts to count at the next opening', () => {\n  const desk = deskWithTeam(12, 20);\n  assert.equal(dueForTeam('high', '2026-03-02T06:00:00.000Z"
+ },
+ {
+  "at": 111912,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ npm test 2>&1 | grep -E '^✖|^ℹ (pass|fail)|Error' | sort -u; }\ngit add src test; git commit -qm \"feat(teams): give teams their own working hours\n\nA desk can have teams with whole hours in UTC. A ticket keeps its team,\nits due time follows the team's hours, the queue shows the team, and the\nCSV "
+ }
+]

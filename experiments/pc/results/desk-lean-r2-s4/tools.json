@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1772,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; git log --stat -4 | head -60; cat package.json README* CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3315,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js; cat test/*.js; npm test 2>&1 | tail -15"
+ },
+ {
+  "at": 34252,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMPDIR/e.mjs\" 2>/dev/null <<'E' || exit 1\nimport fs from 'node:fs';\nfunction edit(f, pairs) {\n  let s = fs.readFileSync(f, 'utf8');\n  for (const [a, b] of pairs) { if (s.split(a).length !== 2) throw new Error(f + ': ' + a); s = s.replace(a, () => b); }\n  fs.writeFileSync(f, s);\n}\nedit('src/d"
+ },
+ {
+  "at": 40169,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

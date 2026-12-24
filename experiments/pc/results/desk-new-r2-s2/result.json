@@ -1,0 +1,40 @@
+{
+  "id": "desk-new-r2-s2",
+  "task": "desk",
+  "arm": "new",
+  "round": 2,
+  "step": 2,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 33730,
+  "durationMs": 32700,
+  "apiMs": 23375,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1478342,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 9517,
+    "cacheRead": 69191,
+    "output": 2891
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 9517,
+      "cacheRead": 69191,
+      "output": 2891,
+      "usd": 0.1478342
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(list): show the queue as text"
+  ]
+}

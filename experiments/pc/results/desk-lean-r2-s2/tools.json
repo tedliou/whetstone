@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1936,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git show --stat HEAD~1 | head -30; cat package.json README* CLAUDE.md 2>/dev/null"
+ },
+ {
+  "at": 3329,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git status --short"
+ },
+ {
+  "at": 17677,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/queue.js <<'E'\nimport { dueAt, isOverdue } from './sla.js';\n\nconst MINUTE = 60 * 1000;\n\nconst PRIORITY_LABELS = { urgent: 'Urgent', high: 'High', normal: 'Normal' };\n\n/** Clock time until the due time, rounded up. */\nfunction stateOf(ticket, now) {\n  if (isOverdue(ticket, now)) return 'Ove"
+ },
+ {
+  "at": 22175,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qm \"feat(list): show the queue as text\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log --oneline -1"
+ }
+]

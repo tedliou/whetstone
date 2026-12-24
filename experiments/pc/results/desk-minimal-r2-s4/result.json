@@ -1,0 +1,40 @@
+{
+  "id": "desk-minimal-r2-s4",
+  "task": "desk",
+  "arm": "minimal",
+  "round": 2,
+  "step": 4,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 27530,
+  "durationMs": 26527,
+  "apiMs": 23892,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.2028996,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 16061,
+    "cacheRead": 80358,
+    "output": 2915
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 16061,
+      "cacheRead": 80358,
+      "output": 2915,
+      "usd": 0.2028996
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(sla): holidays, urgent tickets around the clock, and new wording"
+  ]
+}

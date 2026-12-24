@@ -1,0 +1,26 @@
+[
+ {
+  "at": 2291,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files; cat SPEC.md; for f in $(git ls-files | grep -v -e SPEC.md -e lock); do echo \"=== $f\"; cat \"$f\"; done; git log --stat | head -60"
+ },
+ {
+  "at": 32753,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/csv.js <<'E'\n/**\n * The rows of a CSV text that are not empty, as { line, fields }: the number of the line\n * the row starts on, counted from 1, and its fields as strings.\n */\nexport function parseCsv(text) {\n  // With a line end after the last row, every row ends the same way. An extra on"
+ },
+ {
+  "at": 43743,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s/ && field === '' && !quoted) {/ \\&\\& field === '') {/\" src/csv.js\ncat >> test/import.test.js <<'E'\n\ntest('a quoted empty subject is a refused row, not an empty line', () => {\n  assert.deepEqual(importCsv(emptyDesk(), 'subject\\n\"\"\\n\\nMail', now).errors.map((e) => e.line), [2]);\n});\nE\nnpm te"
+ },
+ {
+  "at": 47457,
+  "sub": false,
+  "name": "Bash",
+  "what": "npm test 2>&1 | tail -9; git status --short"
+ }
+]

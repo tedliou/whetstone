@@ -1,0 +1,40 @@
+{
+  "id": "desk-lean-r2-s1",
+  "task": "desk",
+  "arm": "lean",
+  "round": 2,
+  "step": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "platform": "win32",
+  "node": "v26.13.1",
+  "skillsLoaded": 0,
+  "mcpServers": 0,
+  "wallMs": 24789,
+  "durationMs": 22497,
+  "apiMs": 17073,
+  "turns": 5,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 0.1281324,
+  "tokens": {
+    "input": 10,
+    "cacheWrite": 9280,
+    "cacheRead": 62662,
+    "output": 2066
+  },
+  "perModel": [
+    {
+      "input": 10,
+      "cacheWrite": 9280,
+      "cacheRead": 62662,
+      "output": 2066,
+      "usd": 0.1281324
+    }
+  ],
+  "permissionDenials": 0,
+  "dirty": false,
+  "commits": [
+    "feat(sla): work out when a ticket is due"
+  ]
+}

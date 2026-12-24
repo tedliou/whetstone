@@ -1,0 +1,26 @@
+[
+ {
+  "at": 1949,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat | head -80; cat README* CLAUDE.md package.json pyproject.toml 2>/dev/null"
+ },
+ {
+  "at": 3695,
+  "sub": false,
+  "name": "Bash",
+  "what": "for f in src/*.js test/*.js; do echo \"=== $f\"; cat $f; done; for c in 661f5a7 5657dbb 72c8bc1; do git show $c:SPEC.md; done"
+ },
+ {
+  "at": 25044,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/e.mjs\" <<'E'\nimport fs from 'node:fs';\nconst edit=(f,...rs)=>{let s=fs.readFileSync(f,'utf8');for(const [a,b] of rs){if(!s.includes(a))throw new Error(f+': '+a);s=s.replaceAll(a,()=>b);}fs.writeFileSync(f,s);};\nedit('src/sla.js',\n[\"/** The moment the working time allowed for the ticket "
+ },
+ {
+  "at": 28043,
+  "sub": false,
+  "name": "Bash",
+  "what": "git commit -qam \"feat(sla): holidays, urgent tickets around the clock, and new wording\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status -sb && git log --oneline -1"
+ }
+]

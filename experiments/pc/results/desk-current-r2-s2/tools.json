@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2139,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; git log --stat | head -60; git status --short; cat package.json GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 4084,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md src/*.js test/*.js; git show 37de8e4 ac7bc7d -- SPEC.md; npm test 2>&1 | tail -30"
+ },
+ {
+  "at": 24015,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Testing\n| ID | Seam | Size | Covers | Cases |\n|---|---|---|---|---|\n| S1 | `renderQueue(desk, now)` from `src/index.js` | small | R1, R2, R3, R4, R5 | C1 each priority shows its label in the full line; C2 an hour or more left: 60 minutes is `1 h`, 1 ms more and 90 minutes ar"
+ },
+ {
+  "at": 35007,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E \"Error|^✖|^✔|^ *[+-] \" | awk '/failing tests/{f=1} !f||!/^✖/'; }\ncat >> test/queue.test.js <<'E'\n\n// Due 2026-03-02T11:00Z.\nconst stateAt = (now) => renderQueue(deskWith(['Printer', 'urgent', '2026-03-02T09:00:00Z']), at(now)).split(' - ')[1];\n\ntest"
+ },
+ {
+  "at": 45820,
+  "sub": false,
+  "name": "Bash",
+  "what": "t(){ node --test test/queue.test.js 2>&1 | grep -E \"Error|^✖|^✔|^ *[+-] \" | awk '/failing tests/{f=1} !f||!/^✖/' | grep -v '^✔ C[1-5]:'; }\ncat >> test/queue.test.js <<'E'\n\nconst subjects = (desk) => renderQueue(desk, at('2026-03-02T09:00:00Z')).split('\\n').map((line) => line.split(' ')[2]);\n\ntest('C"
+ },
+ {
+  "at": 52477,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add src/index.js src/queue.js test/queue.test.js && git commit -qm \"feat(queue): show the open tickets as text\n\nrenderQueue gives one line per open ticket, the one due first on top.\nTime left that rounds up to 60 minutes shows as 1 h, a ticket exactly at\nits due time as 0 min, and line breaks in"
+ }
+]

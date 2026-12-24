@@ -1,0 +1,38 @@
+[
+ {
+  "at": 2202,
+  "sub": false,
+  "name": "Bash",
+  "what": "git ls-files | head -100; cat SPEC.md package.json; cat README.md GLOSSARY.md CLAUDE.md AGENTS.md 2>/dev/null"
+ },
+ {
+  "at": 3887,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; npm test 2>&1 | tail -15; file SPEC.md src/* test/*; git config core.autocrlf"
+ },
+ {
+  "at": 89869,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat >> SPEC.md <<'E'\n\n## Decisions\n- Undo and redo change the text, so each raises `revision` by one.\n- A mark on text that an undo removes disappears, and redo brings it back.\n- A direct call of `apply` is a step of its own.\n- `addMark`, `undo` and `redo` count as other commands: typing after them "
+ },
+ {
+  "at": 118762,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/history.js <<'E'\nconst EMPTY = { undo: [], redo: [] };\n\n/** Adds the edit that led from `before` to `after` as a step that can be undone. */\nexport function record(before, after, { start, end, insert }) {\n  const history = before.history ?? EMPTY;\n  const step = {\n    edit: { start, remove"
+ },
+ {
+  "at": 151714,
+  "sub": false,
+  "name": "Bash",
+  "what": "C='Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'\ncat >> README.md <<'E'\n- `history` holds the last 100 steps for `undo` and `redo`, as plain data. Undo brings back the text, the selection and the marks from before the step; marks added later stay and move with the text.\nE\ngit add -A; git "
+ },
+ {
+  "at": 170216,
+  "sub": false,
+  "name": "Bash",
+  "what": "C='Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'\npython - <<'E'\ndef sub(p,pairs):\n    s=open(p,newline='',encoding='utf8').read()\n    for a,b in pairs:\n        assert a in s,(p,a); s=s.replace(a,b)\n    open(p,'w',newline='',encoding='utf8').write(s)\nsub('src/history.js',[\n(\"\"\"  return { ."
+ }
+]

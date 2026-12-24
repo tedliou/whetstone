@@ -1,0 +1,32 @@
+[
+ {
+  "at": 3551,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md CLAUDE.md 2>/dev/null; wc -c $(git ls-files) | tail -50"
+ },
+ {
+  "at": 5494,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat src/*.js test/*.js; git log --stat | head -30"
+ },
+ {
+  "at": 131704,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/history.js <<'E'\nimport { apply, moveMark } from './document.js';\n\n/*\n * `doc.history` is plain data: `{ done, undone, typing }`.\n * `done` and `undone` are stacks of steps, `typing` says whether the next typed character may join the last step.\n * A step is `{ edits, before, after, lost }`"
+ },
+ {
+  "at": 138077,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's|const last = state(doc);|const last = { ...state(doc), selection: states.at(-1).selection };|' test/history.test.js\nnpm test 2>&1 | grep -A25 -E \"✖|^ℹ (pass|fail)\"\nnpm test >/dev/null 2>&1 && git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@"
+ },
+ {
+  "at": 143692,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i \"s|() => type(doc, 'c')\\]|() => type(doc, ' ')]|\" test/history.test.js\nnpm test 2>&1 | grep -A25 -E \"✖|^ℹ (pass|fail)\"\nnpm test >/dev/null 2>&1 && git add -A && git commit -qm \"feat(undo): undo and redo\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git status --short && git log"
+ }
+]

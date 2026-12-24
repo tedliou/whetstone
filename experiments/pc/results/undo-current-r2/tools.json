@@ -1,0 +1,56 @@
+[
+ {
+  "at": 4995,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files | head -100; cat package.json README.md GLOSSARY.md CLAUDE.md 2>/dev/null; ls -a"
+ },
+ {
+  "at": 6968,
+  "sub": false,
+  "name": "Bash",
+  "what": "tail -n +1 src/*.js test/*.js; npm test 2>&1 | tail -30; git log --format=%B -3; git config core.autocrlf; file src/* SPEC.md"
+ },
+ {
+  "at": 135579,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/p.mjs\" <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('SPEC.md','utf8');\ns=s.replace(/\\n## Tickets[\\s\\S]*$/,`\n## Testing\nAll seams are small: one process, public functions from \\`src/index.js\\`.\n\n| Seam | Size | Covers | Cases |\n|---|---|---|---|\n| \\`undo\\` / \\`redo\\` | small | R"
+ },
+ {
+  "at": 152618,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > src/history.js <<'E'\n/**\n * The steps that can be undone and redone, as plain data inside the document.\n * A step is the edit that leads back (or forth) and the selection from before the step.\n */\nconst EMPTY = { undo: [], redo: [] };\n\n/** Documents saved before there was a history have none. "
+ },
+ {
+  "at": 166349,
+  "sub": false,
+  "name": "Bash",
+  "what": "t=\"bash $TEMP/t.sh\"\ncat >> test/undo.test.js <<'E'\n\nconst mark = (name, start, end) => ({ name, start, end });\nconst withMarks = (text, ...marks) => marks.reduce(addMark, createDocument(text));\n\ntest('C5 removed and shortened marks come back in their old order, and redo takes them away again', () =>"
+ },
+ {
+  "at": 175499,
+  "sub": false,
+  "name": "Bash",
+  "what": "t=\"bash $TEMP/t.sh\"\ncat >> test/undo.test.js <<'E'\n\ntest('C6 a mark added after the step moves with its text on undo and on redo', () => {\n  const typed = type(select(createDocument('xyb!'), 2), 'abc');\n  const undone = undo(addMark(typed, mark('late', 5, 6)));\n  assert.equal(undone.text, 'xyb!');\n "
+ },
+ {
+  "at": 199130,
+  "sub": false,
+  "name": "Bash",
+  "what": "t=\"bash $TEMP/t.sh\"\ncat > \"$TEMP/p.mjs\" <<'E'\nimport fs from 'node:fs';\nlet s=fs.readFileSync('src/history.js','utf8');\ns=s.replace(`const EMPTY`,`const MAX_STEPS = 100;\nconst EMPTY`).replace(`export function record`,`/** Adds a new step; what could be redone is gone. */\nexport function record`).rep"
+ },
+ {
+  "at": 225960,
+  "sub": false,
+  "name": "Bash",
+  "what": "t=\"bash $TEMP/t.sh\"\ncat >> src/history.js <<'E'\n\n/** Lets the next typed character start a new step. */\nexport function endTyping(doc) {\n  return doc.history?.typing ? { ...doc, history: { ...doc.history, typing: false } } : doc;\n}\nE\ncat > \"$TEMP/p.mjs\" <<'E'\nimport fs from 'node:fs';\nlet s=fs.readF"
+ },
+ {
+  "at": 237797,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/fuzz.mjs\" <<'E'\nimport assert from 'node:assert/strict';\nimport { pathToFileURL } from 'node:url';\nconst m = await import(pathToFileURL(process.argv[2]+'/src/index.js'));\nconst r=n=>Math.floor(Math.random()*n);\nconst v=d=>({text:d.text,marks:d.marks});\nlet n=0;\nfor(let k=0;k<20000;k++){"
+ }
+]

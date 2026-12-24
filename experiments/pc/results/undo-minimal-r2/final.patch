@@ -1,0 +1,189 @@
+diff --git a/README.md b/README.md
+index ca208d2..8444964 100644
+--- a/README.md
++++ b/README.md
+@@ -6,3 +6,4 @@ The document model of a text editor. A document is plain data; every edit goes t
+ - `selection` is `{ start, end }` with `start <= end`; both always lie inside the text.
+ - `marks` are ranges with a name, such as search hits and comments: `{ name, start, end }`. They move with the text around them. Text typed at the start of a mark goes before it, text typed at its end goes after it. A mark whose text is deleted completely disappears.
+ - `revision` goes up by one with every change of the text and never goes down. The autosave uses it to see whether there is something new.
++- `undo(doc)` and `redo(doc)` take back the last step and do it again. One command is one step; single characters typed in a row form one step per word. The last 100 steps are kept in the document (`undo`, `redo`, `typing`) and are saved with it.
+diff --git a/src/commands.js b/src/commands.js
+index a48d0f9..d27f697 100644
+--- a/src/commands.js
++++ b/src/commands.js
+@@ -1,9 +1,16 @@
+-import { apply } from './document.js';
++import { apply, record } from './document.js';
+ 
+-/** Types text over the selection. */
++/** Types text over the selection. Single characters typed in a row form one undo step per word. */
+ export function type(doc, text) {
+   const { start, end } = doc.selection;
+-  return apply(doc, { start, end, insert: text });
++  const next = apply(doc, { start, end, insert: text });
++  if ([...text].length !== 1) return next;
++  const typing = !/[ \r\n]/.test(text);
++  if (!doc.typing) return { ...next, typing };
++  const step = doc.undo.at(-1);
++  const [edit] = step.edits;
++  const grown = { ...step, edits: [{ ...edit, inserted: edit.inserted + text }], after: next.selection };
++  return { ...next, typing, undo: [...doc.undo.slice(0, -1), grown] };
+ }
+ 
+ export function backspace(doc) {
+@@ -16,11 +23,44 @@ export function backspace(doc) {
+ /** Replaces every occurrence of a word. */
+ export function replaceAll(doc, from, to) {
+   if (!from) return doc;
++  const edits = [];
+   let next = doc;
+   let at = next.text.indexOf(from);
+   while (at !== -1) {
+     next = apply(next, { start: at, end: at + from.length, insert: to });
++    edits.push({ start: at, removed: from, inserted: to });
+     at = next.text.indexOf(from, at + to.length);
+   }
+-  return next;
++  return edits.length ? record(doc, next, edits) : doc;
++}
++
++export function undo(doc) {
++  const step = doc.undo?.at(-1);
++  if (!step) return doc;
++  const edits = step.edits
++    .map(({ start, removed, inserted }) => ({ start, end: start + inserted.length, insert: removed }))
++    .reverse();
++  return travel(doc, step, edits, step.before, 'undo', 'redo');
++}
++
++export function redo(doc) {
++  const step = doc.redo?.at(-1);
++  if (!step) return doc;
++  const edits = step.edits
++    .map(({ start, removed, inserted }) => ({ start, end: start + removed.length, insert: inserted }));
++  return travel(doc, step, edits, step.after, 'redo', 'undo');
++}
++
++/** Moves the last step from one stack to the other. Only marks added since the step move with the edits. */
++function travel(doc, step, edits, selection, from, to) {
++  const moved = edits.reduce(apply, { ...doc, marks: doc.marks.slice(step.known) });
++  const marks = [...step.marks, ...moved.marks];
++  return {
++    ...moved,
++    selection,
++    marks,
++    revision: doc.revision + 1,
++    [from]: doc[from].slice(0, -1),
++    [to]: [...doc[to], { ...step, marks: doc.marks, known: marks.length }],
++  };
+ }
+diff --git a/src/document.js b/src/document.js
+index 99c27be..d423c4f 100644
+--- a/src/document.js
++++ b/src/document.js
+@@ -1,5 +1,7 @@
++const MAX_STEPS = 100;
++
+ export function createDocument(text = '') {
+-  return { text, selection: { start: text.length, end: text.length }, marks: [], revision: 0 };
++  return { text, selection: { start: text.length, end: text.length }, marks: [], revision: 0, undo: [], redo: [], typing: false };
+ }
+ 
+ /** Replaces the text between two offsets. The cursor goes to the end of the new text. */
+@@ -9,13 +11,30 @@ export function apply(doc, { start, end, insert }) {
+   if (removed === 0 && insert === '') return doc;
+   const shift = insert.length - removed;
+   const cursor = start + insert.length;
+-  return {
++  const next = {
+     ...doc,
+     text: doc.text.slice(0, start) + insert + doc.text.slice(end),
+     selection: { start: cursor, end: cursor },
+     marks: doc.marks.map((m) => moveMark(m, start, end, shift)).filter(Boolean),
+     revision: doc.revision + 1,
+   };
++  return record(doc, next, [{ start, removed: doc.text.slice(start, end), inserted: insert }]);
++}
++
++/**
++ * Makes everything between two documents one undo step.
++ * `marks` are the marks to bring back. The first `known` marks of the document are the ones they
++ * replace; marks behind those were added after the step.
++ */
++export function record(before, after, edits) {
++  const step = {
++    edits,
++    before: before.selection,
++    after: after.selection,
++    marks: before.marks,
++    known: after.marks.length,
++  };
++  return { ...after, undo: [...(before.undo ?? []), step].slice(-MAX_STEPS), redo: [], typing: false };
+ }
+ 
+ function moveMark(mark, start, end, shift) {
+@@ -31,9 +50,11 @@ export function select(doc, start, end = start) {
+   const clamp = (n) => Math.max(0, Math.min(n, doc.text.length));
+   const a = clamp(start);
+   const b = clamp(end);
+-  return { ...doc, selection: { start: Math.min(a, b), end: Math.max(a, b) } };
++  const selection = { start: Math.min(a, b), end: Math.max(a, b) };
++  const moved = selection.start !== doc.selection.start || selection.end !== doc.selection.end;
++  return { ...doc, selection, typing: !moved && doc.typing };
+ }
+ 
+ export function addMark(doc, mark) {
+-  return { ...doc, marks: [...doc.marks, mark] };
++  return { ...doc, marks: [...doc.marks, mark], typing: false };
+ }
+diff --git a/src/index.js b/src/index.js
+index 30ecc57..9dab589 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1,2 +1,2 @@
+ export { createDocument, apply, select, addMark } from './document.js';
+-export { type, backspace, replaceAll } from './commands.js';
++export { type, backspace, replaceAll, undo, redo } from './commands.js';
+diff --git a/test/document.test.js b/test/document.test.js
+index d613284..22378f8 100644
+--- a/test/document.test.js
++++ b/test/document.test.js
+@@ -1,9 +1,37 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { createDocument, addMark, select, type } from '../src/index.js';
++import { createDocument, addMark, select, type, replaceAll, undo, redo } from '../src/index.js';
+ 
+ test('a mark moves with the text before it', () => {
+   let doc = addMark(createDocument('hello world'), { name: 'hit', start: 6, end: 11 });
+   doc = type(select(doc, 0), 'Oh, ');
+   assert.deepEqual(doc.marks, [{ name: 'hit', start: 10, end: 15 }]);
+ });
++
++test('undo and redo restore text, selection and marks of a saved document', () => {
++  let before = addMark(createDocument('a cat, a cat'), { name: 'hit', start: 2, end: 5 });
++  before = select(addMark(before, { name: 'comment', start: 3, end: 12 }), 2, 5);
++  const after = replaceAll(before, 'cat', 'tiger');
++  const undone = undo(JSON.parse(JSON.stringify(after)));
++  const redone = redo(undone);
++  const state = ({ text, selection, marks }) => ({ text, selection, marks });
++  assert.deepEqual(state(undone), state(before));
++  assert.deepEqual(state(redone), state(after));
++  assert.ok(undone.revision > after.revision && redone.revision > undone.revision);
++});
++
++test('a mark added after a step survives undo and redo next to a mark the step removed', () => {
++  let doc = addMark(createDocument('world b'), { name: 'old', start: 0, end: 5 });
++  doc = type(select(doc, 0, 5), 'abc');
++  doc = undo(addMark(doc, { name: 'new', start: 4, end: 5 }));
++  assert.deepEqual(doc.marks, [{ name: 'old', start: 0, end: 5 }, { name: 'new', start: 6, end: 7 }]);
++  assert.deepEqual(redo(doc).marks, [{ name: 'new', start: 4, end: 5 }]);
++});
++
++test('typing is undone word by word, and separately after the cursor moved', () => {
++  const typed = [...'ab c'].reduce(type, createDocument());
++  assert.equal(undo(typed).text, 'ab ');
++  assert.equal(undo(undo(typed)).text, '');
++  const moved = type(select(select(typed, 0), 4), 'd');
++  assert.equal(undo(moved).text, 'ab c');
++});

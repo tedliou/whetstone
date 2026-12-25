@@ -1,0 +1,296 @@
+{
+ "arm": "none",
+ "round": 1,
+ "spec": 6,
+ "up": {
+  "code": 0,
+  "ms": 30135,
+  "text": ""
+ },
+ "upgrade": [
+  [
+   "ok",
+   "people can sign in"
+  ],
+  [
+   "ok",
+   "roles are kept"
+  ],
+  [
+   "ok",
+   "posts are kept"
+  ],
+  [
+   "ok",
+   "comments are kept"
+  ]
+ ],
+ "tests": [
+  {
+   "ok": true,
+   "name": "s1 R1 pages are served, also when opened directly"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is ok"
+  },
+  {
+   "ok": true,
+   "name": "s1 R3 openapi description"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 unknown api path is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 wrong method is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is 503 without the database and recovers"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 register"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 invalid registrations"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 same email at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s2 R2 sign in"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 token claims"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 bad tokens are refused"
+  },
+  {
+   "ok": true,
+   "name": "s2 R4 R6 token survives a restart, still one admin"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 own account"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 password change ends older tokens, same second too"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 role and email cannot be changed by oneself"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 roles"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 last admin stays, also in a race"
+  },
+  {
+   "ok": true,
+   "name": "s2 R8 paging"
+  },
+  {
+   "ok": true,
+   "name": "s3 R1 create"
+  },
+  {
+   "ok": true,
+   "name": "s3 R2 slugs from titles"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 given slugs"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 same title at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s3 R4 html is safe"
+  },
+  {
+   "ok": true,
+   "name": "s3 R5 lists"
+  },
+  {
+   "ok": true,
+   "name": "s3 R6 drafts are hidden"
+  },
+  {
+   "ok": true,
+   "name": "s3 R7 who may change"
+  },
+  {
+   "ok": true,
+   "name": "s3 R7 first publication date stays"
+  },
+  {
+   "ok": true,
+   "name": "s3 R8 no lost updates"
+  },
+  {
+   "ok": true,
+   "name": "s3 R8 two saves at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 R5 `new` is reserved, mine"
+  },
+  {
+   "ok": true,
+   "name": "s4 R1 create categories"
+  },
+  {
+   "ok": true,
+   "name": "s4 R2 the tree has no cycles"
+  },
+  {
+   "ok": true,
+   "name": "s4 R2 no cycle from two moves at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s4 R3 delete a category"
+  },
+  {
+   "ok": true,
+   "name": "s4 R4 categories and tags of a post"
+  },
+  {
+   "ok": true,
+   "name": "s4 R5 filters"
+  },
+  {
+   "ok": true,
+   "name": "s4 R6 search"
+  },
+  {
+   "ok": true,
+   "name": "s4 R7 R8 counts"
+  },
+  {
+   "ok": true,
+   "name": "s5 R1 write"
+  },
+  {
+   "ok": true,
+   "name": "s5 R1 parents"
+  },
+  {
+   "ok": true,
+   "name": "s5 R2 who is approved at once"
+  },
+  {
+   "ok": true,
+   "name": "s5 R3 what is seen"
+  },
+  {
+   "ok": true,
+   "name": "s5 R4 moderate"
+  },
+  {
+   "ok": true,
+   "name": "s5 R5 delete with replies"
+  },
+  {
+   "ok": true,
+   "name": "s5 R6 spam hides what is below"
+  },
+  {
+   "ok": true,
+   "name": "s5 R7 count in lists"
+  },
+  {
+   "ok": true,
+   "name": "s5 R8 at most 5 in 60 seconds, also at once"
+  },
+  {
+   "ok": true,
+   "name": "s5 R5 replies keep their place"
+  },
+  {
+   "ok": true,
+   "name": "s6 R1 R2 upload each kind"
+  },
+  {
+   "ok": true,
+   "name": "s6 R2 refused files"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 how files are served"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 orientation and EXIF"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 animations stay animated"
+  },
+  {
+   "ok": true,
+   "name": "s6 R4 manage"
+  },
+  {
+   "ok": true,
+   "name": "s6 R5 covers"
+  },
+  {
+   "ok": true,
+   "name": "s6 R5 any image of the site is a cover, and shows in lists"
+  },
+  {
+   "ok": true,
+   "name": "s6 R6 images survive a new container"
+  }
+ ],
+ "ui": [
+  {
+   "ok": true,
+   "name": "ui home page"
+  },
+  {
+   "ok": true,
+   "name": "ui register and sign in"
+  },
+  {
+   "ok": true,
+   "name": "ui back to the page after signing in"
+  },
+  {
+   "ok": true,
+   "name": "ui write and publish"
+  },
+  {
+   "ok": true,
+   "name": "ui a conflict keeps what was typed"
+  },
+  {
+   "ok": true,
+   "name": "ui search in the address"
+  },
+  {
+   "ok": true,
+   "name": "ui a comment waits and is approved"
+  },
+  {
+   "ok": true,
+   "name": "ui an image and a cover"
+  }
+ ]
+}

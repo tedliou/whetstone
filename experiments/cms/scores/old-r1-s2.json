@@ -1,0 +1,89 @@
+{
+ "arm": "old",
+ "round": 1,
+ "spec": 2,
+ "up": {
+  "code": 0,
+  "ms": 24857,
+  "text": ""
+ },
+ "upgrade": null,
+ "tests": [
+  {
+   "ok": true,
+   "name": "s1 R1 pages are served, also when opened directly"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is ok"
+  },
+  {
+   "ok": true,
+   "name": "s1 R3 openapi description"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 unknown api path is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 wrong method is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is 503 without the database and recovers"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 register"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 invalid registrations"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 same email at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s2 R2 sign in"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 token claims"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 bad tokens are refused"
+  },
+  {
+   "ok": true,
+   "name": "s2 R4 R6 token survives a restart, still one admin"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 own account"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 password change ends older tokens, same second too"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 role and email cannot be changed by oneself"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 roles"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 last admin stays, also in a race"
+  },
+  {
+   "ok": true,
+   "name": "s2 R8 paging"
+  }
+ ]
+}

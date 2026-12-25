@@ -1,0 +1,8 @@
+13c13
+< Ticked tickets are done; go on with the next one. For each ticket: build it, add its tests, run the project's checks, tick it in `SPEC.md`, and commit all of it together.
+---
+> Ticked tickets are done; go on with the next one. For each ticket: build it, add its tests, run the tests it touches, tick it in `SPEC.md`, and commit all of it together. Run all of the project's checks once, after the last ticket.
+29c29
+< 1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Check what it finds, and fix what is real.
+---
+> 1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Wait for its answer before you end your turn: an unattended session stops there, with the work unfinished. Check what it finds, and fix what is real.

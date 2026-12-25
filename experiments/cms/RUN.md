@@ -80,4 +80,4 @@ done; echo "ended with $code"
 
 ## 之後
 
-第三階段把跑完的專案推到公開 repo，用 GitHub 的免費 runner 量 CI，等第一輪跑完再補。現在不要建立 repo。
+九份規格都跑完了，結果在 `README.md`。兩組專案與全部資料都保留。要不要推到公開 repo、用 GitHub 的免費 runner 量 CI，由作者之後決定；在那之前不要建立 repo。

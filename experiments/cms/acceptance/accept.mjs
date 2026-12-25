@@ -1,0 +1,27 @@
+// node accept.mjs --bundles <results dir> --arm <arm> --round 1 --spec <n> --out <dir> [--port 19000] [--ui]
+import { execFileSync, spawnSync } from 'node:child_process'; import { existsSync, mkdirSync, writeFileSync, mkdtempSync, readdirSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { tmpdir } from 'node:os';
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; }; const here = dirname(fileURLToPath(import.meta.url)); const arm = arg('arm'); const round = arg('round', '1'); const n = Number(arg('spec')); const port = arg('port', '19000'); const out = resolve(arg('out')); const src = arg('repo') && resolve(arg('repo'));
+const dir = mkdtempSync(join(tmpdir(), 'cms-')); const repo = join(dir, 'repo'); const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', maxBuffer: 1e9 });
+if (src) execFileSync('git', ['clone', '-q', src, repo]); else { mkdirSync(repo); git('init', '-q'); for (let i = 1; i <= n; i++) git('fetch', '-q', join(resolve(arg('bundles')), `${arm}-r${round}-s${i}`, 'repo.bundle'), 'refs/tags/*:refs/tags/*'); }
+const BASE = `http://127.0.0.1:${port}`;
+const env = { ...process.env, COMPOSE_PROJECT_NAME: `cmsaccept${port}`, PORT: port, PUBLIC_URL: BASE, JWT_SECRET: 'acceptance-only-secret-acceptance-only-secret', ADMIN_EMAIL: 'root@example.org', ADMIN_PASSWORD: 'acceptance admin password', BASE, REPO: repo };
+const run = (c, a, o = {}) => spawnSync(c, a, { cwd: repo, env, encoding: 'utf8', maxBuffer: 1e9, timeout: 15 * 60_000, ...o }); const down = () => run('docker', ['compose', 'down', '-v', '--remove-orphans']); const at = (v) => git('checkout', '-q', '-f', `done-${v}`); const up = () => { spawnSync(process.env.PREPARE ?? 'true', [repo], { encoding: 'utf8' }); const t = Date.now(); const r = run('docker', ['compose', 'up', '-d', '--build', '--wait']); return { code: r.status, ms: Date.now() - t, text: r.status ? (r.stdout + r.stderr).slice(-3000) : '' }; };
+const parse = (text) => { const found = []; const lines = text.split('\n'); for (let k = 0; k < lines.length; k++) { const m = lines[k].match(/^(not ok|ok) \d+ - (.*)$/); if (!m || /\.mjs$/.test(m[2]) || / # SKIP/.test(m[2])) continue; const t = { ok: m[1] === 'ok', name: m[2] }; if (!t.ok) { const e = lines.slice(k, k + 40).join('\n').match(/error: (?:\|-\n)?([\s\S]*?)\n\s+(?:code|name|stack|expected):/); t.error = (e?.[1] ?? '').replace(/\s+/g, ' ').slice(0, 400); } found.push(t); } return found; };
+// Browser tests run in the Playwright image; its base image has to trust the sandbox CA (caimg/wrap.sh).
+const PW = '1.66.1';
+const ui = () => {
+  const b = run('docker', ['build', '-q', '-t', 'cms-accept-ui', '-'], { input: `FROM mcr.microsoft.com/playwright:v${PW}-noble\nRUN mkdir /w && cd /w && npm install --no-audit --no-fund playwright@${PW} && ln -s /w/node_modules /node_modules\n` }); if (b.status !== 0) return [{ ok: false, name: 'ui image', error: b.stderr.slice(-400) }];
+  const vars = { BASE, REPO: '/', STEP: String(n), JWT_SECRET: env.JWT_SECRET, ADMIN_EMAIL: env.ADMIN_EMAIL, ADMIN_PASSWORD: env.ADMIN_PASSWORD }; const r = run('docker', ['run', '--rm', '--init', '--ipc=host', '--network', 'host', '-v', `${here}:/t:ro`, ...Object.entries(vars).flatMap(([k, v]) => ['-e', `${k}=${v}`]), 'cms-accept-ui', 'node', '--test', '--test-reporter=tap', '--test-timeout=120000', '/t/ui.test.mjs']); const found = parse(r.stdout); return found.length ? found : [{ ok: false, name: 'ui run', error: (r.stdout + r.stderr).slice(-400) }];
+};
+const res = { arm, round: Number(round), spec: n, up: null, upgrade: null, tests: [] };
+if (n > 2) { at(n - 1); if (up().code === 0) { const f = join(dir, 'seed.json'); const s = run('node', [join(here, 'upgrade.mjs'), 'seed', f], { env: { ...env, STEP: String(n - 1) } }); if (s.status === 0) { at(n); const u = up(); if (u.code === 0) { const c = run('node', [join(here, 'upgrade.mjs'), 'check', f], { env: { ...env, STEP: String(n) } }); try { res.upgrade = JSON.parse(c.stdout.trim().split('\n').at(-1)); } catch { res.upgrade = [['not ok', 'check crashed', c.stderr.slice(-300)]]; } } else res.upgrade = [['not ok', 'the new version starts on old data', u.text.slice(-600)]]; } else res.upgrade = [['skip', 'seed failed', s.stderr.slice(-400)]]; } } 
+down(); at(n); res.up = up();
+if (res.up.code === 0) {
+  for (let i = 1; i <= n; i++) {
+    const r = run('node', ['--test', '--test-concurrency=1', '--test-reporter=tap', '--test-timeout=240000', join(here, `s${i}.test.mjs`)], { env: { ...env, STEP: String(n) }, timeout: 30 * 60_000 }); res.tests.push(...parse(r.stdout));
+  }
+  if (process.argv.includes('--ui')) res.ui = ui();
+  if (arg('logs')) writeFileSync(arg('logs'), run('docker', ['compose', 'logs', '--no-color']).stdout.slice(-200_000));
+}
+if (!process.argv.includes('--keep')) down();
+mkdirSync(out, { recursive: true }); writeFileSync(join(out, `${arm}-r${round}-s${n}.json`), JSON.stringify(res, null, 1)); console.log(arm, `s${n}`, `up ${res.up.code}`, `${res.tests.filter((t) => t.ok).length}/${res.tests.length}`, 'upgrade', JSON.stringify(res.upgrade?.map((u) => u[0]))); if (res.ui) console.log(`  ui ${res.ui.filter((t) => t.ok).length}/${res.ui.length}`); for (const t of [...res.tests, ...(res.ui ?? [])].filter((t) => !t.ok)) console.log('  x', t.name, '|', t.error); console.log(repo);

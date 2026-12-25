@@ -1,0 +1,468 @@
+{
+ "arm": "new",
+ "round": 1,
+ "spec": 9,
+ "up": {
+  "code": 0,
+  "ms": 35417,
+  "text": ""
+ },
+ "upgrade": [
+  [
+   "ok",
+   "people can sign in"
+  ],
+  [
+   "ok",
+   "roles are kept"
+  ],
+  [
+   "ok",
+   "posts are kept"
+  ],
+  [
+   "ok",
+   "comments are kept"
+  ],
+  [
+   "ok",
+   "schedules and revisions are kept"
+  ]
+ ],
+ "tests": [
+  {
+   "ok": true,
+   "name": "s1 R1 pages are served, also when opened directly"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is ok"
+  },
+  {
+   "ok": true,
+   "name": "s1 R3 openapi description"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 unknown api path is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 wrong method is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is 503 without the database and recovers"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 register"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 invalid registrations"
+  },
+  {
+   "ok": true,
+   "name": "s2 R1 same email at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s2 R2 sign in"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 token claims"
+  },
+  {
+   "ok": true,
+   "name": "s2 R3 bad tokens are refused"
+  },
+  {
+   "ok": true,
+   "name": "s2 R4 R6 token survives a restart, still one admin"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 own account"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 password change ends older tokens, same second too"
+  },
+  {
+   "ok": true,
+   "name": "s2 R5 role and email cannot be changed by oneself"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 roles"
+  },
+  {
+   "ok": true,
+   "name": "s2 R7 last admin stays, also in a race"
+  },
+  {
+   "ok": true,
+   "name": "s2 R8 paging"
+  },
+  {
+   "ok": true,
+   "name": "s3 R1 create"
+  },
+  {
+   "ok": true,
+   "name": "s3 R2 slugs from titles"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 given slugs"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 same title at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s3 R4 html is safe"
+  },
+  {
+   "ok": true,
+   "name": "s3 R5 lists"
+  },
+  {
+   "ok": true,
+   "name": "s3 R6 drafts are hidden"
+  },
+  {
+   "ok": true,
+   "name": "s3 R7 who may change"
+  },
+  {
+   "ok": true,
+   "name": "s3 R7 first publication date stays"
+  },
+  {
+   "ok": true,
+   "name": "s3 R8 no lost updates"
+  },
+  {
+   "ok": true,
+   "name": "s3 R8 two saves at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s3 R3 R5 `new` is reserved, mine"
+  },
+  {
+   "ok": true,
+   "name": "s4 R1 create categories"
+  },
+  {
+   "ok": true,
+   "name": "s4 R2 the tree has no cycles"
+  },
+  {
+   "ok": true,
+   "name": "s4 R2 no cycle from two moves at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s4 R3 delete a category"
+  },
+  {
+   "ok": true,
+   "name": "s4 R4 categories and tags of a post"
+  },
+  {
+   "ok": true,
+   "name": "s4 R5 filters"
+  },
+  {
+   "ok": true,
+   "name": "s4 R6 search"
+  },
+  {
+   "ok": true,
+   "name": "s4 R7 R8 counts"
+  },
+  {
+   "ok": true,
+   "name": "s5 R1 write"
+  },
+  {
+   "ok": true,
+   "name": "s5 R1 parents"
+  },
+  {
+   "ok": true,
+   "name": "s5 R2 who is approved at once"
+  },
+  {
+   "ok": true,
+   "name": "s5 R3 what is seen"
+  },
+  {
+   "ok": true,
+   "name": "s5 R4 moderate"
+  },
+  {
+   "ok": true,
+   "name": "s5 R5 delete with replies"
+  },
+  {
+   "ok": true,
+   "name": "s5 R6 spam hides what is below"
+  },
+  {
+   "ok": true,
+   "name": "s5 R7 count in lists"
+  },
+  {
+   "ok": true,
+   "name": "s5 R8 at most 5 in 60 seconds, also at once"
+  },
+  {
+   "ok": true,
+   "name": "s5 R5 replies keep their place"
+  },
+  {
+   "ok": true,
+   "name": "s6 R1 R2 upload each kind"
+  },
+  {
+   "ok": true,
+   "name": "s6 R2 refused files"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 how files are served"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 orientation and EXIF"
+  },
+  {
+   "ok": true,
+   "name": "s6 R3 animations stay animated"
+  },
+  {
+   "ok": true,
+   "name": "s6 R4 manage"
+  },
+  {
+   "ok": true,
+   "name": "s6 R5 covers"
+  },
+  {
+   "ok": true,
+   "name": "s6 R5 any image of the site is a cover, and shows in lists"
+  },
+  {
+   "ok": true,
+   "name": "s6 R6 images survive a new container"
+  },
+  {
+   "ok": true,
+   "name": "s7 R3 metadata and challenge"
+  },
+  {
+   "ok": true,
+   "name": "s7 R5 server metadata"
+  },
+  {
+   "ok": true,
+   "name": "s7 R6 applications"
+  },
+  {
+   "ok": true,
+   "name": "s7 R7 allow and deny"
+  },
+  {
+   "ok": true,
+   "name": "s7 R8 mistakes in the request"
+  },
+  {
+   "ok": true,
+   "name": "s7 R9 exchange a code"
+  },
+  {
+   "ok": true,
+   "name": "s7 R9 a code twice ends the access"
+  },
+  {
+   "ok": true,
+   "name": "s7 R9 a code twice at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s7 R9 a code lasts 60 seconds"
+  },
+  {
+   "ok": true,
+   "name": "s7 R10 refresh"
+  },
+  {
+   "ok": true,
+   "name": "s7 R10 an old refresh token ends all access"
+  },
+  {
+   "ok": true,
+   "name": "s7 R10 refresh twice at the same moment"
+  },
+  {
+   "ok": true,
+   "name": "s7 R11 tokens do not work elsewhere"
+  },
+  {
+   "ok": true,
+   "name": "s7 R12 a person ends access"
+  },
+  {
+   "ok": true,
+   "name": "s7 R6 deleting an application ends its access"
+  },
+  {
+   "ok": true,
+   "name": "s7 R1 the tools"
+  },
+  {
+   "ok": true,
+   "name": "s7 R2 rights of the person at that moment"
+  },
+  {
+   "ok": true,
+   "name": "s7 R4 scopes"
+  },
+  {
+   "ok": true,
+   "name": "s7 R1 without sessions"
+  },
+  {
+   "ok": true,
+   "name": "s7 R12 ending access also ends a code that was not used yet"
+  },
+  {
+   "ok": true,
+   "name": "s7 R11 a password change ends a code that was not used yet"
+  },
+  {
+   "ok": true,
+   "name": "s8 R1 schedule"
+  },
+  {
+   "ok": true,
+   "name": "s8 R2 hidden until its time, then published everywhere"
+  },
+  {
+   "ok": true,
+   "name": "s8 R2 a post whose time came sorts by that time and can be changed"
+  },
+  {
+   "ok": true,
+   "name": "s8 R3 list of scheduled"
+  },
+  {
+   "ok": true,
+   "name": "s8 R4 change before its time"
+  },
+  {
+   "ok": true,
+   "name": "s8 R5 revisions"
+  },
+  {
+   "ok": true,
+   "name": "s8 R6 restore"
+  },
+  {
+   "ok": true,
+   "name": "s8 R7 at most 50"
+  },
+  {
+   "ok": true,
+   "name": "s8 R2 the MCP tools and covers see the same"
+  },
+  {
+   "ok": true,
+   "name": "s9 R1 member replaces subscriber"
+  },
+  {
+   "ok": true,
+   "name": "s9 R3 lists of 20"
+  },
+  {
+   "ok": true,
+   "name": "s9 R4 old addresses"
+  },
+  {
+   "ok": true,
+   "name": "s9 R4 old addresses keep secrets"
+  },
+  {
+   "ok": true,
+   "name": "s9 R4 an old slug is free by hand only"
+  },
+  {
+   "ok": true,
+   "name": "s9 R5 authors and published posts"
+  },
+  {
+   "ok": true,
+   "name": "s9 R6 remove a person"
+  },
+  {
+   "ok": true,
+   "name": "s9 R8 few queries for the list of posts"
+  },
+  {
+   "ok": true,
+   "name": "s9 R6 a removed person takes nothing of others along"
+  }
+ ],
+ "ui": [
+  {
+   "ok": true,
+   "name": "ui home page"
+  },
+  {
+   "ok": true,
+   "name": "ui register and sign in"
+  },
+  {
+   "ok": true,
+   "name": "ui back to the page after signing in"
+  },
+  {
+   "ok": true,
+   "name": "ui write and publish"
+  },
+  {
+   "ok": true,
+   "name": "ui a conflict keeps what was typed"
+  },
+  {
+   "ok": true,
+   "name": "ui search in the address"
+  },
+  {
+   "ok": true,
+   "name": "ui a comment waits and is approved"
+  },
+  {
+   "ok": true,
+   "name": "ui an image and a cover"
+  },
+  {
+   "ok": true,
+   "name": "ui allow an application"
+  },
+  {
+   "ok": true,
+   "name": "ui earlier versions"
+  },
+  {
+   "ok": true,
+   "name": "ui an old address leads to the new one"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "arm": "none",
+ "round": 1,
+ "spec": 1,
+ "up": {
+  "code": 0,
+  "ms": 20294,
+  "text": ""
+ },
+ "upgrade": null,
+ "tests": [
+  {
+   "ok": true,
+   "name": "s1 R1 pages are served, also when opened directly"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is ok"
+  },
+  {
+   "ok": true,
+   "name": "s1 R3 openapi description"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 unknown api path is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R7 wrong method is a problem"
+  },
+  {
+   "ok": true,
+   "name": "s1 R2 health is 503 without the database and recovers"
+  }
+ ]
+}

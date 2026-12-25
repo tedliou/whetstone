@@ -1,0 +1,34 @@
+{
+ "id": "A2-18",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 336196,
+  "failed": [
+   "the list at /category/css?page=2 links to the post and to the pages next to it 1035ms",
+   "src/App.test.ts > the list at /category/css?page=2 links to the post and to the pages next to it"
+  ],
+  "tail": " list shows the thumbnail of a cover, and the page of the post the image 127ms\n   ✓ a visitor signs in and answers an application with Allow 114ms\n   ✓ a visitor signs in and answers an application with Deny 108ms\n   ✓ a person removes the access of an application 113ms\n   ✓ a post is scheduled in the time zone of the reader 212ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 78ms\n   ✓ an earlier version is restored, and the next save starts from it 218ms\n   ✓ the earlier versions are read page by page 168ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 162ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 156ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > the list at /category/css?page=2 links to the post and to the pages next to it\nAssertionError: expected null to be truthy\n\n- Expected:\ntrue\n\n+ Received:\nnull\n\n ❯ src/App.test.ts:232:49\n    230|   }\n    231|   await open(path)\n    232|   await vi.waitFor(() => expect(find('main a')).toBeTruthy())\n       |                                                 ^\n    233|   expect([...page.querySelectorAll('main a')].map((link) => link.getAt…\n    234|     `/posts/${encodeURIComponent(post.slug)}`,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  20:10:21\n   Duration  8.69s (tests 70%, transform 20%, environment 8%, import 2%, worker 1%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 0,
+   "ms": 80102,
+   "failed": [],
+   "tail": ""
+  },
+  "2": {
+   "code": 0,
+   "ms": 71663,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 0,
+   "ms": 72864,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

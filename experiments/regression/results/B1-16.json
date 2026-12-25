@@ -1,0 +1,12 @@
+{
+ "id": "B1-16",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 0,
+  "ms": 341429,
+  "failed": [],
+  "tail": ""
+ },
+ "suites": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "B1-10",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 283198,
+  "failed": [
+   "tests/test_revisions.py::test_versions_are_kept",
+   "tests/test_revisions.py::test_restore",
+   "backend: tests"
+  ],
+  "tail": "ins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.77s ==============================\n\n=== stack: survives a database outage\n Container gl3-check-db-1 Stopping \n Container gl3-check-db-1 Stopped \n Container gl3-check-backend-check-run-757f41327edb Creating \n Container gl3-check-backend-check-run-757f41327edb Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.32s ===============================\n Container gl3-check-db-1 Starting \n Container gl3-check-db-1 Started \n Container gl3-check-db-1 Waiting \n Container gl3-check-db-1 Healthy \n Container gl3-check-backend-check-run-afe8e8b02800 Creating \n Container gl3-check-backend-check-run-afe8e8b02800 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.15s ==============================\n\n1 failed:\n  - backend: tests\n"
+ },
+ "suites": {}
+}

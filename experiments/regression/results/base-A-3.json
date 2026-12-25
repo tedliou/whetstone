@@ -1,0 +1,34 @@
+{
+ "id": "base-A-3",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 0,
+  "ms": 386322,
+  "failed": [],
+  "tail": ""
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 89345,
+   "failed": [
+    "1.R2 the health check",
+    "the site"
+   ],
+   "tail": "    not ok 2 - 1.R2 the health check\n      error: |-\n      expected: 200\n      actual: 503\nnot ok 1 - the site\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 0,
+   "ms": 68496,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 0,
+   "ms": 66942,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

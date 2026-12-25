@@ -1,0 +1,54 @@
+{
+ "id": "A2-12",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 323673,
+  "failed": [
+   "tests/test_media.py::test_who_may_change_and_delete[None-True]",
+   "tests/test_media.py::test_who_may_change_and_delete[editor-True]",
+   "tests/test_media.py::test_who_may_change_and_delete[admin-True]"
+  ],
+  "tail": "ode, changed.json()) == (200, {**media, \"alt\": \"New\"})\n>           assert (deleted.status_code, left) == (204, [404, 404])\nE           assert (204, [200, 200]) == (204, [404, 404])\nE             \nE             At index 1 diff: [200, 200] != [404, 404]\nE             Use -v to get more diff\n\ntests/test_media.py:270: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_media.py::test_who_may_change_and_delete[None-True] - asser...\nFAILED tests/test_media.py::test_who_may_change_and_delete[editor-True] - ass...\nFAILED tests/test_media.py::test_who_may_change_and_delete[admin-True] - asse...\n============ 3 failed, 448 passed, 2 warnings in 275.72s (0:04:35) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 107114,
+   "failed": [
+    "5.R4 9.R5 moderators see and set the status",
+    "comments",
+    "6.R4 who lists, changes, and deletes images",
+    "images",
+    "1.R4 9.R7 the home page has the name of the site and its state",
+    "3.R9 4.R9 6.R7 a reader searches, turns pages, and opens a post",
+    "4.R9 categories and tags lead to their posts",
+    "4.R9 an editor makes a category",
+    "9.R4 the page of an old address goes on to the new one",
+    "3.R9 4.R9 6.R7 an author writes and publishes a post",
+    "3.R9 \"Save draft\" unpublishes, and the editor says when someone else saved first",
+    "pages"
+   ],
+   "tail": "    not ok 4 - 5.R4 9.R5 moderators see and set the status\n      error: |-\n      expected: 201\n      actual: 503\nnot ok 7 - comments\n  error: '1 subtest failed'\n    not ok 5 - 6.R4 who lists, changes, and deletes images\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 10 - images\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 73806,
+   "failed": [
+    "6-R4 managing images",
+    "images"
+   ],
+   "tail": "    not ok 4 - 6-R4 managing images\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 5 - images\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 73956,
+   "failed": [
+    "6-R4 the list, changing, and deleting",
+    "spec 6: images"
+   ],
+   "tail": "    not ok 4 - 6-R4 the list, changing, and deleting\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 5 - spec 6: images\n  error: '1 subtest failed'"
+  }
+ }
+}

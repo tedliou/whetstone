@@ -1,0 +1,37 @@
+{
+ "id": "A2-17",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 324532,
+  "failed": [
+   "a visitor reads the comments below what they answer, page by page 1064ms",
+   "src/App.test.ts > a visitor reads the comments below what they answer, page by page"
+  ],
+  "tail": "gns in and answers an application with Allow 111ms\n   ✓ a visitor signs in and answers an application with Deny 109ms\n   ✓ a person removes the access of an application 106ms\n   ✓ a post is scheduled in the time zone of the reader 217ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 63ms\n   ✓ an earlier version is restored, and the next save starts from it 213ms\n   ✓ the earlier versions are read page by page 163ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 161ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 158ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > a visitor reads the comments below what they answer, page by page\nAssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n ❯ src/App.test.ts:412:61\n    410|   expect(find('#comment')).toBeNull()\n    411|   button('More comments').click()\n    412|   await vi.waitFor(() => expect(find('li li')?.textContent).toContain(…\n       |                                                             ^\n    413|   expect(button('More comments')).toBeUndefined()\n    414| })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  20:09:09\n   Duration  8.21s (tests 70%, transform 22%, environment 6%, import 2%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 97517,
+   "failed": [
+    "5.R8 at most five comments in a minute",
+    "time"
+   ],
+   "tail": "    not ok 2 - 5.R8 at most five comments in a minute\n      error: |-\n      expected: 429\n      actual: 503\nnot ok 15 - time\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 0,
+   "ms": 72406,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 0,
+   "ms": 71895,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

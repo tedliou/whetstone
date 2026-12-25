@@ -1,0 +1,77 @@
+{
+ "acceptance": {
+  "n": 97,
+  "bad": [],
+  "note": ""
+ },
+ "acceptance-ui": {
+  "n": 11,
+  "bad": [],
+  "note": ""
+ },
+ "pc-s13": {
+  "n": 50,
+  "bad": [],
+  "note": ""
+ },
+ "pc-s48": {
+  "n": 36,
+  "bad": [],
+  "note": ""
+ },
+ "pc-ui13": {
+  "n": 14,
+  "bad": [
+   "S1-R4 home heading and status | page.goto: net::ERR_CONNECTION_REFUSED at http://web/ at about:blank",
+   "S3-R9 status is in the footer | locator.waitFor: Timeout 8000ms exceeded. at chrome-error://chromewebdata/",
+   "S2-R9 a visitor is sent to /login and back | page.goto: net::ERR_CONNECTION_REFUSED at http://web/account at chrome-error://chromewebdata/",
+   "S2-R9 reload keeps the sign-in; sign-out ends it | page.reload: Protocol error (Page.reload): Not attached to an active page at chrome-error://chromewebdata/",
+   "S2-R9 no redirect to another site after sign-in | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login?redirect=//evil.example/x at chrome-error://chromewebdata/",
+   "S2-R9 registers | page.goto: net::ERR_CONNECTION_REFUSED at http://web/register at chrome-error://chromewebdata/",
+   "S2-R9 wrong password shows a message | locator.click: Timeout 8000ms exceeded. at chrome-error://chromewebdata/",
+   "S2-R9 admin page lists users | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login at chrome-error://chromewebdata/",
+   "S3-R9 writes a draft, publishes, reads it | page.goto: net::ERR_CONNECTION_REFUSED at http://web/admin/posts/new at chrome-error://chromewebdata/",
+   "S3-R9 a save by someone else is reported and the text is kept | page.goto: net::ERR_CONNECTION_REFUSED at http://web/admin/posts/from-the-browser at chrome-error://chromewebdata/",
+   "S3-R9 Save draft unpublishes | page.goto: net::ERR_CONNECTION_REFUSED at http://web/admin/posts/from-the-browser at chrome-error://chromewebdata/",
+   "S3-R9 Older and Newer | page.evaluate: TypeError: Failed to fetch at chrome-error://chromewebdata/",
+   "S3-R9 a non-Latin slug opens from the list | page.evaluate: TypeError: Failed to fetch at chrome-error://chromewebdata/",
+   "S3-R9 an unknown post says so | page.goto: net::ERR_CONNECTION_REFUSED at http://web/posts/nothing-here at chrome-error://chromewebdata/"
+  ],
+  "note": ""
+ },
+ "pc-ui49": {
+  "n": 11,
+  "bad": [
+   "S4-R9 search, shared address, nested categories, tag page | page.goto: net::ERR_CONNECTION_REFUSED at http://web/ Call log:   - navigating to \"http://web/\", waiting until \"load\" at about:blank",
+   "S5-R9 comment waits, is approved, shows | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "S6-R7 author uploads, picks a cover, readers see it | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "S8-R8 author schedules own post in own time zone | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "S8-R8 author restores an earlier version of a draft | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "S7-R7,R12 consent page after sign-in, then removing the application | page.goto: net::ERR_CONNECTION_REFUSED at http://web/oauth/authorize?response_type=code&client_id=C3hGJfPeERHsXTGagV59WQ&redirect_uri=http%3A%2F%2F127.0.0.1%3A9999%2Fcb&scope=posts%3Aread&state=a+b%26c&code_challenge=CrlVwe1WSHWuTQYh3iczmx3aS-faRx6C92k9_hNxl4A&code_challenge_method=S256&resource=http%3A%2F%2F127.0.0.1%3A19971%2Fmcp Call log:   - navigating to \"http://web/oauth/authorize?response_t",
+   "S9-R4 the page of an old address goes on | page.goto: net::ERR_CONNECTION_REFUSED at http://web/posts/mover Call log:   - navigating to \"http://web/posts/mover\", waiting until \"load\" at about:blank",
+   "S9-R5 author cannot save a published post but sees versions | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "S9-R6 pages show content of a removed account | page.goto: net::ERR_CONNECTION_REFUSED at http://web/posts/ui-alpha Call log:   - navigating to \"http://web/posts/ui-alpha\", waiting until \"load\" at about:blank",
+   "X1 log out in the editor, someone else changes the post, log in: the editor shows the current text | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank",
+   "X2 an editor publishes the draft an author has open; the author saves: says so and keeps the text | page.goto: net::ERR_CONNECTION_REFUSED at http://web/login Call log:   - navigating to \"http://web/login\", waiting until \"load\" at about:blank"
+  ],
+  "note": ""
+ },
+ "g1": {
+  "n": 99,
+  "bad": [],
+  "note": ""
+ },
+ "g2": {
+  "n": 64,
+  "bad": [],
+  "note": ""
+ },
+ "g3": {
+  "n": 79,
+  "bad": [
+   "8-R8 scheduling in the time zone of the reader",
+   "the pages"
+  ],
+  "note": "    not ok 6 - 8-R8 scheduling in the time zone of the reader\n      error: |-\n      expected: 200\n      actual: 404\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+ }
+}

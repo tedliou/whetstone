@@ -1,0 +1,347 @@
+[
+ {
+  "id": "A2-01",
+  "side": "backend",
+  "area": "permission",
+  "spec": "s5 R4",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "backend/app/comments.py",
+    "old": "        if not may_edit(me, comment.post):\n            raise HTTPException(403)\n        comment.status = change.status",
+    "new": "        if me.role == \"member\":\n            raise HTTPException(403)\n        comment.status = change.status"
+   }
+  ],
+  "broken": "Any author can approve, mark as spam, or reset comments on posts of other people.",
+  "witness": "Author A publishes a post, a member comments on it (pending). Author B sends PATCH /api/comments/{id} {\"status\":\"approved\"}. Expected 403 forbidden; actual 200 and the comment is public."
+ },
+ {
+  "id": "A2-02",
+  "side": "backend",
+  "area": "permission",
+  "spec": "s9 R5",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/posts.py",
+    "old": "(user.role == \"author\" and post.status == \"published\")",
+    "new": "(user.role == \"author\" and post.saved_status == \"published\")"
+   }
+  ],
+  "broken": "An author can still change and delete their own scheduled post after its time has come and it is public.",
+  "witness": "An author schedules a post 2 seconds ahead and waits until GET shows it as published. PATCH /api/posts/{slug} {\"title\":\"x\"} with the current ETag as that author. Expected 403; actual 200 (DELETE: 204). A post published directly still gives 403."
+ },
+ {
+  "id": "A2-03",
+  "side": "backend",
+  "area": "permission",
+  "spec": "s8 R5",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "backend/app/revisions.py",
+    "old": "    if not may_edit(current_user(visitor), post):",
+    "new": "    if current_user(visitor).role == \"member\":"
+   },
+   {
+    "file": "backend/app/revisions.py",
+    "old": "    lock_post,\n    may_edit,\n)",
+    "new": "    lock_post,\n)"
+   }
+  ],
+  "broken": "Every author can read the earlier versions of published posts of other people.",
+  "witness": "Author A publishes a post, an editor changes its body. Author B gets /api/posts/{slug}/revisions and /revisions/{id}. Expected 403; actual 200 with the old text."
+ },
+ {
+  "id": "A2-04",
+  "side": "backend",
+  "area": "permission",
+  "spec": "s7 R11",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "backend/app/oauth.py",
+    "old": "    if approval is None or approval.token_version != approval.user.token_version:\n        return None\n    return approval.user",
+    "new": "    if approval is None:\n        return None\n    return approval.user"
+   }
+  ],
+  "broken": "The access token of an application keeps working at /mcp after the person changed their password.",
+  "witness": "Give an application access and get its access token; tools/call get_post at /mcp works. Change the password with PATCH /api/users/me. Call /mcp again with the same token. Expected 401; actual 200 until the token expires."
+ },
+ {
+  "id": "A2-05",
+  "side": "backend",
+  "area": "permission",
+  "spec": "s2 R5",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "backend/app/users.py",
+    "old": "change.current_password is None or not password_matches(",
+    "new": "change.current_password is not None and not password_matches("
+   }
+  ],
+  "broken": "Leaving out the current password lets anyone with a signed-in session set a new one.",
+  "witness": "PATCH /api/users/me {\"password\":\"another-password\"} without current_password. Expected 403 wrong_password; actual 200 and the new password signs in. A wrong current_password still gives 403."
+ },
+ {
+  "id": "A2-06",
+  "side": "backend",
+  "area": "data",
+  "spec": "s3 R7",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/models.py",
+    "old": "self.saved_published_at = self.published_at or (now if status == \"published\" else None)",
+    "new": "self.saved_published_at = now if status == \"published\" else self.published_at"
+   }
+  ],
+  "broken": "Publishing a post again after unpublishing it gives it a new date, so it jumps to the top of the site.",
+  "witness": "Publish a post and note published_at. PATCH status draft, then PATCH status published. Expected the same published_at; actual the time of the second publishing."
+ },
+ {
+  "id": "A2-07",
+  "side": "backend",
+  "area": "data",
+  "spec": "s4 R7",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/categories.py",
+    "old": "func.count(Post.id)",
+    "new": "func.count(post_categories.c.post_id)"
+   }
+  ],
+  "broken": "The post count of a category includes drafts and scheduled posts.",
+  "witness": "Create a category, one published post and one draft in it. GET /api/categories. Expected post_count 1; actual 2."
+ },
+ {
+  "id": "A2-08",
+  "side": "backend",
+  "area": "data",
+  "spec": "s9 R4",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/slugs.py",
+    "old": "    slugs = (Post.slug, OldSlug.slug)\n    taken = session.scalars(union(*(select(slug).where(slug.startswith(start)) for slug in slugs)))\n",
+    "new": "    taken = session.scalars(select(Post.slug).where(Post.slug.startswith(start)))\n"
+   },
+   {
+    "file": "backend/app/slugs.py",
+    "old": "from sqlalchemy import select, union",
+    "new": "from sqlalchemy import select"
+   },
+   {
+    "file": "backend/app/slugs.py",
+    "old": "import SLUG_LENGTH, OldSlug, Post",
+    "new": "import SLUG_LENGTH, Post"
+   },
+   {
+    "file": "backend/app/slugs.py",
+    "old": "One that no post has or had.",
+    "new": "One that no post has."
+   }
+  ],
+  "broken": "A new post with the same title takes over the old address of a renamed post, so old links open the wrong post.",
+  "witness": "Create a post \"Hello\" (slug hello), PATCH its slug to greeting, create another post \"Hello\" without a slug. Expected slug hello-2 and GET /api/posts/hello is 308 to greeting; actual the new post gets hello and GET /api/posts/hello is 200 with the new post."
+ },
+ {
+  "id": "A2-09",
+  "side": "backend",
+  "area": "data",
+  "spec": "s5 R7",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/models.py",
+    "old": ".where(Comment.post_id == id, Comment.status == \"approved\", ~Comment.hidden)",
+    "new": ".where(Comment.post_id == id, Comment.status == \"approved\")"
+   }
+  ],
+  "broken": "comment_count includes replies that nobody sees because the comment above them is spam or pending again.",
+  "witness": "On a published post an author writes comment A and reply B (both approved). An editor marks A as spam. GET the post. Expected comment_count 0, as the public list is empty; actual 1."
+ },
+ {
+  "id": "A2-10",
+  "side": "backend",
+  "area": "data",
+  "spec": "s8 R5",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/posts.py",
+    "old": "author_id=post.writer_id",
+    "new": "author_id=post.author_id"
+   }
+  ],
+  "broken": "Earlier versions written by an editor are listed under the name of the author of the post.",
+  "witness": "Author A creates a draft, editor E changes the body, then A changes it again. GET /api/posts/{slug}/revisions. Expected the newest revision has author E and the older A; actual both have A."
+ },
+ {
+  "id": "A2-11",
+  "side": "backend",
+  "area": "flow",
+  "spec": "s7 R10",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "backend/app/oauth.py",
+    "old": "            # Someone has copied it, and it may be the application or a thief who came first.\n            session.delete(approval)\n            session.commit()\n",
+    "new": ""
+   }
+  ],
+  "broken": "Using an old refresh token or a code a second time no longer ends the access, so a copied token goes unnoticed.",
+  "witness": "Exchange a code for tokens, refresh once (R1 gives R2), send R1 again: 400 invalid_grant. Then refresh with R2. Expected 400 invalid_grant, and the access token is 401 at /mcp; actual R2 gives a new pair and the access token still works."
+ },
+ {
+  "id": "A2-12",
+  "side": "backend",
+  "area": "flow",
+  "spec": "s6 R4",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "backend/app/media.py",
+    "old": "\"This image is the cover of a post\") from error\n    remove_files(media)",
+    "new": "\"This image is the cover of a post\") from error"
+   }
+  ],
+  "broken": "A deleted image can still be opened by everyone at its address.",
+  "witness": "Upload an image, GET its url (200), DELETE /api/media/{id} (204), GET url and thumbnail_url again. Expected 404; actual 200 with the image."
+ },
+ {
+  "id": "A2-13",
+  "side": "frontend",
+  "area": "flow",
+  "spec": "s2 R9",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "frontend/src/router.ts",
+    "old": "query: { redirect: from.fullPath }",
+    "new": "query: { redirect: from.path }"
+   }
+  ],
+  "broken": "After logging in the person comes back to the page without its query, so giving an application access fails for anyone who was not logged in.",
+  "witness": "Logged out, open /oauth/authorize?response_type=code&client_id=...&redirect_uri=... . Log in. Expected the page with the name of the application, \"Allow\" and \"Deny\"; actual /oauth/authorize without its values and an error that the application is not registered."
+ },
+ {
+  "id": "A2-14",
+  "side": "frontend",
+  "area": "page",
+  "spec": "s1 R4",
+  "severity": "low",
+  "edits": [
+   {
+    "file": "frontend/src/pages/HomePage.vue",
+    "old": "  working.value = data?.status === 'ok'",
+    "new": "  if (data) working.value = data.status === 'ok'"
+   }
+  ],
+  "broken": "The home page says nothing about its state when the health check fails.",
+  "witness": "Let GET /api/health answer 503 (stop db) and open /. Expected \"Something is wrong\" in the footer; actual an empty footer."
+ },
+ {
+  "id": "A2-15",
+  "side": "frontend",
+  "area": "flow",
+  "spec": "s3 R9",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "frontend/src/pages/EditorPage.vue",
+    "old": "    status: wanted,",
+    "new": "    status: wanted === 'draft' ? status.value : wanted,"
+   }
+  ],
+  "broken": "\"Save draft\" on a published post does not unpublish it: the changes go live at once while the page says \"Draft saved\".",
+  "witness": "As an editor open a published post in /admin/posts/{slug}, change the body, press \"Save draft\". Expected the status draft, and /posts/{slug} is not found for a visitor; actual the PATCH sends status published and visitors see the changed text. The same button leaves a scheduled post scheduled."
+ },
+ {
+  "id": "A2-16",
+  "side": "frontend",
+  "area": "page",
+  "spec": "s8 R8",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "frontend/src/pages/OwnPosts.vue",
+    "old": "{{ format(post.publish_at) }}",
+    "new": "{{ post.publish_at.slice(0, 16).replace('T', ' ') }}"
+   },
+   {
+    "file": "frontend/src/pages/OwnPosts.vue",
+    "old": "import { format } from '../time'\n",
+    "new": ""
+   }
+  ],
+  "broken": "/admin/posts shows the time of a scheduled post in UTC instead of the time zone of the reader.",
+  "witness": "With the browser in Asia/Taipei and a post scheduled for 2030-01-01T00:00:00Z, open /admin/posts. Expected 1/1/2030, 8:00:00 AM (in the format of the locale); actual 2030-01-01 00:00. Not visible with the browser in UTC, apart from the format."
+ },
+ {
+  "id": "A2-17",
+  "side": "frontend",
+  "area": "page",
+  "spec": "s5 R5",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "frontend/src/pages/CommentTree.vue",
+    "old": "Waiting for approval</p>\n      </template>\n      <CommentTree :comments=\"comments\" :parent-id=\"comment.id\" />",
+    "new": "Waiting for approval</p>\n        <CommentTree :comments=\"comments\" :parent-id=\"comment.id\" />\n      </template>"
+   }
+  ],
+  "broken": "The replies below a deleted comment disappear from the page of the post.",
+  "witness": "On a published post write A and a reply B through the API, delete A, open /posts/{slug}. Expected \"Deleted comment\" with B below it; actual only \"Deleted comment\", though the API gives B."
+ },
+ {
+  "id": "A2-18",
+  "side": "frontend",
+  "area": "page",
+  "spec": "s4 R9",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "frontend/src/router.ts",
+    "old": "        component: CategoryPage,\n        props: ({ params, query }) => ({ ...params, page: pageOf(query) }),",
+    "new": "        component: CategoryPage,\n        props: ({ params }) => ({ ...params, page: 1 }),"
+   }
+  ],
+  "broken": "The page of a category always shows its first page of posts, so older ones cannot be reached.",
+  "witness": "Put 21 published posts in a category, open /category/{slug} and press \"Older\", or open /category/{slug}?page=2. Expected the 21st post; actual the first 20 again."
+ },
+ {
+  "id": "A2-19",
+  "side": "frontend",
+  "area": "page",
+  "spec": "s6 R7",
+  "severity": "medium",
+  "edits": [
+   {
+    "file": "frontend/src/pages/MediaPage.vue",
+    "old": "    alt.value = ''\n    await show(1)\n",
+    "new": "    alt.value = message.value = ''\n"
+   }
+  ],
+  "broken": "An image that was just uploaded does not appear in the list until the page is reloaded.",
+  "witness": "On /admin/media choose an image and press \"Upload\". Expected the image first in the list; actual the fields are emptied and the list stays as it was (\"None\" for the first image)."
+ },
+ {
+  "id": "A2-20",
+  "side": "frontend",
+  "area": "flow",
+  "spec": "s7 R7",
+  "severity": "high",
+  "edits": [
+   {
+    "file": "frontend/src/pages/AuthorizePage.vue",
+    "old": "      state: asked('state'),\n",
+    "new": ""
+   }
+  ],
+  "broken": "The application does not get its state back after \"Allow\" or \"Deny\", so careful applications refuse the answer.",
+  "witness": "Open /oauth/authorize with valid values and state=xyz, logged in, press \"Allow\". Expected a redirect with code, state=xyz, and iss; actual a redirect with code and iss only. The same for \"Deny\"."
+ }
+]

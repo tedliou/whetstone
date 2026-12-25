@@ -1,0 +1,34 @@
+{
+ "id": "base-A-1",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 0,
+  "ms": 503908,
+  "failed": [],
+  "tail": ""
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 97613,
+   "failed": [
+    "8.R2 9.R5 a scheduled post is a draft until its time, and published from then on",
+    "time"
+   ],
+   "tail": "    not ok 1 - 8.R2 9.R5 a scheduled post is a draft until its time, and published from then on\n      error: |-\n      expected: true\n      actual: false\nnot ok 15 - time\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 0,
+   "ms": 80624,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 0,
+   "ms": 78866,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

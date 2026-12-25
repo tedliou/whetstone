@@ -1,0 +1,16 @@
+{
+ "id": "B1-02",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 284711,
+  "failed": [
+   "tests/test_oauth.py::test_a_new_password_ends_all_access",
+   "tests/test_users.py::test_change_password",
+   "backend: tests"
+  ],
+  "tail": "ins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.58s ==============================\n\n=== stack: survives a database outage\n Container gl2-check-db-1 Stopping \n Container gl2-check-db-1 Stopped \n Container gl2-check-backend-check-run-3b1e7b3b3e46 Creating \n Container gl2-check-backend-check-run-3b1e7b3b3e46 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.35s ===============================\n Container gl2-check-db-1 Starting \n Container gl2-check-db-1 Started \n Container gl2-check-db-1 Waiting \n Container gl2-check-db-1 Healthy \n Container gl2-check-backend-check-run-c84db30b546b Creating \n Container gl2-check-backend-check-run-c84db30b546b Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 3.63s ==============================\n\n1 failed:\n  - backend: tests\n"
+ },
+ "suites": {}
+}

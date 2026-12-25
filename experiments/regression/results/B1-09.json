@@ -1,0 +1,16 @@
+{
+ "id": "B1-09",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 270132,
+  "failed": [
+   "tests/test_scheduling.py::test_hidden_until_its_time",
+   "tests/test_scheduling.py::test_changes_of_the_status",
+   "backend: tests"
+  ],
+  "tail": "ins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 3.46s ==============================\n\n=== stack: survives a database outage\n Container gl1-check-db-1 Stopping \n Container gl1-check-db-1 Stopped \n Container gl1-check-backend-check-run-b4b2553896f9 Creating \n Container gl1-check-backend-check-run-b4b2553896f9 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.32s ===============================\n Container gl1-check-db-1 Starting \n Container gl1-check-db-1 Started \n Container gl1-check-db-1 Waiting \n Container gl1-check-db-1 Healthy \n Container gl1-check-backend-check-run-b439a2545756 Creating \n Container gl1-check-backend-check-run-b439a2545756 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.41s ==============================\n\n1 failed:\n  - backend: tests\n"
+ },
+ "suites": {}
+}

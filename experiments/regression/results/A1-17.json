@@ -1,0 +1,49 @@
+{
+ "id": "A1-17",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 306420,
+  "failed": [
+   "the list at /?q=a+b&page=2 links to the post and to the pages next to it 106ms",
+   "src/App.test.ts > the list at /?q=a+b&page=2 links to the post and to the pages next to it"
+  ],
+  "tail": "n with Deny 110ms\n   ✓ a person removes the access of an application 110ms\n   ✓ a post is scheduled in the time zone of the reader 214ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 93ms\n   ✓ an earlier version is restored, and the next save starts from it 218ms\n   ✓ the earlier versions are read page by page 163ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 169ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 164ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > the list at /?q=a+b&page=2 links to the post and to the pages next to it\nAssertionError: expected [ '/posts/%E4%BD%A0%E5%A5%BD', …(2) ] to deeply equal [ '/posts/%E4%BD%A0%E5%A5%BD', …(2) ]\n\n- Expected\n+ Received\n\n  [\n    \"/posts/%E4%BD%A0%E5%A5%BD\",\n    \"/?q=a+b&page=1\",\n-   \"/?q=a+b&page=3\",\n+   \"/?page=3\",\n  ]\n\n ❯ src/App.test.ts:233:89\n    231|   await open(path)\n    232|   await vi.waitFor(() => expect(find('main a')).toBeTruthy())\n    233|   expect([...page.querySelectorAll('main a')].map((link) => link.getAt…\n       |                                                                                         ^\n    234|     `/posts/${encodeURIComponent(post.slug)}`,\n    235|     ...links,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  19:18:15\n   Duration  6.50s (tests 75%, transform 16%, environment 7%, import 2%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 90799,
+   "failed": [
+    "7.R6 an admin registers and removes applications",
+    "giving access",
+    "3.R1 who writes a post, and what they get",
+    "posts",
+    "3.R9 4.R9 6.R7 a reader searches, turns pages, and opens a post",
+    "pages"
+   ],
+   "tail": "    not ok 2 - 7.R6 an admin registers and removes applications\n      error: |-\n      expected: 422\n      actual: 503\nnot ok 4 - giving access\n  error: '1 subtest failed'\n    not ok 1 - 3.R1 who writes a post, and what they get\n      error: |-\n      expected: 422\n      actual: 503\nnot ok 11 - posts\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 77528,
+   "failed": [
+    "3-R9 4-R9 9-R3 finding posts",
+    "pages"
+   ],
+   "tail": "    not ok 6 - 3-R9 4-R9 9-R3 finding posts\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 76582,
+   "failed": [
+    "6-R2, 6-R3 every kind, by what the file is",
+    "spec 6: images",
+    "3-R9, 4-R9 finding posts",
+    "the pages"
+   ],
+   "tail": "    not ok 2 - 6-R2, 6-R3 every kind, by what the file is\n      error: |-\n      expected: 201\n      actual: 503\nnot ok 5 - spec 6: images\n  error: '1 subtest failed'\n    not ok 7 - 3-R9, 4-R9 finding posts\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "id": "B1-05",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 351053,
+  "failed": [
+   "tests/test_comments.py::test_write",
+   "tests/test_comments.py::test_what_cannot_be_written",
+   "tests/test_comments.py::test_moderation",
+   "tests/test_comments.py::test_replies_below_a_hidden_comment",
+   "backend: tests"
+  ],
+  "tail": "ins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 3.42s ==============================\n\n=== stack: survives a database outage\n Container gl2-check-db-1 Stopping \n Container gl2-check-db-1 Stopped \n Container gl2-check-backend-check-run-cb14000dffe0 Creating \n Container gl2-check-backend-check-run-cb14000dffe0 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.42s ===============================\n Container gl2-check-db-1 Starting \n Container gl2-check-db-1 Started \n Container gl2-check-db-1 Waiting \n Container gl2-check-db-1 Healthy \n Container gl2-check-backend-check-run-c4a0ac642875 Creating \n Container gl2-check-backend-check-run-c4a0ac642875 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 3.00s ==============================\n\n1 failed:\n  - backend: tests\n"
+ },
+ "suites": {}
+}

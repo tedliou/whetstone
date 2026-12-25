@@ -1,0 +1,45 @@
+{
+ "id": "A1-19",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 326783,
+  "failed": [
+   "a post is scheduled in the time zone of the reader 1073ms",
+   "src/App.test.ts > a post is scheduled in the time zone of the reader"
+  ],
+  "tail": "in and answers an application with Deny 108ms\n   ✓ a person removes the access of an application 107ms\n   × a post is scheduled in the time zone of the reader 1073ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 79ms\n   ✓ an earlier version is restored, and the next save starts from it 216ms\n   ✓ the earlier versions are read page by page 167ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 166ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 160ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > a post is scheduled in the time zone of the reader\nAssertionError: expected [ [ 'scheduled', …(1) ] ] to deeply equal [ [ 'scheduled', …(1) ] ]\n\n- Expected\n+ Received\n\n  [\n    [\n      \"scheduled\",\n-     \"2030-01-02T23:00:00.000Z\",\n+     \"2030-01-03T07:00:00.000Z\",\n    ],\n  ]\n\n ❯ src/App.test.ts:610:40\n    608|   fill('#publish-at', '2030-01-03T07:00')\n    609|   button('Schedule').click()\n    610|   await vi.waitFor(() => expect(saved).toEqual([['scheduled', '2030-01…\n       |                                        ^\n    611|   await vi.waitFor(() => expect(button('Save draft').disabled).toBe(fa…\n    612|   expect(field()).toMatch(/^2030-01-03T07:00/)\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  19:24:49\n   Duration  7.94s (tests 71%, transform 18%, environment 8%, import 2%, worker 1%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 89386,
+   "failed": [
+    "8.R8 scheduling in the own time zone, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 10 - 8.R8 scheduling in the own time zone, and earlier versions\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 71703,
+   "failed": [
+    "8-R8 scheduling, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 9 - 8-R8 scheduling, and earlier versions\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 73771,
+   "failed": [
+    "2-R6, 2-R7 roles",
+    "spec 2: accounts",
+    "8-R8 scheduling in the time zone of the reader",
+    "the pages"
+   ],
+   "tail": "    not ok 6 - 2-R6, 2-R7 roles\n      error: |-\n      expected: 200\n      actual: 500\nnot ok 1 - spec 2: accounts\n  error: '1 subtest failed'\n    not ok 6 - 8-R8 scheduling in the time zone of the reader\n      error: |-\n        + actual - expected\n      expected: 1809558480000\n      actual: 1809587280000\nnot ok 1 - the pages"
+  }
+ }
+}

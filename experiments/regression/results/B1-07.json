@@ -1,0 +1,23 @@
+{
+ "id": "B1-07",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 350448,
+  "failed": [
+   "tests/test_images.py::test_upright_and_without_exif[6-PNG]",
+   "tests/test_images.py::test_upright_and_without_exif[6-JPEG]",
+   "tests/test_images.py::test_upright_and_without_exif[6-WEBP]",
+   "tests/test_images.py::test_upright_and_without_exif[8-PNG]",
+   "tests/test_images.py::test_upright_and_without_exif[8-JPEG]",
+   "tests/test_images.py::test_upright_and_without_exif[8-WEBP]",
+   "tests/test_images.py::test_photo_with_a_second_one_inside",
+   "tests/test_images.py::test_animation_stays_one[PNG-options4]",
+   "tests/test_images.py::test_animation_stays_one[WEBP-options5]",
+   "backend: tests"
+  ],
+  "tail": "ins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.64s ==============================\n\n=== stack: survives a database outage\n Container gl2-check-db-1 Stopping \n Container gl2-check-db-1 Stopped \n Container gl2-check-backend-check-run-b10619505e77 Creating \n Container gl2-check-backend-check-run-b10619505e77 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.36s ===============================\n Container gl2-check-db-1 Starting \n Container gl2-check-db-1 Started \n Container gl2-check-db-1 Waiting \n Container gl2-check-db-1 Healthy \n Container gl2-check-backend-check-run-881b68dc3d49 Creating \n Container gl2-check-backend-check-run-881b68dc3d49 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.28s ==============================\n\n1 failed:\n  - backend: tests\n"
+ },
+ "suites": {}
+}

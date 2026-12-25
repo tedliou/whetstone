@@ -1,0 +1,48 @@
+{
+ "id": "A1-10",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 331991,
+  "failed": [
+   "tests/test_access.py::test_a_code_that_is_used_twice_ends_its_access",
+   "tests/test_access.py::test_a_refresh_token_that_is_used_twice_ends_its_access"
+  ],
+  "tail": "      AssertionError: assert not True\nE        +  where True = works(<starlette.testclient.TestClient object at 0x7ff5dbdb5f20>, {'access_token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxOSIsImNsaWVudF9pZCI6ImlkLW9mLUhlbHBlciIsImFwcHJvdmF...NDMiLCJhdWQiOiJodHRwOi8vMTI3LjAuMC4xOjE5OTQzL2FwaS9vYXV0aC90b2tlbiJ9.gejmH_g8XYHp5U2pMTtMisoktlhQculYMSOOzGLt080', ...})\n\ntests/test_access.py:150: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_access.py::test_a_code_that_is_used_twice_ends_its_access\nFAILED tests/test_access.py::test_a_refresh_token_that_is_used_twice_ends_its_access\n============ 2 failed, 449 passed, 2 warnings in 282.91s (0:04:42) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 86915,
+   "failed": [
+    "7.R9 a code works once, and with the right values",
+    "7.R10 a refresh token works once, and for no more than was given",
+    "tokens of applications"
+   ],
+   "tail": "    not ok 1 - 7.R9 a code works once, and with the right values\n      error: |-\n      expected: 401\n      actual: 200\n    not ok 2 - 7.R10 a refresh token works once, and for no more than was given\n      error: |-\n      expected: 401\n      actual: 200\nnot ok 5 - tokens of applications\n  error: '2 subtests failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 71459,
+   "failed": [
+    "7-R9 7-R11 a code works once",
+    "7-R10 a refresh token works once",
+    "applications",
+    "3-R9 4-R9 9-R3 finding posts",
+    "pages"
+   ],
+   "tail": "    not ok 5 - 7-R9 7-R11 a code works once\n      error: |-\n      expected: true\n      actual: false\n    not ok 6 - 7-R10 a refresh token works once\n      error: |-\n      expected: true\n      actual: false\nnot ok 2 - applications\n  error: '2 subtests failed'\n    not ok 6 - 3-R9 4-R9 9-R3 finding posts\n      error: |-"
+  },
+  "3": {
+   "code": 1,
+   "ms": 73153,
+   "failed": [
+    "7-R9 a code gives tokens, once",
+    "7-R10 refresh tokens",
+    "spec 7: applications and the MCP server"
+   ],
+   "tail": "    not ok 7 - 7-R9 a code gives tokens, once\n      error: |-\n      expected: 401\n      actual: 200\n    not ok 8 - 7-R10 refresh tokens\n      error: |-\n      expected: 401\n      actual: 200\nnot ok 2 - spec 7: applications and the MCP server\n  error: '2 subtests failed'"
+  }
+ }
+}

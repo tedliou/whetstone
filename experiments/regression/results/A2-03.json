@@ -1,0 +1,46 @@
+{
+ "id": "A2-03",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 293185,
+  "failed": [
+   "tests/test_revisions.py::test_who_sees_revisions[author-published-403]"
+  ],
+  "tail": "nse [200 OK]>.status_code\nE            +    where <Response [200 OK]> = get('/api/posts/hello/revisions', headers={'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1MTgiLCJpYXQiOjE3OTgyMjcyODQsImV4cCI6MTc5ODI...i8vMTI3LjAuMC4xOjE5OTQxIiwiYXVkIjoiaHR0cDovLzEyNy4wLjAuMToxOTk0MS9hcGkifQ.Mx0N_jJV8Bn0axDTehTPr6aD9VbHoMAtDorqloIPSTg'})\nE            +      where get = <starlette.testclient.TestClient object at 0x7fcfa27909e0>.get\n\ntests/test_revisions.py:113: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_revisions.py::test_who_sees_revisions[author-published-403]\n============ 1 failed, 450 passed, 2 warnings in 249.28s (0:04:09) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 99964,
+   "failed": [
+    "3.R3 the same title at the same moment",
+    "posts",
+    "8.R5 9.R5 who sees them",
+    "earlier versions",
+    "1.R4 9.R7 the home page has the name of the site and its state",
+    "pages"
+   ],
+   "tail": "    not ok 4 - 3.R3 the same title at the same moment\n      error: |-\n      expected: 201\n      actual: 503\nnot ok 11 - posts\n  error: '1 subtest failed'\n    not ok 2 - 8.R5 9.R5 who sees them\n      error: |-\n      expected: 403\n      actual: 200\nnot ok 14 - earlier versions\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 72143,
+   "failed": [
+    "8-R5 9-R5 earlier versions",
+    "scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 4 - 8-R5 9-R5 earlier versions\n      error: |-\n      expected: 403\n      actual: 200\nnot ok 7 - scheduled posts and earlier versions\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 72630,
+   "failed": [
+    "8-R5, 9-R5 earlier versions",
+    "spec 8: scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 4 - 8-R5, 9-R5 earlier versions\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 9 - spec 8: scheduled posts and earlier versions\n  error: '1 subtest failed'"
+  }
+ }
+}

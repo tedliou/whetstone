@@ -1,0 +1,45 @@
+{
+ "id": "A2-16",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 353315,
+  "failed": [
+   "the own posts show when a scheduled one appears, in the time zone of the reader 135ms",
+   "src/App.test.ts > the own posts show when a scheduled one appears, in the time zone of the reader"
+  ],
+  "tail": "ge 115ms\n   ✓ a visitor signs in and answers an application with Allow 115ms\n   ✓ a visitor signs in and answers an application with Deny 115ms\n   ✓ a person removes the access of an application 122ms\n   ✓ a post is scheduled in the time zone of the reader 214ms\n   × the own posts show when a scheduled one appears, in the time zone of the reader 135ms\n   ✓ an earlier version is restored, and the next save starts from it 220ms\n   ✓ the earlier versions are read page by page 164ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 165ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 160ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > the own posts show when a scheduled one appears, in the time zone of the reader\nAssertionError: expected [ '2030-01-01 20:30' ] to deeply equal [ '1/2/2030, 4:30:00 AM' ]\n\n- Expected\n+ Received\n\n  [\n-   \"1/2/2030, 4:30:00 AM\",\n+   \"2030-01-01 20:30\",\n  ]\n\n ❯ src/App.test.ts:631:17\n    629|   await vi.waitFor(() => expect(page.querySelectorAll('main li')).toHa…\n    630|   const times = [...page.querySelectorAll('main li time')].map((time) …\n    631|   expect(times).toEqual([new Date(2030, 0, 2, 4, 30).toLocaleString()])\n       |                 ^\n    632| })\n    633|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  20:04:51\n   Duration  7.23s (tests 66%, transform 23%, environment 7%, import 3%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 93368,
+   "failed": [
+    "8.R8 scheduling in the own time zone, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 10 - 8.R8 scheduling in the own time zone, and earlier versions\n      error: |-\n        expect(locator).toContainText(expected) failed\n               - unexpected value \"Post 1b887e1c55  2099-03-03 21:06\"\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 76085,
+   "failed": [
+    "8-R8 scheduling, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 9 - 8-R8 scheduling, and earlier versions\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 75828,
+   "failed": [
+    "7-R2 tools have the rights of the person at that moment",
+    "spec 7: applications and the MCP server",
+    "8-R8 scheduling in the time zone of the reader",
+    "the pages"
+   ],
+   "tail": "    not ok 2 - 7-R2 tools have the rights of the person at that moment\n      error: |-\n      expected: 200\n      actual: 500\nnot ok 2 - spec 7: applications and the MCP server\n  error: '1 subtest failed'\n    not ok 6 - 8-R8 scheduling in the time zone of the reader\n      error: |-\n      expected:\n      actual: 'wgncdnbjpdtkl  2027-05-05 23:08'\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

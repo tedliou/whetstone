@@ -1,0 +1,34 @@
+{
+ "id": "A1-03",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 0,
+  "ms": 445823,
+  "failed": [],
+  "tail": ""
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 108669,
+   "failed": [
+    "1.R4 9.R7 the home page has the name of the site and its state",
+    "pages"
+   ],
+   "tail": "    not ok 1 - 1.R4 9.R7 the home page has the name of the site and its state\n      error: |-\n        expect(locator).toContainText(expected) failed\n               - unexpected value \"\"\n               - unexpected value \"Something is wrong\"\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 0,
+   "ms": 77039,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 0,
+   "ms": 74788,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

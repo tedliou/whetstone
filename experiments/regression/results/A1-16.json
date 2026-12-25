@@ -1,0 +1,46 @@
+{
+ "id": "A1-16",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 300504,
+  "failed": [
+   "what was typed is still there after signing in again 1097ms",
+   "src/App.test.ts > what was typed is still there after signing in again"
+  ],
+  "tail": "w 120ms\n   ✓ a visitor signs in and answers an application with Deny 111ms\n   ✓ a person removes the access of an application 123ms\n   ✓ a post is scheduled in the time zone of the reader 231ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 95ms\n   ✓ an earlier version is restored, and the next save starts from it 221ms\n   ✓ the earlier versions are read page by page 169ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 166ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 160ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > what was typed is still there after signing in again\nAssertionError: expected [ 'Hello', 'Some *text*', …(3) ] to deeply equal [ 'Hello', 'Some *text*', …(3) ]\n\n- Expected\n+ Received\n\n  [\n    \"Hello\",\n    \"Some *text*\",\n    \"api, vue\",\n    false,\n-   true,\n+   false,\n  ]\n\n ❯ src/App.test.ts:316:42\n    314|   await vi.waitFor(() => expect(find('#title')).toBeTruthy())\n    315|   await vi.waitFor(() => expect(headerText()).toContain('Ann'))\n    316|   await vi.waitFor(() => expect(typed()).toEqual([post.title, post.bod…\n       |                                          ^\n    317|   fill('#body', 'mine')\n    318|   fill('#tags', 'mine')\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  19:13:33\n   Duration  9.08s (tests 64%, transform 21%, environment 12%, import 3%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 82909,
+   "failed": [
+    "5.R5 a deleted comment keeps its place while something is below it",
+    "5.R6 what is below spam or a pending comment does not appear",
+    "comments",
+    "3.R9 4.R9 6.R7 an author writes and publishes a post",
+    "pages"
+   ],
+   "tail": "    not ok 5 - 5.R5 a deleted comment keeps its place while something is below it\n      error: |-\n      expected: 201\n      actual: 503\n    not ok 6 - 5.R6 what is below spam or a pending comment does not appear\n      error: |-\n      expected: 201\n      actual: 503\nnot ok 7 - comments\n  error: '2 subtests failed'\n    not ok 8 - 3.R9 4.R9 6.R7 an author writes and publishes a post\n      error: |-"
+  },
+  "2": {
+   "code": 1,
+   "ms": 71174,
+   "failed": [
+    "3-R9 4-R9 6-R7 writing and publishing a post",
+    "pages"
+   ],
+   "tail": "    not ok 4 - 3-R9 4-R9 6-R7 writing and publishing a post\n      error: |-\n      expected: true\n      actual: false\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 70548,
+   "failed": [
+    "3-R9, 4-R9 writing a post",
+    "the pages"
+   ],
+   "tail": "    not ok 4 - 3-R9, 4-R9 writing a post\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

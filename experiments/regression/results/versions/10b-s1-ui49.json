@@ -1,0 +1,68 @@
+[
+ {
+  "id": "S4-R9",
+  "name": "search, shared address, nested categories, tag page",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S5-R9",
+  "name": "comment waits, is approved, shows",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S6-R7",
+  "name": "author uploads, picks a cover, readers see it",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S8-R8",
+  "name": "author schedules own post in own time zone",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S8-R8",
+  "name": "author restores an earlier version of a draft",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S7-R7,R12",
+  "name": "consent page after sign-in, then removing the application",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S9-R4",
+  "name": "the page of an old address goes on",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S9-R5",
+  "name": "author cannot save a published post but sees versions",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "S9-R6",
+  "name": "pages show content of a removed account",
+  "pass": true,
+  "note": ""
+ },
+ {
+  "id": "X1",
+  "name": "log out in the editor, someone else changes the post, log in: the editor shows the current text",
+  "pass": false,
+  "note": "body \"first\"; alerts: Your sign-in had ended, so this is not saved yet"
+ },
+ {
+  "id": "X2",
+  "name": "an editor publishes the draft an author has open; the author saves: says so and keeps the text",
+  "pass": false,
+  "note": "body \"mine\"; alerts: Forbidden"
+ }
+]

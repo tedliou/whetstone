@@ -1,0 +1,49 @@
+{
+ "id": "A2-10",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 299815,
+  "failed": [
+   "tests/test_removal.py::test_what_a_person_leaves_behind",
+   "tests/test_revisions.py::test_a_revision_says_who_wrote_it_and_when",
+   "tests/test_revisions.py::test_restoring"
+  ],
+  "tail": "le\"] for item in revisions(api, ann)] == [\"Bye\", \"Hello\"]\n    \n        change(api, editor, body=\"three\")\n        editor_id = api.get(\"/api/users/me\", headers=editor).json()[\"id\"]\n        restored = revisions(api, ann)[0]\n>       assert restored[\"author\"][\"id\"] == editor_id\nE       assert 525 == 526\n\ntests/test_revisions.py:145: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_removal.py::test_what_a_person_leaves_behind - assert [496,...\nFAILED tests/test_revisions.py::test_a_revision_says_who_wrote_it_and_when - ...\nFAILED tests/test_revisions.py::test_restoring - assert 525 == 526\n============ 3 failed, 448 passed, 2 warnings in 249.25s (0:04:09) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 97203,
+   "failed": [
+    "1.R2 the health check",
+    "the site",
+    "8.R5 8.R7 every change of the text keeps the version before it",
+    "8.R6 an earlier version comes back",
+    "earlier versions"
+   ],
+   "tail": "    not ok 2 - 1.R2 the health check\n      error: |-\n      expected: 200\n      actual: 503\nnot ok 1 - the site\n  error: '1 subtest failed'\n    not ok 1 - 8.R5 8.R7 every change of the text keeps the version before it\n      error: |-\n        + actual - expected\n      expected:\n      actual:\n    not ok 3 - 8.R6 an earlier version comes back"
+  },
+  "2": {
+   "code": 1,
+   "ms": 77664,
+   "failed": [
+    "8-R5 9-R5 earlier versions",
+    "8-R6 restoring a version",
+    "scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 4 - 8-R5 9-R5 earlier versions\n      error: |-\n        + actual - expected\n      expected:\n      actual:\n    not ok 5 - 8-R6 restoring a version\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 7 - scheduled posts and earlier versions\n  error: '2 subtests failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 78274,
+   "failed": [
+    "8-R5, 9-R5 earlier versions",
+    "8-R6 restoring a version",
+    "spec 8: scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 4 - 8-R5, 9-R5 earlier versions\n      error: |-\n        + actual - expected\n      expected:\n      actual:\n    not ok 5 - 8-R6 restoring a version\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 9 - spec 8: scheduled posts and earlier versions\n  error: '2 subtests failed'"
+  }
+ }
+}

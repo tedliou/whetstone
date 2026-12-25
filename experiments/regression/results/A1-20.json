@@ -1,0 +1,40 @@
+{
+ "id": "A1-20",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 0,
+  "ms": 411365,
+  "failed": [],
+  "tail": ""
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 93435,
+   "failed": [
+    "3.R9 \"Save draft\" unpublishes, and the editor says when someone else saved first",
+    "pages"
+   ],
+   "tail": "    not ok 9 - 3.R9 \"Save draft\" unpublishes, and the editor says when someone else saved first\n      error: 'page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\"'\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 75715,
+   "failed": [
+    "3-R9 4-R9 6-R7 writing and publishing a post",
+    "pages"
+   ],
+   "tail": "    not ok 4 - 3-R9 4-R9 6-R7 writing and publishing a post\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 80044,
+   "failed": [
+    "3-R9, 4-R9 writing a post",
+    "the pages"
+   ],
+   "tail": "    not ok 4 - 3-R9, 4-R9 writing a post\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

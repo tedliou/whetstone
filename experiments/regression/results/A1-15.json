@@ -1,0 +1,42 @@
+{
+ "id": "A1-15",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 302532,
+  "failed": [
+   "a new post gets its address, and the next save changes that post 234ms",
+   "an earlier version is restored, and the next save starts from it 1113ms",
+   "src/App.test.ts > a new post gets its address, and the next save changes that post",
+   "src/App.test.ts > an earlier version is restored, and the next save starts from it"
+  ],
+  "tail": ",\n        \" API \",\n      ],\n      \"title\": \"Hello\",\n    },\n-   \"\\\"1\\\"\",\n+   \"\",\n    {\n      \"body\": \"text\",\n      \"category_ids\": [\n        3,\n      ],\n@@ -24,11 +24,11 @@\n        \"Vue\",\n        \" API \",\n      ],\n      \"title\": \"Hello\",\n    },\n-   \"\\\"2\\\"\",\n+   \"\",\n    {\n      \"body\": \"text\",\n      \"category_ids\": [\n        3,\n      ],\n\n ❯ src/App.test.ts:288:17\n    286|   const fields = { title: 'Hello', body: 'text', category_ids: [3], ta…\n    287|   const published = { ...fields, status: 'published' }\n    288|   expect(saved).toEqual([{ ...fields, status: 'draft' }, '\"1\"', publis…\n       |                 ^\n    289| })\n    290|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/App.test.ts > an earlier version is restored, and the next save starts from it\nAssertionError: expected <li><time …(1)></time>\n…(1)</li> to have a length of 2 but got 1\n\n- Expected\n+ Received\n\n- 2\n+ 1\n\n ❯ src/App.test.ts:663:70\n    661|   button('Restore').click()\n    662|   await vi.waitFor(() => expect(typed().slice(0, 3)).toEqual(['Old', '…\n    663|   await vi.waitFor(() => expect(page.querySelectorAll('section li')).t…\n       |                                                                      ^\n    664|   button('Publish').click()\n    665|   await vi.waitFor(() => expect(sent).toEqual(['\"1\"', '\"2\"', 'old']))\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n\n Test Files  1 failed (1)\n      Tests  2 failed | 37 passed (39)\n   Start at  19:12:40\n   Duration  7.29s (tests 77%, transform 14%, environment 6%, import 2%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 91972,
+   "failed": [
+    "8.R8 scheduling in the own time zone, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 10 - 8.R8 scheduling in the own time zone, and earlier versions\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 73005,
+   "failed": [
+    "8-R8 scheduling, and earlier versions",
+    "pages"
+   ],
+   "tail": "    not ok 9 - 8-R8 scheduling, and earlier versions\n      error: 'page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"'\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 0,
+   "ms": 73493,
+   "failed": [],
+   "tail": ""
+  }
+ }
+}

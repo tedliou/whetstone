@@ -1,0 +1,45 @@
+{
+ "id": "A1-13",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 328306,
+  "failed": [
+   "the footer of the home page when the health check does not pass 1036ms",
+   "the footer of the home page when the health check cannot be reached 1025ms",
+   "src/App.test.ts > the footer of the home page when the health check does not pass",
+   "src/App.test.ts > the footer of the home page when the health check cannot be reached"
+  ],
+  "tail": "he image 124ms\n   ✓ a visitor signs in and answers an application with Allow 113ms\n   ✓ a visitor signs in and answers an application with Deny 116ms\n   ✓ a person removes the access of an application 115ms\n   ✓ a post is scheduled in the time zone of the reader 217ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 75ms\n   ✓ an earlier version is restored, and the next save starts from it 217ms\n   ✓ the earlier versions are read page by page 170ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 184ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 177ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > the footer of the home page when the health check does not pass\n FAIL  src/App.test.ts > the footer of the home page when the health check cannot be reached\nAssertionError: expected '' to be 'Something is wrong' // Object.is equality\n\n- Expected\n+ Received\n\n- Something is wrong\n\n ❯ src/App.test.ts:180:76\n    178|   answers['GET /api/health'] = answer\n    179|   await open('/')\n    180|   await vi.waitFor(() => expect(find('footer [role=status]')?.textCont…\n       |                                                                            ^\n    181| })\n    182|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  2 failed | 37 passed (39)\n   Start at  19:02:48\n   Duration  9.95s (tests 71%, transform 18%, environment 8%, import 3%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 83062,
+   "failed": [
+    "1.R4 9.R7 the home page has the name of the site and its state",
+    "pages"
+   ],
+   "tail": "    not ok 1 - 1.R4 9.R7 the home page has the name of the site and its state\n      error: |-\n        expect(locator).toContainText(expected) failed\n               - unexpected value \"\"\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 70814,
+   "failed": [
+    "1-R4 3-R9 9-R7 the home page says how the site is",
+    "pages"
+   ],
+   "tail": "    not ok 1 - 1-R4 3-R9 9-R7 the home page says how the site is\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 75555,
+   "failed": [
+    "1-R4, 9-R7 the home page",
+    "the pages"
+   ],
+   "tail": "    not ok 1 - 1-R4, 9-R7 the home page\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

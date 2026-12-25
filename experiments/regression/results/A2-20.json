@@ -1,0 +1,45 @@
+{
+ "id": "A2-20",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 229269,
+  "failed": [
+   "a visitor signs in and answers an application with Allow 149ms",
+   "a visitor signs in and answers an application with Deny 122ms",
+   "src/App.test.ts > a visitor signs in and answers an application with Allow",
+   "src/App.test.ts > a visitor signs in and answers an application with Deny"
+  ],
+  "tail": "\n   ✓ a post is scheduled in the time zone of the reader 219ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 117ms\n   ✓ an earlier version is restored, and the next save starts from it 214ms\n   ✓ the earlier versions are read page by page 159ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 165ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 160ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > a visitor signs in and answers an application with Allow\n FAIL  src/App.test.ts > a visitor signs in and answers an application with Deny\nAssertionError: expected { response_type: 'code', …(7) } to deeply equal { response_type: 'code', …(8) }\n\n- Expected\n+ Received\n\n@@ -5,7 +5,6 @@\n    \"code_challenge_method\": \"S256\",\n    \"redirect_uri\": \"https://helper.example/?a=b&c\",\n    \"resource\": \"http://127.0.0.1/mcp\",\n    \"response_type\": \"code\",\n    \"scope\": \"posts:read posts:write\",\n-   \"state\": \"a+b/=&\",\n  }\n\n ❯ src/App.test.ts:566:16\n    564|   button(text).click()\n    565|   await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://…\n    566|   expect(sent).toEqual({ ...asked, approve })\n       |                ^\n    567|   assign.mockRestore()\n    568| })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  2 failed | 37 passed (39)\n   Start at  20:37:10\n   Duration  6.71s (tests 71%, transform 18%, environment 8%, import 3%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 92926,
+   "failed": [
+    "7.R7 7.R12 a person allows an application, and removes it",
+    "pages"
+   ],
+   "tail": "    not ok 13 - 7.R7 7.R12 a person allows an application, and removes it\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 75245,
+   "failed": [
+    "7-R7 7-R12 giving an application access, and removing it",
+    "pages"
+   ],
+   "tail": "    not ok 11 - 7-R7 7-R12 giving an application access, and removing it\n      error: |-\n        + actual - expected\n            error: 'access_denied',\n      expected:\n        error: 'access_denied'\n      actual:\n        error: 'access_denied'\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 77939,
+   "failed": [
+    "7-R7, 7-R12 giving an application access",
+    "the pages"
+   ],
+   "tail": "    not ok 11 - 7-R7, 7-R12 giving an application access\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

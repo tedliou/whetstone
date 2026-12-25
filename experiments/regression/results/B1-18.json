@@ -1,0 +1,18 @@
+{
+ "id": "B1-18",
+ "app": "B",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 328775,
+  "failed": [
+   "a visitor signs in first and then allows what the application asks for 322ms",
+   "a page that needs a sign-in brings the visitor back afterwards 340ms",
+   "src/auth.test.ts > a page that needs a sign-in brings the visitor back afterwards",
+   "src/oauth.test.ts > a visitor signs in first and then allows what the application asks for",
+   "frontend: tests"
+  ],
+  "tail": "ns: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 3.29s ==============================\n\n=== stack: survives a database outage\n Container gl1-check-db-1 Stopping \n Container gl1-check-db-1 Stopped \n Container gl1-check-backend-check-run-3954170be355 Creating \n Container gl1-check-backend-check-run-3954170be355 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 2 items\n\nsmoke/test_database_down.py ..                                           [100%]\n\n============================== 2 passed in 0.40s ===============================\n Container gl1-check-db-1 Starting \n Container gl1-check-db-1 Started \n Container gl1-check-db-1 Waiting \n Container gl1-check-db-1 Healthy \n Container gl1-check-backend-check-run-03ffcc275862 Creating \n Container gl1-check-backend-check-run-03ffcc275862 Created \n============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0\ncollected 21 items\n\nsmoke/test_running.py .....................                              [100%]\n\n============================== 21 passed in 2.87s ==============================\n\n1 failed:\n  - frontend: tests\n"
+ },
+ "suites": {}
+}

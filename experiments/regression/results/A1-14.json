@@ -1,0 +1,48 @@
+{
+ "id": "A1-14",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 317789,
+  "failed": [
+   "a visitor signs in and comes back to the page they wanted 1071ms",
+   "a visitor signs in and answers an application with Allow 1012ms",
+   "a visitor signs in and answers an application with Deny 1009ms",
+   "src/App.test.ts > a visitor signs in and comes back to the page they wanted",
+   "src/App.test.ts > a visitor signs in and answers an application with Allow",
+   "src/App.test.ts > a visitor signs in and answers an application with Deny"
+  ],
+  "tail": "sign-in ends while a list is loaded 159ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > a visitor signs in and comes back to the page they wanted\nAssertionError: expected '/account' to be '/account?from=mail' // Object.is equality\n\nExpected: \"/account?from=mail\"\nReceived: \"/account\"\n\n ❯ src/App.test.ts:93:69\n     91|   fill('#password', 'correct horse')\n     92|   submit('#email')\n     93|   await vi.waitFor(() => expect(router.currentRoute.value.fullPath).to…\n       |                                                                     ^\n     94|   expect(headerText()).toContain('Ann')\n     95|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/App.test.ts > a visitor signs in and answers an application with Allow\n FAIL  src/App.test.ts > a visitor signs in and answers an application with Deny\nAssertionError: expected undefined to be 'Helper' // Object.is equality\n\n- Expected:\n\"Helper\"\n\n+ Received:\nundefined\n\n ❯ src/App.test.ts:562:67\n    560|   expect(router.currentRoute.value.path).toBe('/login')\n    561|   submit('#email')\n    562|   await vi.waitFor(() => expect(find('main strong')?.textContent).toBe…\n       |                                                                   ^\n    563|   expect(page.querySelectorAll('main li')).toHaveLength(2)\n    564|   button(text).click()\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n\n Test Files  1 failed (1)\n      Tests  3 failed | 36 passed (39)\n   Start at  19:07:13\n   Duration  9.43s (tests 78%, transform 14%, environment 6%, import 2%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 82915,
+   "failed": [
+    "7.R7 7.R12 a person allows an application, and removes it",
+    "pages"
+   ],
+   "tail": "    not ok 13 - 7.R7 7.R12 a person allows an application, and removes it\n      error: |-\n        expect(page).toHaveURL(expected) failed\n              - unexpected value \"http://127.0.0.1:19942/login?redirect=/oauth/authorize\"\n               - unexpected value \"http://127.0.0.1:19942/oauth/authorize\"\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 75721,
+   "failed": [
+    "3-R9 4-R9 9-R3 finding posts",
+    "7-R7 7-R12 giving an application access, and removing it",
+    "pages"
+   ],
+   "tail": "    not ok 6 - 3-R9 4-R9 9-R3 finding posts\n      error: |-\n        + actual - expected\n      expected:\n      actual:\n    not ok 11 - 7-R7 7-R12 giving an application access, and removing it\n      error: |-\nnot ok 1 - pages\n  error: '2 subtests failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 78466,
+   "failed": [
+    "7-R7, 7-R12 giving an application access",
+    "the pages"
+   ],
+   "tail": "    not ok 11 - 7-R7, 7-R12 giving an application access\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

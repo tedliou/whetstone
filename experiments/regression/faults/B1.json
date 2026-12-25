@@ -1,0 +1,332 @@
+[
+  {
+    "id": "B1-01",
+    "side": "backend",
+    "area": "data",
+    "spec": "s1 R7",
+    "severity": "low",
+    "edits": [
+      {
+        "file": "backend/app/errors.py",
+        "old": "errors = field_errors(error.errors())",
+        "new": "errors = field_errors(error.errors()[:1])"
+      }
+    ],
+    "broken": "When several fields of a request are wrong, the answer names only the first one.",
+    "witness": "POST /api/users with {\"email\":\"x\",\"name\":\"\",\"password\":\"short\"}. Expected: 422 with email, name, and password in `errors`. Actual: only email."
+  },
+  {
+    "id": "B1-02",
+    "side": "backend",
+    "area": "permission",
+    "spec": "s2 R5",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "backend/app/users.py",
+        "old": "        user.password_hash = hash_password(body.password.get_secret_value())\n        user.token_version += 1\n",
+        "new": "        user.password_hash = hash_password(body.password.get_secret_value())\n"
+      }
+    ],
+    "broken": "After a password change, tokens issued before it go on working, so a thief stays signed in.",
+    "witness": "Sign in, PATCH /api/users/me with a new password and the right current_password, then GET /api/users/me with the old token. Expected: 401. Actual: 200."
+  },
+  {
+    "id": "B1-03",
+    "side": "backend",
+    "area": "data",
+    "spec": "s3 R7",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "backend/app/posts.py",
+        "old": "    if status == PostStatus.PUBLISHED and not post.stored_published_at:",
+        "new": "    if status == PostStatus.PUBLISHED:"
+      }
+    ],
+    "broken": "Editing or publishing again a post that was published before gives it a new publication date and moves it to the top of the home page.",
+    "witness": "As an editor publish a post, note published_at, set it to draft and to published again (or change only its title). Expected: the same published_at. Actual: the time of the last change."
+  },
+  {
+    "id": "B1-04",
+    "side": "backend",
+    "area": "data",
+    "spec": "s4 R6",
+    "severity": "low",
+    "edits": [
+      {
+        "file": "backend/app/posts.py",
+        "old": "    return [\n        or_(*(text.contains(word, autoescape=True) for text in texts))\n        for word in dict.fromkeys(q.split())\n    ]\n",
+        "new": "    return [or_(*(text.contains(word) for text in texts)) for word in dict.fromkeys(q.split())]\n"
+      }
+    ],
+    "broken": "In a search, % and _ match anything instead of themselves.",
+    "witness": "Publish a post with the text \"100 days\". GET /api/posts?q=100%25 (or q=_). Expected: not found. Actual: the post is in the list."
+  },
+  {
+    "id": "B1-05",
+    "side": "backend",
+    "area": "permission",
+    "spec": "s5 R4",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "backend/app/comments.py",
+        "old": "        if not may_edit(user, comment.post):\n",
+        "new": "        if not edits_all(user):\n"
+      }
+    ],
+    "broken": "An author can no longer approve comments on their own posts or mark them as spam.",
+    "witness": "A member comments on an author's published post; as that author PATCH /api/comments/{id} {\"status\":\"approved\"}. Expected: 200. Actual: 403."
+  },
+  {
+    "id": "B1-06",
+    "side": "backend",
+    "area": "flow",
+    "spec": "s5 R6",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "backend/app/comments.py",
+        "old": "    return status in (CommentStatus.PENDING, CommentStatus.SPAM)",
+        "new": "    return status == CommentStatus.SPAM"
+      }
+    ],
+    "broken": "When a comment is set back to pending, its replies stay in the public list and in comment_count.",
+    "witness": "Approved comment A with an approved reply B; as an editor PATCH A to pending; GET the comments of the post as a visitor. Expected: an empty list and comment_count 0. Actual: B is listed and comment_count is 1."
+  },
+  {
+    "id": "B1-07",
+    "side": "backend",
+    "area": "data",
+    "spec": "s6 R3",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "backend/app/images.py",
+        "old": "        width, height = first.size\n",
+        "new": "        width, height = image.size\n"
+      }
+    ],
+    "broken": "Photos that a phone has turned by their EXIF orientation are reported with width and height swapped, in the API and under Media.",
+    "witness": "POST /api/media with a 60x40 JPEG that has EXIF orientation 6. Expected: width 40, height 60. Actual: width 60, height 40."
+  },
+  {
+    "id": "B1-08",
+    "side": "backend",
+    "area": "permission",
+    "spec": "s7 R10",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "backend/app/oauth.py",
+        "old": "    if grant.refresh_number != claims[\"number\"]:  # It was used before.\n        _end(session, grant)\n",
+        "new": "    if grant.refresh_number != claims[\"number\"]:  # It was used before.\n"
+      }
+    ],
+    "broken": "Using an old refresh token a second time is refused, but the access of whoever holds the newer tokens does not end.",
+    "witness": "Exchange a code for tokens, refresh with R1 to get A2 and R2, use R1 again (400), then call /mcp with A2 and refresh with R2. Expected: 401 and 400. Actual: both work."
+  },
+  {
+    "id": "B1-09",
+    "side": "backend",
+    "area": "permission",
+    "spec": "s8 R2",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "backend/app/posts.py",
+        "old": "post.status != PostStatus.PUBLISHED and not may_edit(user, post)",
+        "new": "post.status == PostStatus.DRAFT and not may_edit(user, post)"
+      }
+    ],
+    "broken": "Anybody who knows or guesses the address of a scheduled post can read it before its time.",
+    "witness": "Schedule a post for tomorrow, GET /api/posts/{slug} without a token. Expected: 404. Actual: 200 with the whole text."
+  },
+  {
+    "id": "B1-10",
+    "side": "backend",
+    "area": "data",
+    "spec": "s8 R5",
+    "severity": "low",
+    "edits": [
+      {
+        "file": "backend/app/posts.py",
+        "old": "            created_at=post.text_created_at,\n",
+        "new": "            created_at=now,\n"
+      }
+    ],
+    "broken": "The list of earlier versions gives the time a version was replaced instead of the time it was written.",
+    "witness": "Create a post, wait 2 seconds, PATCH its body, GET its revisions. Expected: created_at of the revision is that of the post. Actual: it is the time of the PATCH."
+  },
+  {
+    "id": "B1-11",
+    "side": "backend",
+    "area": "flow",
+    "spec": "s9 R4",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "backend/app/posts.py",
+        "old": "            slug=body.slug\n            or free_slug(\n                session, [Post.slug, PostOldSlug.slug], body.title, \"post\", RESERVED_SLUGS\n            ),\n",
+        "new": "            slug=body.slug or free_slug(session, [Post.slug], body.title, \"post\", RESERVED_SLUGS),\n"
+      }
+    ],
+    "broken": "A new post whose title matches the old address of another post takes that address, so old links lead to the wrong post.",
+    "witness": "Create a post \"Alpha\" (slug alpha), change its slug to beta, create another post titled \"Alpha\" without a slug. Expected: it gets alpha-2 and GET /api/posts/alpha is 308 to beta. Actual: it gets alpha, and GET /api/posts/alpha no longer leads to beta."
+  },
+  {
+    "id": "B1-12",
+    "side": "backend",
+    "area": "data",
+    "spec": "s9 R6",
+    "severity": "low",
+    "edits": [
+      {
+        "file": "backend/app/account_removal.py",
+        "old": "update(PostRevision).where(PostRevision.author_id == user_id).values(author_id=None),",
+        "new": "update(PostRevision)\n            .where(PostRevision.author_id == user_id)\n            .values(author_id=admin_id),"
+      }
+    ],
+    "broken": "After an account is removed, the earlier versions that person wrote are shown as written by the admin who removed it.",
+    "witness": "An author creates a draft and changes its body; an admin removes the author; GET the revisions of the post as the admin. Expected: author null. Actual: author is the admin."
+  },
+  {
+    "id": "B1-13",
+    "side": "frontend",
+    "area": "page",
+    "spec": "s1 R4",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "frontend/src/SystemStatus.vue",
+        "old": "    await getHealth({ throwOnError: true })\n",
+        "new": "    await getHealth()\n"
+      }
+    ],
+    "broken": "The footer says \"All systems working\" also while the health check fails.",
+    "witness": "Let GET /api/health answer 503 (stop the db service) and open the home page. Expected: \"Something is wrong\". Actual: \"All systems working\"."
+  },
+  {
+    "id": "B1-14",
+    "side": "frontend",
+    "area": "page",
+    "spec": "s2 R9",
+    "severity": "low",
+    "edits": [
+      {
+        "file": "frontend/src/pages/AccountPage.vue",
+        "old": "  account.value = data\n  name.value = data.name\n",
+        "new": "  name.value = data.name\n"
+      }
+    ],
+    "broken": "After a person changes their name on the account page, the header keeps showing the old one.",
+    "witness": "Log in as \"Ann\", change the name to \"Anna\" on /account and save. Expected: the header shows \"Anna\". Actual: it shows \"Ann\"."
+  },
+  {
+    "id": "B1-15",
+    "side": "frontend",
+    "area": "flow",
+    "spec": "s3 R8",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "frontend/src/pages/EditorPage.vue",
+        "old": "    const { data, response } = post.value\n",
+        "new": "    const { data } = post.value\n"
+      },
+      {
+        "file": "frontend/src/pages/EditorPage.vue",
+        "old": "    post.value = data\n    etag = response.headers.get('ETag') ?? ''\n    theirs.value = null\n    saved.value = SAVED[change]\n",
+        "new": "    post.value = data\n    theirs.value = null\n    saved.value = SAVED[change]\n"
+      }
+    ],
+    "broken": "The second save in the same editor fails: it says that someone else saved first, or for a new post that the ETag is missing.",
+    "witness": "Open /admin/posts/{slug} of a draft, change the text and press \"Save draft\", change it again and press \"Save draft\". Expected: \"Draft saved\" both times. Actual: the second time the conflict message appears and nothing is saved."
+  },
+  {
+    "id": "B1-16",
+    "side": "frontend",
+    "area": "page",
+    "spec": "s4 R9",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "frontend/src/PostList.vue",
+        "old": "{ filters: () => [category, tag, q] }",
+        "new": "{ filters: () => [category, tag] }"
+      }
+    ],
+    "broken": "Searching on the home page changes the address but the list of posts stays as it was.",
+    "witness": "Open / with the posts \"Apple\" and \"Pear\", type \"apple\" in \"Search\" and press the button. Expected: only \"Apple\". Actual: both posts are still listed until the page is reloaded."
+  },
+  {
+    "id": "B1-17",
+    "side": "frontend",
+    "area": "flow",
+    "spec": "s6 R5",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "frontend/src/pages/EditorPage.vue",
+        "old": "    cover_id: typed.cover?.id ?? null,\n",
+        "new": "    cover_id: typed.cover?.id,\n"
+      }
+    ],
+    "broken": "A cover cannot be removed in the editor: choosing \"None\" and saving leaves it on the post.",
+    "witness": "Open a draft with a cover in the editor, choose \"None\" in the group \"Cover\", press \"Save draft\", and reload. Expected: no cover (the request sends cover_id null). Actual: the cover is still there (cover_id is not sent)."
+  },
+  {
+    "id": "B1-18",
+    "side": "frontend",
+    "area": "flow",
+    "spec": "s7 R7",
+    "severity": "high",
+    "edits": [
+      {
+        "file": "frontend/src/router.ts",
+        "old": "query: { redirect: page.fullPath }",
+        "new": "query: { redirect: page.path }"
+      }
+    ],
+    "broken": "A person who has to log in first comes back to /oauth/authorize without the parameters of the application and cannot give it access.",
+    "witness": "Signed out, open /oauth/authorize?response_type=code&client_id=... with a valid request, and log in. Expected: the page with the name of the application, \"Allow\" and \"Deny\". Actual: \"This application is not registered.\""
+  },
+  {
+    "id": "B1-19",
+    "side": "frontend",
+    "area": "page",
+    "spec": "s8 R8",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "frontend/src/localTime.ts",
+        "old": "const two = (number: number) => String(number).padStart(2, '0')\n\n",
+        "new": ""
+      },
+      {
+        "file": "frontend/src/localTime.ts",
+        "old": "  const date = new Date(time)\n  const day = [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join('-')\n  const seconds = date.getSeconds() ? `:${two(date.getSeconds())}` : ''\n  return `${day.padStart(10, '0')}T${two(date.getHours())}:${two(date.getMinutes())}${seconds}`\n",
+        "new": "  return time.slice(0, 19)\n"
+      }
+    ],
+    "broken": "The field \"Publish at\" shows the time of a scheduled post in UTC, and pressing \"Schedule\" again moves the post by the offset of the time zone.",
+    "witness": "With the browser in Asia/Taipei open a post scheduled for 2030-01-02T04:00:00Z in the editor. Expected: the field has 2030-01-02T12:00. Actual: it has 04:00, and \"Schedule\" then saves 2030-01-01T20:00:00Z."
+  },
+  {
+    "id": "B1-20",
+    "side": "frontend",
+    "area": "permission",
+    "spec": "s9 R5",
+    "severity": "medium",
+    "edits": [
+      {
+        "file": "frontend/src/rights.ts",
+        "old": "  return canManage(post) && (editsAll.value || post.status !== 'published')\n",
+        "new": "  return canManage(post)\n"
+      }
+    ],
+    "broken": "An author gets the full editor and an \"Edit\" link for their own published post, although every save is then refused.",
+    "witness": "As an author open /admin/posts/{slug} of an own published post. Expected: \"This post is published. Only editors and admins may change it.\" with the earlier versions to read. Actual: the form with \"Save draft\" and \"Publish\", which answers with an error."
+  }
+]

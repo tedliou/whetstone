@@ -1,0 +1,46 @@
+{
+ "id": "A1-11",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 291546,
+  "failed": [
+   "tests/test_scheduling.py::test_a_post_that_was_published_before_keeps_its_first_time",
+   "tests/test_scheduling.py::test_a_post_is_published_everywhere_when_its_time_comes"
+  ],
+  "tail": "t': 404,...uled': 1, ...}\nE         \nE         Omitting 6 identical items, use -vv to show\nE         Differing items:\nE         {'read by MCP': True} != {'read by MCP': False}\nE         {'comments': 200} != {'comments': 404}\nE         {'comment': 201} != {'comment': 404}\nE         {'post': 200} != {'post': 404}\nE         Use -v to get more diff\n\ntests/test_scheduling.py:195: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_scheduling.py::test_a_post_that_was_published_before_keeps_its_first_time\nFAILED tests/test_scheduling.py::test_a_post_is_published_everywhere_when_its_time_comes\n============ 2 failed, 449 passed, 2 warnings in 234.15s (0:03:54) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 86555,
+   "failed": [
+    "8.R4 another status before the time counts at once",
+    "scheduled posts",
+    "8.R2 9.R5 a scheduled post is a draft until its time, and published from then on",
+    "time"
+   ],
+   "tail": "    not ok 2 - 8.R4 another status before the time counts at once\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 13 - scheduled posts\n  error: '1 subtest failed'\n    not ok 1 - 8.R2 9.R5 a scheduled post is a draft until its time, and published from then on\n      error: |-\n      expected: true\n      actual: false\nnot ok 15 - time\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 75537,
+   "failed": [
+    "8-R2 9-R5 a scheduled post is a draft until its time, and published from then on",
+    "8-R3 8-R4 the list of scheduled posts, and changing one before its time",
+    "scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 2 - 8-R2 9-R5 a scheduled post is a draft until its time, and published from then on\n      error: |-\n      expected: 404\n      actual: 200\n    not ok 3 - 8-R3 8-R4 the list of scheduled posts, and changing one before its time\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 7 - scheduled posts and earlier versions\n  error: '2 subtests failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 74720,
+   "failed": [
+    "8-R2, 8-R4, 9-R5 a post appears at its time",
+    "spec 8: scheduled posts and earlier versions"
+   ],
+   "tail": "    not ok 2 - 8-R2, 8-R4, 9-R5 a post appears at its time\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 9 - spec 8: scheduled posts and earlier versions\n  error: '1 subtest failed'"
+  }
+ }
+}

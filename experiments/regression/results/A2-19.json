@@ -1,0 +1,43 @@
+{
+ "id": "A2-19",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 271915,
+  "failed": [
+   "an image that is uploaded appears, and one that is refused stays in the fields 1070ms",
+   "src/App.test.ts > an image that is uploaded appears, and one that is refused stays in the fields"
+  ],
+  "tail": "nd answers an application with Allow 108ms\n   ✓ a visitor signs in and answers an application with Deny 107ms\n   ✓ a person removes the access of an application 106ms\n   ✓ a post is scheduled in the time zone of the reader 211ms\n   ✓ the own posts show when a scheduled one appears, in the time zone of the reader 57ms\n   ✓ an earlier version is restored, and the next save starts from it 210ms\n   ✓ the earlier versions are read page by page 158ms\n   ✓ an author reads the earlier versions of their post but cannot change it once it is published 161ms\n   ✓ what was typed is still there when the sign-in ends while a list is loaded 158ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/App.test.ts > an image that is uploaded appears, and one that is refused stays in the fields\nAssertionError: expected [] to deeply equal [ '/media/2-thumbnail.webp' ]\n\n- Expected\n+ Received\n\n- [\n-   \"/media/2-thumbnail.webp\",\n- ]\n+ []\n\n ❯ src/App.test.ts:490:44\n    488|   await vi.waitFor(() => expect(button('Upload').disabled).toBe(false))\n    489|   choose()\n    490|   await vi.waitFor(() => expect(sources()).toEqual(['/media/2-thumbnai…\n       |                                            ^\n    491|   expect(sent?.get('alt')).toBe('Alt 2')\n    492|   expect(await (sent?.get('file') as File).text()).toBe('bytes')\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 38 passed (39)\n   Start at  20:15:28\n   Duration  7.46s (tests 74%, transform 16%, environment 7%, import 2%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 87066,
+   "failed": [
+    "6.R7 6.R3 uploading an image, which is upright and has a small copy",
+    "pages"
+   ],
+   "tail": "    not ok 12 - 6.R7 6.R3 uploading an image, which is upright and has a small copy\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 73734,
+   "failed": [
+    "6-R7 uploading an image",
+    "pages"
+   ],
+   "tail": "    not ok 8 - 6-R7 uploading an image\n      error: |-\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 71712,
+   "failed": [
+    "6-R3, 6-R7 images",
+    "the pages"
+   ],
+   "tail": "    not ok 10 - 6-R3, 6-R7 images\n      error: |-\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

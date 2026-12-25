@@ -1,0 +1,44 @@
+{
+ "id": "A1-08",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 308314,
+  "failed": [
+   "tests/test_comments.py::test_replies_are_hidden_while_a_comment_above_is_not_approved"
+  ],
+  "tail": "status)\n            assert (changed.status_code, changed.json()[\"status\"]) == (200, status)\n            assert (site.seen(), site.seen(\"bob\")) == (seen, seen_by_bob), (comment, status)\n>           assert site.count() == len(seen)\nE           AssertionError: assert 3 == 1\nE            +  where 3 = count()\nE            +    where count = <tests.test_comments.Site object at 0x7f82a83fe550>.count\nE            +  and   1 = len(['other'])\n\ntests/test_comments.py:277: AssertionError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_comments.py::test_replies_are_hidden_while_a_comment_above_is_not_approved\n============ 1 failed, 450 passed, 2 warnings in 249.96s (0:04:09) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 82155,
+   "failed": [
+    "5.R6 what is below spam or a pending comment does not appear",
+    "comments"
+   ],
+   "tail": "    not ok 6 - 5.R6 what is below spam or a pending comment does not appear\n      error: |-\n      expected: 1\n      actual: 3\nnot ok 7 - comments\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 76945,
+   "failed": [
+    "5-R6 5-R7 what is below spam is not shown",
+    "comments",
+    "3-R9 4-R9 9-R3 finding posts",
+    "pages"
+   ],
+   "tail": "    not ok 5 - 5-R6 5-R7 what is below spam is not shown\n      error: |-\n      expected: 1\n      actual: 3\nnot ok 3 - comments\n  error: '1 subtest failed'\n    not ok 6 - 3-R9 4-R9 9-R3 finding posts\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - pages"
+  },
+  "3": {
+   "code": 1,
+   "ms": 79074,
+   "failed": [
+    "5-R6, 5-R7 replies below a hidden comment",
+    "spec 5: comments"
+   ],
+   "tail": "    not ok 5 - 5-R6, 5-R7 replies below a hidden comment\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 3 - spec 5: comments\n  error: '1 subtest failed'"
+  }
+ }
+}

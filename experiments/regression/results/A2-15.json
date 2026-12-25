@@ -1,0 +1,45 @@
+{
+ "id": "A2-15",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 368254,
+  "failed": [
+   "a new post gets its address, and the next save changes that post 246ms",
+   "a post is scheduled in the time zone of the reader 1115ms",
+   "src/App.test.ts > a new post gets its address, and the next save changes that post",
+   "src/App.test.ts > a post is scheduled in the time zone of the reader"
+  ],
+  "tail": "save changes that post\nAssertionError: expected [ { title: 'Hello', …(4) }, …(4) ] to deeply equal [ { title: 'Hello', …(5) }, …(4) ]\n\n- Expected\n+ Received\n\n@@ -3,11 +3,10 @@\n      \"body\": \"text\",\n      \"category_ids\": [\n        3,\n      ],\n      \"cover_id\": null,\n-     \"status\": \"draft\",\n      \"tags\": [\n        \"Vue\",\n        \" API \",\n      ],\n      \"title\": \"Hello\",\n\n ❯ src/App.test.ts:288:17\n    286|   const fields = { title: 'Hello', body: 'text', category_ids: [3], ta…\n    287|   const published = { ...fields, status: 'published' }\n    288|   expect(saved).toEqual([{ ...fields, status: 'draft' }, '\"1\"', publis…\n       |                 ^\n    289| })\n    290|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/App.test.ts > a post is scheduled in the time zone of the reader\nAssertionError: expected [ 'scheduled', undefined ] to deeply equal [ 'draft', undefined ]\n\n- Expected\n+ Received\n\n  [\n-   \"draft\",\n+   \"scheduled\",\n    undefined,\n  ]\n\n ❯ src/App.test.ts:614:43\n    612|   expect(field()).toMatch(/^2030-01-03T07:00/)\n    613|   button('Save draft').click()\n    614|   await vi.waitFor(() => expect(saved[1]).toEqual(['draft', undefined]…\n       |                                           ^\n    615|   await vi.waitFor(() => expect(field()).toBe(''))\n    616|   button('Schedule').click()\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n\n Test Files  1 failed (1)\n      Tests  2 failed | 37 passed (39)\n   Start at  19:58:42\n   Duration  8.66s (tests 67%, transform 21%, environment 8%, import 3%)\n\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 92618,
+   "failed": [
+    "3.R9 \"Save draft\" unpublishes, and the editor says when someone else saved first",
+    "pages"
+   ],
+   "tail": "    not ok 9 - 3.R9 \"Save draft\" unpublishes, and the editor says when someone else saved first\n      error: |-\n      expected: 404\n      actual: 200\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 1,
+   "ms": 77787,
+   "failed": [
+    "3-R9 4-R9 6-R7 writing and publishing a post",
+    "pages"
+   ],
+   "tail": "    not ok 4 - 3-R9 4-R9 6-R7 writing and publishing a post\n      error: |-\n        + actual - expected\n      expected: 'draft'\n      actual: 'published'\nnot ok 1 - pages\n  error: '1 subtest failed'"
+  },
+  "3": {
+   "code": 1,
+   "ms": 74352,
+   "failed": [
+    "3-R9, 4-R9 writing a post",
+    "the pages"
+   ],
+   "tail": "    not ok 4 - 3-R9, 4-R9 writing a post\n      error: |-\n        + actual - expected\n      expected: 'draft'\n      actual: 'published'\nnot ok 1 - the pages\n  error: '1 subtest failed'"
+  }
+ }
+}

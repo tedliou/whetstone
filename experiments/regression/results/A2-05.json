@@ -1,0 +1,45 @@
+{
+ "id": "A2-05",
+ "app": "A",
+ "bad": null,
+ "check": {
+  "code": 1,
+  "ms": 260839,
+  "failed": [
+   "tests/test_account.py::test_a_new_password_needs_the_current_one[current0]"
+  ],
+  "tail": "i: TestClient, current: dict[str, Any]) -> None:\n        register(api, \"ann@example.com\")\n        ann = sign_in(api, \"ann@example.com\")\n        change = {\"name\": \"Anna\", \"password\": NEW_PASSWORD, **current}\n        response = api.patch(\"/api/users/me\", json=change, headers=ann)\n>       assert (response.status_code, response.json()[\"code\"]) == (403, \"wrong_password\")\n                                      ^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: 'code'\n\ntests/test_account.py:41: KeyError\n=============================== warnings summary ===============================\ntests/test_media.py::test_the_most_pixels[more]\n  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40008000 pixels) exceeds limit of 40000000 pixels, could be decompression bomb DOS attack.\n    warnings.warn(\n\ntests/test_tokens.py::test_which_tokens_are_accepted[change5-change-me-please-for-local-use-only-HS512-401]\n  /app/.venv/lib/python3.13/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 35 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.\n    return self._jws.encode(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_account.py::test_a_new_password_needs_the_current_one[current0]\n============ 1 failed, 450 passed, 2 warnings in 210.22s (0:03:30) =============\n"
+ },
+ "suites": {
+  "1": {
+   "code": 1,
+   "ms": 89517,
+   "failed": [
+    "2.R5 own name and password",
+    "accounts",
+    "4.R4 a post has categories and tags, by name",
+    "tags and search"
+   ],
+   "tail": "    not ok 6 - 2.R5 own name and password\n      error: |-\n      expected: 403\n      actual: 200\nnot ok 2 - accounts\n  error: '1 subtest failed'\n    not ok 1 - 4.R4 a post has categories and tags, by name\n      error: |-\n      expected: 201\n      actual: 503\nnot ok 9 - tags and search\n  error: '1 subtest failed'"
+  },
+  "2": {
+   "code": 0,
+   "ms": 74009,
+   "failed": [],
+   "tail": ""
+  },
+  "3": {
+   "code": 1,
+   "ms": 83695,
+   "failed": [
+    "2-R5 the own account and a new password",
+    "spec 2: accounts",
+    "7-R2 tools have the rights of the person at that moment",
+    "spec 7: applications and the MCP server",
+    "5-R9 comments",
+    "the pages"
+   ],
+   "tail": "    not ok 5 - 2-R5 the own account and a new password\n      error: |-\n        + actual - expected\n      expected:\n      actual:\nnot ok 1 - spec 2: accounts\n  error: '1 subtest failed'\n    not ok 2 - 7-R2 tools have the rights of the person at that moment\n      error: |-\n      expected: 200\n      actual: 500\nnot ok 2 - spec 7: applications and the MCP server"
+  }
+ }
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "at": 2026,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git ls-files; env | grep -E 'COMPOSE|^PORT'; docker images | head -40; docker ps"
+ },
+ {
+  "at": 6341,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat .gitattributes .gitignore README.md; docker volume ls; docker network ls; docker compose version; docker run --rm node:24-slim sh -c 'node -v; for p in @hey-api/openapi-ts vue vite typescript vue-router vue-tsc @vitejs/plugin-vue vitest @vue/test-utils jsdom eslint eslint-plugin-vue typescript-e"
+ },
+ {
+  "at": 204956,
+  "sub": false,
+  "name": "Bash",
+  "what": "mkdir -p backend/{app,migrations/versions,tests,smoke} frontend/src/pages scripts .github/workflows\ncat > compose.yaml <<'E'\nname: presswork\n\nservices:\n  db:\n    image: mysql:8.4\n    restart: unless-stopped\n    environment:\n      MYSQL_DATABASE: presswork\n      MYSQL_USER: presswork\n      MYSQL_PASS"
+ },
+ {
+  "at": 242647,
+  "sub": false,
+  "name": "Bash",
+  "what": "time bash scripts/check.sh > /tmp/check.log 2>&1; echo exit $?; sed -n '/=== backend: lint/,$p' /tmp/check.log | grep -vE '^ (Container|Network|Image|Volume) '"
+ },
+ {
+  "at": 321168,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E' 2>/dev/null || echo nopython\nE\nsed -i 's/from app.main import app as main_app/from app.main import create_app/; s/main_app\\.openapi()/create_app().openapi()/' backend/app/openapi.py\nsed -i '/^  db:/,/^$/d' compose.check.yaml\nsed -i 's/^# Used by.*/# Used by scripts\\/check.sh on top of"
+ },
+ {
+  "at": 458122,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i 's|^cd \"$(dirname \"$0\")/..\"$|cd \"$(dirname \"$0\")/..\" \\|\\| exit|' scripts/check.sh\ngit rm -q SPEC.md; git add -A\ngit commit -qm \"feat: a running site with a database, an API, and a web page\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\"\nS='<home>/AppData/Local/Temp/claude/s/25708561"
+ },
+ {
+  "at": 550547,
+  "sub": false,
+  "name": "Bash",
+  "what": "docker compose up --build --wait --scale api=2 > /tmp/s.log 2>&1; echo fresh scale $?; tail -8 /tmp/s.log\ndocker compose up --wait >/dev/null 2>&1; echo back to 1: $?\ndocker compose stop db 2>/dev/null; sleep 35; docker compose ps --format '{{.Name}} {{.Status}}'; docker compose start db 2>/dev/null"
+ },
+ {
+  "at": 617637,
+  "sub": false,
+  "name": "Bash",
+  "what": "rm -rf '<home>/AppData/Local/Temp/claude/s/257085610019/scratchpad/clone'\nbash scripts/check.sh > /tmp/check.log 2>&1; r=$?; tail -1 /tmp/check.log; [ $r = 0 ] && git switch -q main && git merge --no-ff spec-1 -m \"Merge spec-1: a running site with a database, an API, and a web page\n\nCo-Authored-By: "
+ }
+]

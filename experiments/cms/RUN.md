@@ -72,6 +72,12 @@ done; echo "ended with $code"
 - 只能動 `cmslab-` 開頭的 Docker 資源，不要執行任何 `prune`。
 - `lab/raw` 是完整對話紀錄，只留在電腦上。
 
+## 第 4 到第 9 份規格
+
+2026-12-25 18:45 加入。第 1 到第 3 份的比較在 `milestone-1/`。接下來只跑 `new` 和 `none`，共 12 次，用第二階段的同一段迴圈就會從第 4 份接著跑，已完成的會略過；`run.mjs` 只改了組別。`whetstone-new` 維持原本的 commit，`TEMP`、`TMP`、`TMPDIR` 照舊指到已共享的資料夾。
+
+全部跑完就停下，把結束時間寫進 `notes.md`。驗收由雲端評分，電腦不用另外寫一套。
+
 ## 之後
 
 第三階段把跑完的專案推到公開 repo，用 GitHub 的免費 runner 量 CI，等第一輪跑完再補。現在不要建立 repo。

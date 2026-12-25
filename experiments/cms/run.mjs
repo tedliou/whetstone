@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const work = resolve(arg('work')); const out = resolve(arg('out')); const root = resolve(arg('root'));
 const round = Number(arg('round', 1)); const specs = Number(arg('specs', 9));
-const ARMS = ['new', 'old', 'none'];
+// old stopped after spec 3 (milestone 1): it cost almost twice as much as new for the same result.
+const ARMS = ['new', 'none'];
 const PORTS = { new: 18100, old: 18200, none: 18300 };
 const TIMEOUT = 120 * 60_000;
 

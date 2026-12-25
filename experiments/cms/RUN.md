@@ -1,12 +1,12 @@
 # 在作者電腦上跑 CMS 大型對照
 
-作者 2026-12-25 12:28 要求：用一個類似 WordPress 的 CMS 測試 Whetstone 在較大專案的表現（Python 後端、Vue 前端、MySQL、會員、JWT、OAuth MCP Server、Docker image）。這份檔案分階段補完；目前只有第一階段可以執行。
+作者 2026-12-25 12:28 要求：用一個類似 WordPress 的 CMS 測試 Whetstone 在較大專案的表現（Python 後端、Vue 前端、MySQL、會員、JWT、OAuth MCP Server、Docker image）。這份檔案分階段補完；目前到第二階段。
 
 ## 會用到的東西（一次列齊）
 
 | 項目 | 用途 | 範圍 |
 |---|---|---|
-| `claude -p`（opus、effort medium） | 受測的開發 session | 和 `experiments/pc` 相同的登入 |
+| `claude -p`（opus、effort medium） | 受測的開發 session，可用網頁搜尋查官方文件 | 和 `experiments/pc` 相同的登入 |
 | Docker（Desktop 或 Engine，含 compose） | 建置與執行受測專案 | 只操作名稱以 `cmslab-` 開頭的 compose 專案、容器、映像與 volume |
 | Docker Hub 等公開映像 | `python`、`node`、`mysql`、`nginx`、`playwright`、`gitleaks` | 只下載，約 5 到 10 GB |
 | PyPI 與 npm 套件 | CMS 的相依套件 | 只裝在容器內，不裝在 Windows 上 |
@@ -32,4 +32,46 @@ df -h /e
 - Docker 有裝但沒開：啟動 Docker Desktop 再查一次。
 - Docker 沒裝：不要自己裝，寫進 `env.md`，並回報這件事需要作者決定。
 
-推完後等這份檔案出現「第二階段」，每 5 分鐘 `git pull` 一次。
+## 第二階段：跑對照
+
+2026-12-25 12:40 加入。環境檢查通過，Docker 記憶體調到 8 GB 之後就可以開始。
+
+| 組別 | 做法 |
+|---|---|
+| `new` | 載入這條分支的 Whetstone plugin，用 `/whetstone:implement` 做每份規格 |
+| `old` | 現行版的實作規則（TDD）加上兩個審查子代理。現行版的 skill 沒有 GitHub 就會停，所以用同樣的規則文字 |
+| `none` | 只說照規格做完 |
+
+三組各自從空專案開始，依序做 `specs/1.md` 到 `9.md`，每份規格一個新的 `claude -p`。一次只跑一個，三組輪流先跑，時間才不會互相影響。
+
+先把映像抓好，讓第一組不用多等下載。路徑若和你的不同，換成你那份 clone 的位置：
+
+```bash
+for i in python:3.13-slim node:24-slim mysql:8.4 nginx:1.29-alpine; do docker pull -q $i; done
+cd /e/whetstone-lab/cms-experiment
+[ -d whetstone-new ] || git clone -q -b claude/whetstone-lean-workflow https://github.com/tedliou/whetstone whetstone-new
+cd whetstone && git pull --no-rebase
+```
+
+`whetstone-new` 是受測的版本，開跑後不要再 pull，把它的 commit 寫進 `experiments/cms/notes.md`。
+
+```bash
+while true; do
+  git pull -q --no-rebase
+  node experiments/cms/run.mjs --work /e/whetstone-lab/cms-experiment/lab --out experiments/cms/results --root /e/whetstone-lab/cms-experiment/whetstone-new --one; code=$?
+  gitleaks dir experiments/cms/results --no-banner || { echo "leak check"; break; }
+  git add experiments/cms/results && git commit -q -m "test(experiments): 新增一份 CMS 實測結果" && git pull -q --no-rebase && git push -q
+  [ $code -eq 10 ] || break
+done; echo "ended with $code"
+```
+
+- 目前先做第 1、2 份規格，驗收測試準備好之後，`run.mjs` 的 `--specs` 預設值會調高。結束代碼 0 表示目前的份數跑完：每 10 分鐘 pull 一次，`run.mjs` 有更新就再執行同一段。
+- 結束代碼 3 表示被用量、登入或錯誤擋下。推上已有結果，等一小時再試，連續兩次就停下回報。
+- 每組第一份跑完後看一眼 `result.json`：`permissionDenials` 是 0、`check` 有數字。不對就停下，把原因寫進 `notes.md`。
+- gitleaks 報出受測專案的本機預設值（例如範例用的 `JWT_SECRET`）時，寫進 `notes.md` 後可以照推；真的憑證就停下。
+- 只能動 `cmslab-` 開頭的 Docker 資源，不要執行任何 `prune`。
+- `lab/raw` 是完整對話紀錄，只留在電腦上。
+
+## 之後
+
+第三階段把跑完的專案推到公開 repo，用 GitHub 的免費 runner 量 CI，等第一輪跑完再補。現在不要建立 repo。

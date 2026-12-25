@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const work = resolve(arg('work')); const out = resolve(arg('out')); const root = resolve(arg('root'));
-const round = Number(arg('round', 1)); const specs = Number(arg('specs', 2));
+const round = Number(arg('round', 1)); const specs = Number(arg('specs', 9));
 const ARMS = ['new', 'old', 'none'];
 const PORTS = { new: 18100, old: 18200, none: 18300 };
 const TIMEOUT = 120 * 60_000;

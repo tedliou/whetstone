@@ -1,0 +1,21 @@
+[R2] unchanged
+451 passed, 2 warnings in 161.23s (0:02:41)
+[2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[R2] authors cannot change their scheduled posts
+FAILED tests/test_scheduling.py::test_times_that_are_refused[None] - assert 4...
+FAILED tests/test_scheduling.py::test_times_that_are_refused[2026-12-25T16:30:19.472227+00:00]
+FAILED tests/test_scheduling.py::test_a_scheduled_post_changes - KeyError: 'p...
+FAILED tests/test_scheduling.py::test_until_when_an_author_may_change_their_own_post[scheduled-False-True]
+4 failed, 447 passed, 2 warnings in 107.22s (0:01:47)
+-    if not may_edit(user, post) or (user.role == "author" and post.status == "published"):
++    if not may_edit(user, post) or (user.role == "author" and post.status != "draft"):
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+[R2] authors lose the menu for writing
+[2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+-        <RouterLink v-if="user && user.role !== 'member'" to="/admin/posts">Posts</RouterLink>
++        <RouterLink v-if="user && ['editor', 'admin'].includes(user.role)" to="/admin/posts">Posts</RouterLink>
+-        <RouterLink v-if="user && user.role !== 'member'" to="/admin/media">Media</RouterLink>
++        <RouterLink v-if="user && ['editor', 'admin'].includes(user.role)" to="/admin/media">Media</RouterLink>
+-        <RouterLink v-if="user && user.role !== 'member'" to="/admin/comments">
++        <RouterLink v-if="user && ['editor', 'admin'].includes(user.role)" to="/admin/comments">

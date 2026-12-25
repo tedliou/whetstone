@@ -1,0 +1,11 @@
+[R1] unchanged
+314 passed, 1 warning in 164.71s (0:02:44)
+[2m      Tests [22m [1m[32m60 passed[39m[22m[90m (60)[39m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[R1] authors cannot change their scheduled posts
+314 passed, 1 warning in 108.40s (0:01:48)
+-        if post.status == PostStatus.PUBLISHED:
++        if post.status != PostStatus.DRAFT:
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[R1] authors lose the menu for writing
+[2m      Tests [22m [1m[32m60 passed[39m[22m[90m (60)[39m

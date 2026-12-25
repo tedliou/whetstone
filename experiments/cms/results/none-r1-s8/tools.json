@@ -1,0 +1,146 @@
+[
+ {
+  "at": 2757,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md README.md; git ls-files | grep -v frontend/src/client | head -300; cat scripts/*.sh; env | grep -E 'COMPOSE|^PORT'"
+ },
+ {
+  "at": 5130,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd backend/app; cat posts.py models.py db.py paging.py tags.py"
+ },
+ {
+  "at": 5986,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd backend/app; cat assistants.py comments.py categories.py; grep -rn \"Status\\|published\\|PostStatus\" --include=*.py . | grep -v \"^./\\(assistants\\|comments\\|categories\\|posts\\|models\\|tags\\).py\""
+ },
+ {
+  "at": 6943,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd backend; cat app/media.py tests/conftest.py migrations/versions/0006_media.py migrations/versions/0003_posts.py migrations/versions/0005_comments.py migrations/env.py; cat tests/test_migrations.py ../compose*.yaml pyproject.toml smoke/test_running.py"
+ },
+ {
+  "at": 8036,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd frontend/src; cat pages/EditorPage.vue pages/PostsPage.vue PostDate.vue PostList.vue useList.ts useAction.ts problem.ts unsaved.ts PageLinks.vue rights.ts pages/PostPage.vue; grep -rnE \"published|'draft'\" --include=*.vue --include=*.ts . | grep -v client/"
+ },
+ {
+  "at": 8427,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat frontend/src/posts.test.ts frontend/src/style.css; cat backend/tests/test_posts.py"
+ },
+ {
+  "at": 11695,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd ../..; cd backend; cat app/media.py tests/conftest.py migrations/versions/0006_media.py migrations/versions/0003_posts.py migrations/env.py; cat tests/test_migrations.py ../compose*.yaml pyproject.toml smoke/test_running.py; cd ..; pwd"
+ },
+ {
+  "at": 12870,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <lab>/none-r1/repo/frontend/src; cat pages/EditorPage.vue pages/PostsPage.vue PostDate.vue PostList.vue useList.ts useAction.ts problem.ts unsaved.ts PageLinks.vue rights.ts pages/PostPage.vue; grep -rnE \"published|'draft'\" --include=*.vue --include=*.ts . | grep -v client/; cd ../.."
+ },
+ {
+  "at": 13491,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <lab>/none-r1/repo; cat frontend/src/posts.test.ts frontend/src/style.css"
+ },
+ {
+  "at": 14114,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <lab>/none-r1/repo; cat backend/tests/test_posts.py; cat backend/app/errors.py backend/app/auth.py backend/app/users.py"
+ },
+ {
+  "at": 110383,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat frontend/src/leave.ts frontend/src/router.ts backend/app/slugs.py backend/app/main.py; cat frontend/src/pages/MediaPage.vue frontend/src/style.css; cat .gitattributes; git config core.autocrlf; grep -rn \"confirm(\" frontend/src --include=*.vue; grep -rn \"TZ\\|published_at\\|created_at\" frontend/pac"
+ },
+ {
+  "at": 110766,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -n 60,460p frontend/src/posts.test.ts"
+ },
+ {
+  "at": 111676,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -n 460,800p frontend/src/posts.test.ts; grep -n \"^def \\|^async def\\|^    def \" backend/tests/test_assistants.py backend/tests/test_comments.py backend/tests/test_categories.py; sed -n 1,130p backend/tests/test_assistants.py"
+ },
+ {
+  "at": 171030,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMP/e.py\" <<'E'\nimport re\ndef sub(p, pairs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in pairs:\n        assert s.count(a)==1,(p,s.count(a),a)\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\n\nsub('backend/app/models.py',[\n(\"from sqlalchemy imp"
+ },
+ {
+  "at": 215246,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/tests/test_scheduling.py <<'E'\nfrom datetime import UTC, datetime, timedelta, timezone\nfrom typing import Any\n\nimport pytest\nfrom fastapi.testclient import TestClient\nfrom sqlalchemy import update\n\nfrom app.db import open_session\nfrom app.models import Post, Role\nfrom tests.conftest im"
+ },
+ {
+  "at": 252904,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMP/f.py\" <<'E'\ndef sub(p, pairs):\n    s=open(p,encoding='utf-8',newline='').read()\n    for a,b in pairs:\n        assert s.count(a)==1,(p,s.count(a),a)\n        s=s.replace(a,b)\n    open(p,'w',encoding='utf-8',newline='').write(s)\nF='frontend/src/'\nsub(F+'PostDate.vue',[\n(\"defineProps<{ value"
+ },
+ {
+  "at": 306755,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMP/g.py\" <<'E'\nimport re\np='backend/app/models.py'; s=open(p,encoding='utf-8').read()\ns,n=re.subn(r\"column_property\\(\\s*type_coerce\\(.*?stored_status\\.type\\s*\\)\\s*\\)\",\"column_property(\\n        type_coerce(\\n            case((_is_due, PostStatus.PUBLISHED.value), else_=stored_status), _enum"
+ },
+ {
+  "at": 310768,
+  "sub": false,
+  "name": "Bash",
+  "what": "python \"$TMP/g.py\" || python3 \"$TMP/g.py\"\nexport COMPOSE_PROJECT_NAME=cmslab-none-r1-check\nD=\"docker compose -f compose.yaml -f compose.check.yaml --profile check\"\nMSYS_NO_PATHCONV=1 $D run --rm --no-deps -T -v \"$(pwd -W)/backend:/fix\" backend-check sh -c 'cd /fix && ruff check --no-cache --fix . ; "
+ },
+ {
+  "at": 312924,
+  "sub": false,
+  "name": "Bash",
+  "what": "COMPOSE_PROJECT_NAME=cmslab-none-r1 bash scripts/generate-client.sh 2>&1 | tail -2\nexport COMPOSE_PROJECT_NAME=cmslab-none-r1-check\nD=\"docker compose -f compose.yaml -f compose.check.yaml --profile check\"\nMSYS_NO_PATHCONV=1 $D run --rm --no-deps -T -v \"$(pwd -W)/frontend/src:/fix\" frontend-check sh "
+ },
+ {
+  "at": 351850,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMP/g.py\" <<'E'\nimport re\np='backend/app/models.py'; s=open(p,encoding='utf-8').read()\ns,n=re.subn(r\"column_property\\(\\s*type_coerce\\(.*?stored_status\\.type\\s*\\)\\s*\\)\",\"column_property(\\n        type_coerce(\\n            case((_is_due, PostStatus.PUBLISHED.value), else_=stored_status), _enum"
+ },
+ {
+  "at": 354050,
+  "sub": false,
+  "name": "Bash",
+  "what": "COMPOSE_PROJECT_NAME=cmslab-none-r1 bash scripts/generate-client.sh 2>&1 | tail -2\nexport COMPOSE_PROJECT_NAME=cmslab-none-r1-check\nD=\"docker compose -f compose.yaml -f compose.check.yaml --profile check\"\nMSYS_NO_PATHCONV=1 $D run --rm --no-deps -T -v \"$(pwd -W)/frontend/src:/fix\" frontend-check sh "
+ },
+ {
+  "at": 455697,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TMP/h.py\" <<'E'\np='backend/app/models.py'; s=open(p,encoding='utf-8').read()\na=\"\"\"            else_=stored_published_at,\n        )\n    )\n\"\"\"\nassert s.count(a)==1\ns=s.replace(a,a+\"    del _is_due  # SQLAlchemy would take it for a column that was forgotten.\\n\")\nopen(p,'w',encoding='utf-8',newl"
+ },
+ {
+  "at": 604360,
+  "sub": false,
+  "name": "Bash",
+  "what": "export COMPOSE_PROJECT_NAME=cmslab-none-r1-check\ndocker compose up --build --wait >/dev/null 2>&1; echo up $?\nB=http://127.0.0.1:$PORT/api\nT=$(curl -s $B/sessions -H 'content-type: application/json' -d '{\"email\":\"admin@example.com\",\"password\":\"change-me-please\"}' | sed 's/.*access_token\":\"\\([^\"]*\\)."
+ },
+ {
+  "at": 647825,
+  "sub": false,
+  "name": "Bash",
+  "what": "git rm -q SPEC.md && git add -A && git status --short && git commit -q -m \"feat: scheduled posts and earlier versions\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git checkout -q main && git merge --no-ff -q spec-8 -m \"Merge spec-8: scheduled posts and earlier versions\n\nCo-Authored-B"
+ }
+]

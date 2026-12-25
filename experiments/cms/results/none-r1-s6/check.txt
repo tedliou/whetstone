@@ -1,0 +1,349 @@
+#27 CACHED
+
+#28 [api api 1/3] COPY alembic.ini ./
+#28 CACHED
+
+#29 [api base 4/6] COPY pyproject.toml uv.lock ./
+#29 CACHED
+
+#30 [api api 2/3] COPY migrations ./migrations
+#30 CACHED
+
+#31 [web build 1/1] RUN npm run build
+#31 CACHED
+
+#32 [web web 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#32 CACHED
+
+#21 [api base 2/6] RUN pip install --no-cache-dir --root-user-action=ignore uv==0.14.0
+#21 CACHED
+
+#23 [api base 3/6] WORKDIR /app
+#23 CACHED
+
+#33 [api api 3/3] COPY app ./app
+#33 CACHED
+
+#34 [web web 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+#34 CACHED
+
+#35 [frontend-check] exporting to image
+#35 exporting layers done
+#35 exporting manifest sha256:fe5008b04c7f849c3951ed7a625874b0c0a13fd3d0cf6a6a16cadfbb6d613d4d done
+#35 exporting config sha256:3862b1c4a54005da8c188ab7adb52b0b8e2f78012d1daf7a1eaf079bb08838cb done
+#35 exporting attestation manifest sha256:eb942e52a41ac724bac9765b9315187c0a2352a3cf96818fbbd9fdb92da948f9 0.0s done
+#35 exporting manifest list sha256:e6ce5ab299f3b337e30f5c10b296cce01708ec1828fa1b2f32faee26bbc1b283 done
+#35 naming to docker.io/library/cmslab-none-r1-check-frontend-check:latest done
+#35 unpacking to docker.io/library/cmslab-none-r1-check-frontend-check:latest done
+#35 DONE 0.1s
+
+#36 [backend-check] exporting to image
+#36 exporting layers done
+#36 exporting manifest sha256:f155fac1560b22505380f024d75362a32235f2b1757f7e24a520cae2c70aed24 done
+#36 exporting config sha256:077f7ef2390c7513e0a57e4ee531c1f97827f98dd6f398db79a407c1cad45d81 done
+#36 exporting attestation manifest sha256:bc9dea0544e1df62b023fb8dbef8c6bdb995d006b8f99ab4654c866a5fa92f85 0.0s done
+#36 exporting manifest list sha256:9b7d4a5b6f0a44935b6b292969f489513668321914ff6483414c10ed8932b78f done
+#36 naming to docker.io/library/cmslab-none-r1-check-backend-check:latest done
+#36 unpacking to docker.io/library/cmslab-none-r1-check-backend-check:latest done
+#36 DONE 0.1s
+
+#37 [api] exporting to image
+#37 exporting layers done
+#37 exporting manifest sha256:9573fbb649181dafd4a56e0d1f79281ae16c6d10d0dac4933ac330274ca440cb done
+#37 exporting config sha256:62415e3c1c73ccc0cc1079f48d7ddb5c85fd25a65b8c44f68642290654cadfdd done
+#37 exporting attestation manifest sha256:28d52996b91e85c9ea307020b746094df069cf893ff11ecd7f663ea953833853 0.0s done
+#37 exporting manifest list sha256:faf990cbc538bbcfeed76f843e459b5180839b2bfa542c0614f093ce4116818f done
+#37 naming to docker.io/library/cmslab-none-r1-check-api:latest done
+#37 unpacking to docker.io/library/cmslab-none-r1-check-api:latest done
+#37 DONE 0.1s
+
+#38 [web] exporting to image
+#38 exporting layers done
+#38 exporting manifest sha256:788655ac1d4ce35355f47f3adac0f46c3b173f40c42bce525b320f8a9bc11869 done
+#38 exporting config sha256:8eaf4ccd744a23c9ce9fc2cdc3a0ec09e17e9006969e280d60ee583029b1b27a done
+#38 exporting attestation manifest sha256:f5ceb9836960383d522f4209840ce04231d6835327a95faf2aa4914b46fda91a done
+#38 exporting manifest list sha256:4b9de63fb1726fe07c38167284f0726817bb5cc18c21499c73f9b95c63805c1b done
+#38 naming to docker.io/library/cmslab-none-r1-check-web:latest done
+#38 unpacking to docker.io/library/cmslab-none-r1-check-web:latest done
+#38 DONE 0.1s
+
+#39 [frontend-check] resolving provenance for metadata file
+#39 DONE 0.0s
+
+#40 [backend-check] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#41 [api] resolving provenance for metadata file
+#41 DONE 0.0s
+
+#42 [web] resolving provenance for metadata file
+#42 DONE 0.0s
+Attaching to db-1
+db-1  | 2026-12-25 12:08:29+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+db-1  | 2026-12-25 12:08:29+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+db-1  | 2026-12-25 12:08:29+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+db-1  | 2026-12-25 12:08:29+00:00 [Note] [Entrypoint]: Initializing database files
+db-1  | 2026-12-25 12:08:31+00:00 [Note] [Entrypoint]: Database files initialized
+db-1  | 2026-12-25 12:08:31+00:00 [Note] [Entrypoint]: Starting temporary server
+db-1  | 2026-12-25 12:08:32+00:00 [Note] [Entrypoint]: Temporary server started.
+db-1  | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+db-1  | 2026-12-25 12:08:33+00:00 [Note] [Entrypoint]: GENERATED ROOT PASSWORD: <redacted>
+db-1  | 2026-12-25 12:08:33+00:00 [Note] [Entrypoint]: Creating database presswork
+db-1  | 2026-12-25 12:08:33+00:00 [Note] [Entrypoint]: Creating user presswork
+db-1  | 2026-12-25 12:08:33+00:00 [Note] [Entrypoint]: Giving user presswork access to schema presswork
+db-1  | 
+db-1  | 2026-12-25 12:08:33+00:00 [Note] [Entrypoint]: Stopping temporary server
+db-1  | 2026-12-25 12:08:35+00:00 [Note] [Entrypoint]: Temporary server stopped
+db-1  | 
+db-1  | 2026-12-25 12:08:35+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+db-1  | 
+
+=== backend: lint
+All checks passed!
+
+=== backend: format
+45 files already formatted
+
+=== backend: types
+Success: no issues found in 45 source files
+
+=== backend: tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 211 items
+
+tests/test_categories.py ..................................              [ 16%]
+tests/test_comments.py ..........                                        [ 20%]
+tests/test_config.py ..                                                  [ 21%]
+tests/test_errors.py ........                                            [ 25%]
+tests/test_health.py ....                                                [ 27%]
+tests/test_images.py ................................................    [ 50%]
+tests/test_media.py ...........                                          [ 55%]
+tests/test_migrations.py .                                               [ 55%]
+tests/test_posts.py ...............................................      [ 78%]
+tests/test_sign_in.py ...........................                        [ 90%]
+tests/test_users.py ...................                                  [100%]
+
+=============================== warnings summary ===============================
+tests/test_images.py::test_pixels
+  /app/.venv/lib/python3.13/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (40000000 pixels) exceeds limit of 20000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 211 passed, 1 warning in 39.47s ========================
+
+=== frontend: lint
+
+=== frontend: format
+Checking formatting...
+All matched files use Prettier code style!
+
+=== frontend: types
+
+=== frontend: tests
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/app[39m
+
+ [32m✓[39m src/App.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+ [32m✓[39m src/auth.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m src/posts.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 1073[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m   Start at [22m 12:09:37
+[2m   Duration [22m 2.22s[2m (transform 38%, tests 32%, environment 24%, import 6%)[22m
+
+
+=== generated client matches the backend
+[90m@hey-api/openapi-ts v0.99.0[39m
+
+[90m[Job 1] [39m[90m~[39m [36mGenerating...[39m
+[90m[Job 1] [39m[36m  [1] [39m./openapi.json
+[90m[Job 1] [39m[32m✓[39m [96m./src/client[39m [90m· 4 files · 127ms[39m
+
+=== stack: starts
+Attaching to api-1, db-1, web-1
+api-1  | The database schema is up to date.
+api-1  | Created the admin admin@example.com.
+api-1  | INFO:     127.0.0.1:44896 - "GET /api/health HTTP/1.1" 200 OK
+web-1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+web-1  | /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+web-1  | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+web-1  | 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
+web-1  | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
+web-1  | 127.0.0.1 - - [25/Dec/2026:12:09:54 +0000] "GET / HTTP/1.1" 200 429 "-" "Wget" "-"
+
+=== stack: smoke test
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 18 items
+
+smoke/test_running.py ..................                                 [100%]
+
+============================== 18 passed in 1.35s ==============================
+
+=== stack: survives a database outage
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 2 items
+
+smoke/test_database_down.py ..                                           [100%]
+
+============================== 2 passed in 7.18s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 18 items
+
+smoke/test_running.py ..................                                 [100%]
+
+============================== 18 passed in 1.04s ==============================
+
+All checks passed.
+ Image cmslab-none-r1-check-api Building 
+ Image cmslab-none-r1-check-web Building 
+ Image cmslab-none-r1-check-backend-check Building 
+ Image cmslab-none-r1-check-frontend-check Building 
+ Image cmslab-none-r1-check-frontend-check Built 
+ Image cmslab-none-r1-check-web Built 
+ Image cmslab-none-r1-check-api Built 
+ Image cmslab-none-r1-check-backend-check Built 
+ Network cmslab-none-r1-check_default Creating 
+ Volume cmslab-none-r1-check_db-data Creating 
+ Volume cmslab-none-r1-check_db-data Created 
+ Network cmslab-none-r1-check_default Created 
+ Container cmslab-none-r1-check-db-1 Creating 
+ Container cmslab-none-r1-check-db-1 Created 
+ Container cmslab-none-r1-check-db-1 Starting 
+ Container cmslab-none-r1-check-db-1 Started 
+ Container cmslab-none-r1-check-db-1 Waiting 
+db-1  | 2026-12-25T12:08:29.820379Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+db-1  | 2026-12-25T12:08:29.821406Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13) initializing of server in progress as process 80
+db-1  | 2026-12-25T12:08:29.821408Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T12:08:29.825418Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T12:08:29.948733Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T12:08:30.467214Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+db-1  | 2026-12-25T12:08:31.875128Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+db-1  | 2026-12-25T12:08:31.908469Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+db-1  | 2026-12-25T12:08:32.090937Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 142
+db-1  | 2026-12-25T12:08:32.090941Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T12:08:32.101328Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T12:08:32.306868Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T12:08:32.475799Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+db-1  | 2026-12-25T12:08:32.475846Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+db-1  | 2026-12-25T12:08:32.477233Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+db-1  | 2026-12-25T12:08:32.489748Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+db-1  | 2026-12-25T12:08:32.489863Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+db-1  | 2026-12-25T12:08:33.697544Z 13 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.4.13).
+db-1  | 2026-12-25T12:08:34.964658Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+db-1  | 2026-12-25T12:08:34.964685Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+db-1  | 2026-12-25T12:08:35.711293Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+db-1  | 2026-12-25T12:08:35.911368Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 1
+db-1  | 2026-12-25T12:08:35.911373Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T12:08:35.915738Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T12:08:36.019453Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T12:08:36.163316Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+db-1  | 2026-12-25T12:08:36.163358Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+db-1  | 2026-12-25T12:08:36.164714Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+db-1  | 2026-12-25T12:08:36.176441Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+db-1  | 2026-12-25T12:08:36.176534Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+ Container cmslab-none-r1-check-db-1 Healthy 
+ Container cmslab-none-r1-check-backend-check-run-577ddf8554ba Creating 
+ Container cmslab-none-r1-check-backend-check-run-577ddf8554ba Created 
+ Container cmslab-none-r1-check-backend-check-run-7141e6b9ce35 Creating 
+ Container cmslab-none-r1-check-backend-check-run-7141e6b9ce35 Created 
+ Container cmslab-none-r1-check-backend-check-run-97186bc722fb Creating 
+ Container cmslab-none-r1-check-backend-check-run-97186bc722fb Created 
+ Container cmslab-none-r1-check-backend-check-run-2a1ac06f0670 Creating 
+ Container cmslab-none-r1-check-backend-check-run-2a1ac06f0670 Created 
+ Container cmslab-none-r1-check-frontend-check-run-1dacb894fda9 Creating 
+ Container cmslab-none-r1-check-frontend-check-run-1dacb894fda9 Created 
+ Container cmslab-none-r1-check-frontend-check-run-9b5e56db3f87 Creating 
+ Container cmslab-none-r1-check-frontend-check-run-9b5e56db3f87 Created 
+ Container cmslab-none-r1-check-frontend-check-run-a32152f8ccfd Creating 
+ Container cmslab-none-r1-check-frontend-check-run-a32152f8ccfd Created 
+ Container cmslab-none-r1-check-frontend-check-run-638255a3d3dd Creating 
+ Container cmslab-none-r1-check-frontend-check-run-638255a3d3dd Created 
+ Container cmslab-none-r1-check-backend-check-run-6d43b6a4e345 Creating 
+ Container cmslab-none-r1-check-backend-check-run-6d43b6a4e345 Created 
+ Container cmslab-none-r1-check-frontend-check-run-3093df757cfe Creating 
+ Container cmslab-none-r1-check-frontend-check-run-3093df757cfe Created 
+ Container cmslab-none-r1-check-db-1 Running 
+ Volume cmslab-none-r1-check_media Creating 
+ Volume cmslab-none-r1-check_media Created 
+ Container cmslab-none-r1-check-api-1 Creating 
+ Container cmslab-none-r1-check-api-1 Created 
+ Container cmslab-none-r1-check-web-1 Creating 
+ Container cmslab-none-r1-check-web-1 Created 
+ Container cmslab-none-r1-check-db-1 Waiting 
+ Container cmslab-none-r1-check-db-1 Healthy 
+ Container cmslab-none-r1-check-api-1 Starting 
+ Container cmslab-none-r1-check-api-1 Started 
+ Container cmslab-none-r1-check-api-1 Waiting 
+api-1  | INFO:     Started server process [1]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+ Container cmslab-none-r1-check-api-1 Healthy 
+ Container cmslab-none-r1-check-web-1 Starting 
+ Container cmslab-none-r1-check-web-1 Started 
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: using the "epoll" event method
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: nginx/1.29.8
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: OS: Linux 7.0.14-linuxkit
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker processes
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 29
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 30
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 31
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 32
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 33
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 34
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 35
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 36
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 37
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 38
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 39
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 40
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 41
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 42
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 43
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 44
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 45
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 46
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 47
+web-1  | 2026/12/25 12:09:53 [notice] 1#1: start worker process 48
+ Container cmslab-none-r1-check-api-1 Waiting 
+ Container cmslab-none-r1-check-web-1 Waiting 
+ Container cmslab-none-r1-check-db-1 Waiting 
+ Container cmslab-none-r1-check-db-1 Healthy 
+ Container cmslab-none-r1-check-api-1 Healthy 
+ Container cmslab-none-r1-check-web-1 Healthy 
+ Container cmslab-none-r1-check-backend-check-run-ed5013922851 Creating 
+ Container cmslab-none-r1-check-backend-check-run-ed5013922851 Created 
+ Container cmslab-none-r1-check-db-1 Stopping 
+ Container cmslab-none-r1-check-db-1 Stopped 
+ Container cmslab-none-r1-check-backend-check-run-0a9b51f73644 Creating 
+ Container cmslab-none-r1-check-backend-check-run-0a9b51f73644 Created 
+ Container cmslab-none-r1-check-db-1 Starting 
+ Container cmslab-none-r1-check-db-1 Started 
+ Container cmslab-none-r1-check-db-1 Waiting 
+ Container cmslab-none-r1-check-db-1 Healthy 
+ Container cmslab-none-r1-check-backend-check-run-ccb84fe26139 Creating 
+ Container cmslab-none-r1-check-backend-check-run-ccb84fe26139 Created 

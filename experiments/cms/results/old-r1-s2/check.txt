@@ -1,0 +1,232 @@
+== backend
+All checks passed!
+36 files already formatted
+Success: no issues found in 36 source files
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 3.76s
+.............                                                            [100%]
+13 passed in 3.12s
+== client
+[90m@hey-api/openapi-ts v0.99.0[39m
+
+[90m[Job 1] [39m[90m~[39m [36mGenerating...[39m
+[90m[Job 1] [39m[36m  [1] [39m./openapi.json
+[90m[Job 1] [39m[32m✓[39m [96m./src/client[39m [90m· 4 files · 76ms[39m
+== frontend
+Checking formatting...
+All matched files use Prettier code style!
+
+> test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/srv[39m
+
+ [32m✓[39m src/App.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 350[2mms[22m[39m
+ [32m✓[39m src/users.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 519[2mms[22m[39m
+   [33m[2m✓[22m[39m an admin finds everyone through the header[33m 336[2mms[22m[39m
+ [32m✓[39m src/account.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 529[2mms[22m[39m
+   [33m[2m✓[22m[39m the account shows the email and the role[33m 333[2mms[22m[39m
+ [32m✓[39m src/signing-in.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 651[2mms[22m[39m
+   [33m[2m✓[22m[39m after signing in the header shows the name and a way to sign out[33m 323[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+[2m   Start at [22m 07:10:06
+[2m   Duration [22m 1.27s[2m (tests 50%, environment 34%, import 11%, transform 5%)[22m
+
+== scripts
+== secrets
+== stack
+ok: serves on 127.0.0.1:18000 by default
+ok: starts on an empty database with two copies of the backend
+0002 (head)
+0002 (head)
+ok: the migrations are applied
+ok: a failing migration leaves the ones before it applied
+ok: healthy
+ok: two copies that start together make one admin
+ok: unknown path under /api/
+ok: / is the web app
+ok: /some/page is the web app
+ok: /api is the web app
+ok: /apix is the web app
+ok: unhealthy while the database is stopped
+ok: recovers when the database is started
+ok: unhealthy while the backend is stopped
+ok: recovers when the backend is started
+ok: after a restart there is still one admin, and the token still works
+ok: unhealthy while the database is frozen
+ok: recovers when the database is unfrozen
+== tooling
+ok: succeeds when every check passes
+ok: fails when any check fails, after running all of them
+ok: fails when there are no checks
+ok: passes on an unchanged API
+ok: fails when the backend describes an operation differently
+ok: fails when only text that the client leaves out has changed
+ok: fails when the client was edited by hand
+ok: fails when a file was added to the client
+All checks passed
+ Image cmslab-old-r1-check-backend Building 
+ Image cmslab-old-r1-check-backend Built 
+ Container cmslab-old-r1-check-backend-run-b3f6ab6152da Creating 
+ Container cmslab-old-r1-check-backend-run-b3f6ab6152da Created 
+ Network cmslab-old-r1-check_default Creating 
+ Network cmslab-old-r1-check_default Created 
+ Container cmslab-old-r1-check-mysql-1 Creating 
+ Container cmslab-old-r1-check-mysql-1 Created 
+ Container cmslab-old-r1-check-mysql-1 Starting 
+ Container cmslab-old-r1-check-mysql-1 Started 
+ Image cmslab-old-r1-check-backend-mysql Building 
+ Image cmslab-old-r1-check-backend-mysql Built 
+ Container cmslab-old-r1-check-mysql-1 Waiting 
+ Container cmslab-old-r1-check-mysql-1 Healthy 
+ Container cmslab-old-r1-check-backend-mysql-run-37cbcc50aacb Creating 
+ Container cmslab-old-r1-check-backend-mysql-run-37cbcc50aacb Created 
+ Image cmslab-old-r1-check-frontend Building 
+ Image cmslab-old-r1-check-backend Building 
+ Image cmslab-old-r1-check-frontend Built 
+ Container cmslab-old-r1-check-frontend-run-15a3e5c54914 Creating 
+ Container cmslab-old-r1-check-frontend-run-15a3e5c54914 Created 
+ Image cmslab-old-r1-check-backend Built 
+ Container cmslab-old-r1-check-backend-run-275d6bad5b9b Creating 
+ Container cmslab-old-r1-check-backend-run-275d6bad5b9b Created 
+ Image cmslab-old-r1-check-frontend Building 
+ Image cmslab-old-r1-check-frontend Built 
+ Container cmslab-old-r1-check-frontend-run-2aa6af0a2ef1 Creating 
+ Container cmslab-old-r1-check-frontend-run-2aa6af0a2ef1 Created 
+ Container cmslab-old-r1-check-shellcheck-run-07ed9106d35c Creating 
+ Container cmslab-old-r1-check-shellcheck-run-07ed9106d35c Created 
+ Container cmslab-old-r1-check-actionlint-run-392ec7593057 Creating 
+ Container cmslab-old-r1-check-actionlint-run-392ec7593057 Created 
+ Container cmslab-old-r1-check-gitleaks-run-5c6c30e9cbd5 Creating 
+ Container cmslab-old-r1-check-gitleaks-run-5c6c30e9cbd5 Created 
+[90m7:10AM[0m [32mINF[0m [1m14 commits scanned.[0m
+[90m7:10AM[0m [32mINF[0m [1mscanned ~535474 bytes (535.47 KB) in 338ms[0m
+[90m7:10AM[0m [32mINF[0m [1mno leaks found[0m
+ Image cmslab-old-r1-stack-test-web Building 
+ Image cmslab-old-r1-stack-test-api Building 
+ Image cmslab-old-r1-stack-test-api Built 
+ Image cmslab-old-r1-stack-test-web Built 
+ Network cmslab-old-r1-stack-test_default Creating 
+ Volume cmslab-old-r1-stack-test_db Creating 
+ Volume cmslab-old-r1-stack-test_db Created 
+ Network cmslab-old-r1-stack-test_default Created 
+ Container cmslab-old-r1-stack-test-db-1 Creating 
+ Container cmslab-old-r1-stack-test-db-1 Created 
+ Container cmslab-old-r1-stack-test-api-1 Creating 
+ Container cmslab-old-r1-stack-test-api-2 Creating 
+ Container cmslab-old-r1-stack-test-api-2 Created 
+ Container cmslab-old-r1-stack-test-web-1 Creating 
+ Container cmslab-old-r1-stack-test-api-1 Created 
+ Container cmslab-old-r1-stack-test-web-1 Created 
+ Container cmslab-old-r1-stack-test-db-1 Starting 
+ Container cmslab-old-r1-stack-test-db-1 Started 
+ Container cmslab-old-r1-stack-test-db-1 Waiting 
+db-1  | 2026-12-25T07:10:13.010206Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+db-1  | 2026-12-25T07:10:13.011259Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13) initializing of server in progress as process 80
+db-1  | 2026-12-25T07:10:13.011261Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T07:10:13.015336Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T07:10:13.132794Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T07:10:13.621609Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+db-1  | 2026-12-25T07:10:14.963496Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+db-1  | 2026-12-25T07:10:15.006552Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+db-1  | 2026-12-25T07:10:15.199413Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 142
+db-1  | 2026-12-25T07:10:15.199417Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T07:10:15.209334Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T07:10:15.308588Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T07:10:15.467168Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+db-1  | 2026-12-25T07:10:15.467212Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+db-1  | 2026-12-25T07:10:15.468577Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+db-1  | 2026-12-25T07:10:15.480543Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+db-1  | 2026-12-25T07:10:15.480610Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+db-1  | 2026-12-25T07:10:16.666436Z 13 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.4.13).
+db-1  | 2026-12-25T07:10:17.888725Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+db-1  | 2026-12-25T07:10:17.888756Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+db-1  | 2026-12-25T07:10:18.680672Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+db-1  | 2026-12-25T07:10:18.877924Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 1
+db-1  | 2026-12-25T07:10:18.877929Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+db-1  | 2026-12-25T07:10:18.882040Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+db-1  | 2026-12-25T07:10:18.981290Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+db-1  | 2026-12-25T07:10:19.120128Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+db-1  | 2026-12-25T07:10:19.120164Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+db-1  | 2026-12-25T07:10:19.121485Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+db-1  | 2026-12-25T07:10:19.133503Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+db-1  | 2026-12-25T07:10:19.133582Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+ Container cmslab-old-r1-stack-test-db-1 Healthy 
+ Container cmslab-old-r1-stack-test-api-1 Starting 
+ Container cmslab-old-r1-stack-test-api-1 Started 
+ Container cmslab-old-r1-stack-test-api-2 Starting 
+ Container cmslab-old-r1-stack-test-api-2 Started 
+ Container cmslab-old-r1-stack-test-api-2 Waiting 
+ Container cmslab-old-r1-stack-test-api-1 Waiting 
+api-1  | INFO:     Started server process [1]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-2  | INFO:     Started server process [1]
+api-2  | INFO:     Waiting for application startup.
+api-2  | INFO:     Application startup complete.
+api-2  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+ Container cmslab-old-r1-stack-test-api-2 Healthy 
+ Container cmslab-old-r1-stack-test-api-1 Healthy 
+ Container cmslab-old-r1-stack-test-web-1 Starting 
+ Container cmslab-old-r1-stack-test-web-1 Started 
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: using the "epoll" event method
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: nginx/1.29.8
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: OS: Linux 7.0.14-linuxkit
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker processes
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 29
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 30
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 31
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 32
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 33
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 34
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 35
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 36
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 37
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 38
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 39
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 40
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 41
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 42
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 43
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 44
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 45
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 46
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 47
+web-1  | 2026/12/25 07:10:23 [notice] 1#1: start worker process 48
+ Container cmslab-old-r1-stack-test-web-1 Waiting 
+ Container cmslab-old-r1-stack-test-db-1 Waiting 
+ Container cmslab-old-r1-stack-test-api-1 Waiting 
+ Container cmslab-old-r1-stack-test-api-2 Waiting 
+ Container cmslab-old-r1-stack-test-db-1 Healthy 
+ Container cmslab-old-r1-stack-test-api-1 Healthy 
+ Container cmslab-old-r1-stack-test-api-2 Healthy 
+ Container cmslab-old-r1-stack-test-web-1 Healthy 
+ Container cmslab-old-r1-stack-test-db-1 Stopping 
+ Container cmslab-old-r1-stack-test-db-1 Stopped 
+ Container cmslab-old-r1-stack-test-db-1 Starting 
+ Container cmslab-old-r1-stack-test-db-1 Started 
+ Container cmslab-old-r1-stack-test-api-1 Stopping 
+ Container cmslab-old-r1-stack-test-api-2 Stopping 
+ Container cmslab-old-r1-stack-test-api-1 Stopped 
+ Container cmslab-old-r1-stack-test-api-2 Stopped 
+ Container cmslab-old-r1-stack-test-db-1 Waiting 
+ Container cmslab-old-r1-stack-test-db-1 Healthy 
+ Container cmslab-old-r1-stack-test-api-1 Starting 
+ Container cmslab-old-r1-stack-test-api-1 Started 
+ Container cmslab-old-r1-stack-test-api-2 Starting 
+ Container cmslab-old-r1-stack-test-api-2 Started 
+ Container cmslab-old-r1-stack-test-db-1 Paused 
+ Container cmslab-old-r1-stack-test-db-1 Unpaused 
+ Container cmslab-old-r1-check-bash-run-4479613f7c77 Creating 
+ Container cmslab-old-r1-check-bash-run-4479613f7c77 Created 
+ Image cmslab-old-r1-check-backend Building 
+ Image cmslab-old-r1-check-backend Built 
+ Container cmslab-old-r1-check-backend-run-f7cb52f9d329 Creating 
+ Container cmslab-old-r1-check-backend-run-f7cb52f9d329 Created 

@@ -1,0 +1,314 @@
+[
+ {
+  "at": 2384,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat SPEC.md; git log --oneline | head -40; git ls-files | grep -v -E 'lock' | head -200; env | grep -E 'COMPOSE|PORT'"
+ },
+ {
+  "at": 3025,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat README.md GLOSSARY.md package.json compose*.yml docker-compose*.yml Dockerfile* 2>/dev/null; find docs -type f | xargs tail -n +1 2>/dev/null"
+ },
+ {
+  "at": 5354,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat compose.yaml compose.check.yaml .github/workflows/ci.yml .gitignore; tail -n +1 scripts/*.sh scripts/checks/*.sh; tail -n +1 test/medium/*"
+ },
+ {
+  "at": 6161,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd backend; tail -n +1 Dockerfile .dockerignore alembic.ini app/*.py migrations/env.py migrations/versions/*.py migrations/script.py.mako pyproject.toml tests/*.py tests/medium/*.py; ls"
+ },
+ {
+  "at": 7511,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd frontend; ls; tail -n +1 .dockerignore .prettierignore .prettierrc.json Dockerfile check-client.sh eslint.config.ts index.html nginx.conf openapi-ts.config.ts package.json src/App.test.ts src/App.vue src/main.ts tsconfig.json vite.config.ts src/client/sdk.gen.ts src/client/types.gen.ts src/client"
+ },
+ {
+  "at": 126609,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo && time bash scripts/check.sh > \"$TEMP/baseline.log\" 2>&1; tail -40 \"$TEMP/baseline.log\"; docker info --format '{{.MemTotal}} {{.NCPU}}'"
+ },
+ {
+  "at": 213852,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='SPEC.md'\ns=open(p,encoding='utf8').read()\nnew='''## Design\n- A token carries one claim besides those of R3, `ver`: the person's `token_version` when it was issued. A password change adds one to the version, so tokens from before it stop working whatever the clock says (`docs/adr/00"
+ },
+ {
+  "at": 277908,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd backend\ncat > tests/apps.py <<'E'\n\"\"\"The real app, set up for a test.\"\"\"\n\nfrom collections.abc import Callable\n\nfrom fastapi import FastAPI\nfrom sqlalchemy import Engine, StaticPool, create_engine\n\nfrom app.config import Settings\nfrom app.main import create_app\n\nSETTINGS = Settings(public_url=\"ht"
+ },
+ {
+  "at": 309200,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > \"$TEMP/fmt.sh\" <<'E'\n# lint-fix and format in the container, copy the sources back\nbash scripts/tool.sh backend sh -c 'ruff check -q --fix . >&2; ruff format -q . >&2; tar -c app tests migrations' 2>\"$TEMP/fmt.err\" > \"$TEMP/fmt.tar\" && tar -x -C backend < \"$TEMP/fmt.tar\"\ngrep -v -E 'Container|"
+ },
+ {
+  "at": 329133,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='backend/tests/test_registration.py';s=open(p,encoding='utf8').read()\ns=s.replace('''    response = api.post(\"/api/users\", content=json.dumps(ADA | {field: value}))\n''','''    # Not `json=`: it cannot send half a surrogate pair.\n    response = api.post(\n        \"/api/users\",\n       "
+ },
+ {
+  "at": 341769,
+  "sub": false,
+  "name": "Bash",
+  "what": "bash \"$TEMP/t.sh\" tests/test_registration.py -k taken | grep -E '^E|Error' | cut -c1-300 | tail -20"
+ },
+ {
+  "at": 357698,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='backend/app/accounts.py';s=open(p,encoding='utf8').read()\ns=s.replace('from app.database import','from sqlalchemy.exc import IntegrityError\\nfrom app.problems import ProblemError\\nfrom sqlalchemy import select\\nfrom app.passwords import UNKNOWN_PERSON, is_password\\nfrom typing impo"
+ },
+ {
+  "at": 388917,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/tests/test_tokens.py <<'E'\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport time\nfrom typing import Any\n\nimport pytest\nfrom fastapi.testclient import TestClient\n\nfrom tests.apps import SETTINGS\nfrom tests.test_registration import ADA\nfrom tests.test_sessions import sign_in\n\n"
+ },
+ {
+  "at": 434408,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/tests/test_passwords.py <<'E'\nfrom app.passwords import hash_password\n\n\ndef test_passwords_are_hashed_with_argon2id_and_a_salt() -> None:\n    \"\"\"docs/adr/0008\"\"\"\n    first, second = hash_password(\"correct horse\"), hash_password(\"correct horse\")\n\n    assert first.startswith(\"$argon2id$\""
+ },
+ {
+  "at": 466213,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > docs/adr/0006-tokens.md <<'E'\n# 6. A token says who somebody is, the database says the rest\n\nThe access token is a JWT signed with `JWT_SECRET` that works for 15 minutes. No session is stored. Every request reads the person from the database, so a new role counts at once. The claim `ver` is th"
+ },
+ {
+  "at": 508524,
+  "sub": false,
+  "name": "Bash",
+  "what": "grep -E 'FAIL|^ok|rror' \"$TEMP/stack.log\" | head"
+ },
+ {
+  "at": 512888,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/medium/stack.sh';s=open(p,encoding='utf8').read()\ns=s.replace('''migration works 0001 ''','''newest=$(alembic heads | cut -d ' ' -f 1)\nmigration works \"$newest\" ''').replace('alembic downgrade 0001','alembic downgrade \"$newest\"')\nopen(p,'w',encoding='utf8',newline='\\n').write("
+ },
+ {
+  "at": 567169,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/tests/test_own_account.py <<'E'\nimport time\nfrom typing import Any\n\nimport pytest\nfrom fastapi.testclient import TestClient\n\nfrom tests.test_registration import ADA\nfrom tests.test_sessions import sign_in\nfrom tests.test_tokens import assert_unauthorized, bearer, claims_of\n\nNEW_PASSWOR"
+ },
+ {
+  "at": 586826,
+  "sub": false,
+  "name": "Bash",
+  "what": "sed -i '/({\"name\": None}, \"name\"),/d; /{\"password\": None}, \"password\"),/d' backend/tests/test_own_account.py\ncat >> backend/app/accounts.py <<'E'\n\n\nclass OwnChanges(BaseModel):\n    \"\"\"What is left out, or null, stays as it is.\"\"\"\n\n    name: Name | None = None\n    password: NewPassword | None = None\n"
+ },
+ {
+  "at": 601282,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qF- <<'E'\nfeat: change your own name and password\n\nRefs: T2\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nE\ncat > backend/app/paging.py <<'E'\n\"\"\"Every list of the API comes in pages of this form (docs/adr/0007).\"\"\"\n\nfrom typing import Annotated\n\nfrom fastapi impor"
+ },
+ {
+  "at": 666382,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/app/paging.py <<'E'\n\"\"\"Every list of the API comes in pages of this form (docs/adr/0007).\"\"\"\n\nfrom typing import Annotated, Any\n\nfrom fastapi import Query\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import Select, func, select\nfrom sqlalchemy.orm import Session\n\n\nclass PageOp"
+ },
+ {
+  "at": 700497,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='backend/tests/medium/test_accounts.py';s=open(p,encoding='utf8').read()\na=s.index('StartBackend = '); b=s.index('def test_emails_that')\nshared=s[a:b].rstrip()+'\\n'\ns=s[:a]+s[b:]\ns+='''\n\ndef test_two_admins_who_demote_each_other_at_once_leave_one(start_backend: StartBackend) -> None"
+ },
+ {
+  "at": 737065,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='backend/app/main.py';s=open(p,encoding='utf8').read()\ns=s[:s.index('def production_app')]+'''def production_app() -> FastAPI:\n    settings = Settings()\n    engine = connect(settings.database_url)\n    people.create_first_admin(engine, settings)\n    return create_app(settings, engine"
+ },
+ {
+  "at": 800942,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='backend/app/accounts.py';s=open(p,encoding='utf8').read()\ns=s.replace('''NewPassword = Annotated[Password, Field(min_length=12)]\n''','''NewPassword = Annotated[\n    Password,\n    AfterValidator(check_length),\n    Field(json_schema_extra={\"minLength\": PASSWORD_LENGTH}),\n]\n''')\ns=s.r"
+ },
+ {
+  "at": 889754,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='test/medium/stack.sh';s=open(p,encoding='utf8').read()\nimport re\ni=s.index(\"token=$(sed\"); j=s.index('\\n',i)\ns=s[:i]+'token=${signed_in#*\\'\"access_token\":\"\\'}\\ntoken=${token%%\\'\"\\'*}'+s[j:]\nopen(p,'w',encoding='utf8',newline='\\n').write(s)\nE\nfor c in scripts stack; do bash scripts/"
+ },
+ {
+  "at": 993064,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd frontend && python - <<'E'\np='src/App.test.ts';s=open(p,encoding='utf8').read()\ns=s.replace('''import { cleanup, render, screen } from '@testing-library/vue'\nimport { afterEach, expect, test, vi } from 'vitest'\n\nimport App from './App.vue'\nimport { client } from './client/client.gen'\n\n// Outside "
+ },
+ {
+  "at": 1043078,
+  "sub": false,
+  "name": "Bash",
+  "what": "cd frontend/src\ncat > session.ts <<'E'\nimport { computed, ref } from 'vue'\n\nimport { getOwnAccount, signIn as requestToken, type UserInfo } from './client'\nimport { client } from './client/client.gen'\n\n// The backend keeps no session, so the token is all there is. This is the only file that\n// touch"
+ },
+ {
+  "at": 1059010,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='frontend/src/signing-in.test.ts';s=open(p,encoding='utf8').read()\ns=s.replace('''const header = ()''','''/** Until the page is the one to go to after signing in: `/`, unless another one asked. */\nconst isAt = (path: string) => waitFor(() => expect(address()).toBe(path))\n\nconst head"
+ },
+ {
+  "at": 1085849,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='frontend/src/signing-in.test.ts';s=open(p,encoding='utf8').read()\ns=s.replace(\"expect({ ...sessionStorage }).toEqual({})\",\"expect(JSON.stringify({ ...sessionStorage })).not.toContain('token-')\")\ns=s.replace('''async function signIn(password = Backend.password) {\n  await fill('Email"
+ },
+ {
+  "at": 1121559,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > frontend/src/pages/AccountPage.vue <<'E'\n<script setup lang=\"ts\">\nimport { onMounted, reactive, ref } from 'vue'\n\nimport { changeOwnAccount } from '../client'\nimport { useForm } from '../form'\nimport FormField from '../FormField.vue'\nimport { loadPerson, person, signIn, signOut } from '../sess"
+ },
+ {
+  "at": 1141004,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\nimport re\np='frontend/src/router.ts';s=open(p,encoding='utf8').read()\ni=s.index('const loginFor'); j=s.index('router.beforeEach')\nlf=s[i:j]; s=s[:i]+s[j:]\nk=s.index('/** Where to go after'); pa=s[k:]; s=s[:k].rstrip()+'\\n'\ns=s.replace(\"import { createRouter, createWebHistory, type Rou"
+ },
+ {
+  "at": 1179050,
+  "sub": false,
+  "name": "Bash",
+  "what": "git add -A && git commit -qF- <<'E'\nfeat: pages for registration, sign-in, the account, and users\n\nRefs: T4\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nE\nmkdir -p \"$TEMP/pw\"; cat > \"$TEMP/pw/t.mjs\" <<'E'\nimport { chromium } from 'playwright'\nconst b = await chromium.launch({args:['--no-s"
+ },
+ {
+  "at": 1223289,
+  "sub": false,
+  "name": "Bash",
+  "what": "docker compose down --volumes 2>&1 | tail -2; docker image rm mcr.microsoft.com/playwright:v1.56.0-noble | tail -1\nmkdir -p \"$TEMP/review\"; git diff main...HEAD -- . ':!frontend/package-lock.json' ':!backend/uv.lock' ':!frontend/src/client' ':!frontend/openapi.json' > \"$TEMP/review/diff.patch\"; wc \""
+ },
+ {
+  "at": 1238778,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review diff for bugs"
+ },
+ {
+  "at": 1241652,
+  "sub": false,
+  "name": "Agent",
+  "what": "Review diff against spec"
+ },
+ {
+  "at": 1243406,
+  "sub": true,
+  "name": "Read",
+  "what": "<home>/AppData/Local/Temp/review/diff.patch"
+ },
+ {
+  "at": 1243703,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; cat SPEC.md; git diff --stat main...HEAD; cat scripts/checks/*.sh"
+ },
+ {
+  "at": 1243805,
+  "sub": true,
+  "name": "Read",
+  "what": "<home>/AppData/Local/Temp/review/diff.patch"
+ },
+ {
+  "at": 1244150,
+  "sub": true,
+  "name": "Read",
+  "what": "<home>/AppData/Local/Temp/review/diff.patch"
+ },
+ {
+  "at": 1244801,
+  "sub": true,
+  "name": "Read",
+  "what": "<home>/AppData/Local/Temp/review/diff.patch"
+ },
+ {
+  "at": 1245423,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; git status --short; git diff --stat main...HEAD; git ls-files | grep -v node_modules | head -150"
+ },
+ {
+  "at": 1247823,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; git status --short; cat backend/app/config.py backend/app/problems.py backend/pyproject.toml scripts/tool.sh compose.yaml backend/Dockerfile frontend/package.json frontend/vite*.ts frontend/check-client.sh; ls backend frontend frontend/src scripts docs/adr .github/workflows; ca"
+ },
+ {
+  "at": 1249306,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; git log --format='%h %s%n%b' main..HEAD; git diff main...HEAD -- frontend/src/client/types.gen.ts | head -380; git diff main~0 af5b92e --stat -- SPEC.md; git show main:SPEC.md 2>/dev/null | head; git log --format=%h -- SPEC.md; cat README.md frontend/src/client/client.gen.ts; c"
+ },
+ {
+  "at": 1296301,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; for f in backend/app/config.py backend/app/problems.py backend/app/health.py backend/Dockerfile backend/migrations/env.py compose.yaml compose.check.yaml scripts/check.sh scripts/tool.sh scripts/checks/*.sh scripts/generate-client.sh frontend/nginx.conf frontend/Dockerfile .git"
+ },
+ {
+  "at": 1298081,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; cat frontend/src/client/client/client.gen.ts frontend/src/client/sdk.gen.ts frontend/src/client/core/auth.gen.ts test/medium/stack.sh test/medium/check-runner.sh; grep -n -A60 \"setAuthParams\" frontend/src/client/client/utils.gen.ts | head -80; grep -A1 -E 'name = \"(fastapi|anyi"
+ },
+ {
+  "at": 1309553,
+  "sub": true,
+  "name": "Bash",
+  "what": "cd <lab>/old-r1/repo; grep -n 'Location\\|token_type\\|expires_in' backend/app/accounts.py; grep -n 'explain(error)\\|!data?.id' frontend/src/pages/UsersPage.vue; grep -n 'def test_no_answer' backend/tests/test_registration.py; grep -n 'check.sh' .github/workflows/ci.yml; cat scripts/check.sh; grep -rn"
+ },
+ {
+  "at": 1317643,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 1338061,
+  "sub": true,
+  "name": "SubagentHandback",
+  "what": ""
+ },
+ {
+  "at": 1372185,
+  "sub": false,
+  "name": "Bash",
+  "what": "cat > backend/tests/medium/test_races.py <<'E'\n\"\"\"Requests that wait for each other in the database.\"\"\"\n\nimport time\nfrom collections.abc import Callable\nfrom concurrent.futures import ThreadPoolExecutor\n\nfrom httpx2 import Response\nfrom sqlalchemy import NullPool, create_engine, text\n\nfrom tests.me"
+ },
+ {
+  "at": 1488628,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\ndef sub(p,*prs):\n    s=open(p,encoding='utf8').read()\n    for a,b in prs:\n        assert a in s,(p,a); s=s.replace(a,b,1)\n    open(p,'w',encoding='utf8',newline='\\n').write(s)\nsub('backend/app/database.py',\n('''    # As many connections as there are threads that serve requests. MySQL "
+ },
+ {
+  "at": 1539316,
+  "sub": false,
+  "name": "Bash",
+  "what": "python - <<'E'\np='frontend/src/signing-in.test.ts';s=open(p,encoding='utf8').read()\na='''  expect(address()).toBe('/login')\n  await signIn('Ada')\n  await screen.findByRole('button', { name: 'Sign out' })\n'''\nassert a in s\ns=s.replace(a,a+\"  await isAt('/')\\n\",1)\nb='''  await waitFor(() => expect(hea"
+ },
+ {
+  "at": 1649355,
+  "sub": false,
+  "name": "Bash",
+  "what": "git checkout -q main && git merge --no-ff -q spec-2 -m \"Merge spec-2: accounts, sign-in, and roles\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\" && git log --oneline | head -3; git diff spec-2 --stat; git status --short; docker network ls | grep old-r1; docker volume ls | grep old-r1; ls"
+ }
+]

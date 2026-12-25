@@ -1,0 +1,33 @@
+{
+  "id": "new-r1-s5",
+  "arm": "new",
+  "round": 1,
+  "spec": 5,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "wallMs": 1023268,
+  "durationMs": 15406,
+  "apiMs": 381916,
+  "turns": 2,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 2.5384700000000002,
+  "perModel": [
+    {
+      "input": 42,
+      "cacheWrite": 184036,
+      "cacheRead": 1507145,
+      "output": 47704
+    }
+  ],
+  "skills": [],
+  "agents": 1,
+  "commits": 7,
+  "merged": true,
+  "dirty": 0,
+  "check": {
+    "code": 0,
+    "ms": 94511
+  },
+  "permissionDenials": 0
+}

@@ -1,0 +1,39 @@
+{
+  "id": "old-r1-s1",
+  "arm": "old",
+  "round": 1,
+  "spec": 1,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "wallMs": 1303871,
+  "durationMs": 123678,
+  "apiMs": 560641,
+  "turns": 3,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 3.2545800000000003,
+  "perModel": [
+    {
+      "input": 66,
+      "cacheWrite": 232676,
+      "cacheRead": 1998238,
+      "output": 67665
+    },
+    {
+      "input": 14364,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "output": 982
+    }
+  ],
+  "skills": [],
+  "agents": 2,
+  "commits": 8,
+  "merged": true,
+  "dirty": 0,
+  "check": {
+    "code": 0,
+    "ms": 65914
+  },
+  "permissionDenials": 0
+}

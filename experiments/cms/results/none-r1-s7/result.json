@@ -1,0 +1,39 @@
+{
+  "id": "none-r1-s7",
+  "arm": "none",
+  "round": 1,
+  "spec": 7,
+  "source": "claude -p",
+  "claudeCode": "2.1.358",
+  "wallMs": 938486,
+  "durationMs": 937018,
+  "apiMs": 489157,
+  "turns": 36,
+  "ended": "success",
+  "isError": false,
+  "apiPriceUsd": 3.4010355999999997,
+  "perModel": [
+    {
+      "input": 32,
+      "cacheWrite": 207994,
+      "cacheRead": 2077983,
+      "output": 65473
+    },
+    {
+      "input": 13985,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "output": 1001
+    }
+  ],
+  "skills": [],
+  "agents": 0,
+  "commits": 3,
+  "merged": true,
+  "dirty": 0,
+  "check": {
+    "code": 0,
+    "ms": 129400
+  },
+  "permissionDenials": 0
+}

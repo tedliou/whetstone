@@ -26,7 +26,7 @@ Tests run in CI for as long as the project lives, so each has to earn its place.
 
 ## Finish
 
-1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Check what it finds, and fix what is real.
+1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Wait for its answer before you end your turn: an unattended session stops there, with the work unfinished. Check what it finds, and fix what is real.
 2. Remove `SPEC.md` in a last commit. Its message is the summary for the person who reviews: what changed and why, how it was checked, what the spec left open, what to look at.
 3. When there is a remote, push the branch. When the project works with pull or merge requests, open one with that summary and the spec, in whatever way works there; when none does, give the user the text and the link that `git push` printed. When CI runs, wait for it and fix what this change broke.
 4. Merge only when the project's CLAUDE.md says `Merge: auto`, and then the way it merges changes. Otherwise stop here: the branch, and the request if there is one, wait for a person.

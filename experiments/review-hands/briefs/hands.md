@@ -1,0 +1,1 @@
+Review `git diff main...spec-9` in the repository against the spec, `SPEC.md` on the branch, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Run the product and use it the way its users do: go through what changed, and through the older features it touches, with two people working at the same time where that can happen.

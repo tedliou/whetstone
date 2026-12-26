@@ -28,9 +28,9 @@ Map the current architecture of this repo for a planned change: <goal>. Do not e
 Use these terms: <Terms table from principles.md>.
 
 Report:
-- the main modules and services, what each owns, and how they talk (calls, queues, shared data);
+- the main modules, what each owns, and how they talk (calls, events, shared data);
 - external dependencies and where the code binds to them;
-- data stores and which modules read or write each;
+- stored data and shared state, and which modules read or write each;
 - the parts that would have to change to reach the goal, with file paths;
 - risks: untested areas, hidden coupling, data migrations.
 Keep it to facts you can point to in the code.

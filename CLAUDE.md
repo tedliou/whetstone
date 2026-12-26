@@ -39,6 +39,7 @@ Token cost and model confusion are the main enemies. Each rule below exists to c
 - Fix the root cause, never the symptom. When a run fails or a rule needs a patch, find which design choice let it happen and change that, even if it means removing a file, a script, or a step.
 - State the goal and the limits, not every step. The model already knows how to build software; a skill holds only what it cannot know or gets wrong without being told. Fix an order of steps only where the order matters.
 - A rule about how to build needs evidence: run `experiments/lean-workflow` with and without it. When the result is the same, the rule goes.
+- A rule has to hold for most kinds of project: a client, a game, a command-line tool, a library, a backend. What holds for one kind goes in the CLAUDE.md of the projects of that kind, never in a skill, and examples in a skill do not lean on one kind either.
 - A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
 
 - Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.

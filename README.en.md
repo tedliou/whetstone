@@ -48,9 +48,10 @@ you decide                      runs on its own                   automatic, or 
 
 - The spec and the progress are on the branch. When a conversation gets long, `/clear` and run `/implement <branch>`; another machine can go on the same way.
 - `SPEC.md` exists only while the work goes on. It is removed at the end and never stays in your project.
-- A test has to earn its place: rules, boundaries, data, permissions, fixed bugs. Wording, styles, constants, and the framework itself are not tested, so CI stays fast.
+- A test has to earn its place: rules, boundaries, changes of state, fixed bugs. Wording, styles, constants, and the framework itself are not tested, so CI stays fast.
 - One agent builds a spec, and several specs are built one after another. There are no conflicts between parallel agents to resolve.
 - With a remote it pushes; where the project uses pull or merge requests it opens one; where it cannot, it gives you the text and the link.
+- What only your project needs checked, such as several people working at once, going to the background and back, or old save files, goes in that project's `CLAUDE.md`, where the reviewer reads it.
 - Only the safety lines are fixed: no force-push, no skipped hooks, no secrets, no changed repository settings, no merging on its own.
 
 `/implement all unattended` builds every branch that holds a spec, one after another, without asking. It can run as a scheduled task.

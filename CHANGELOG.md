@@ -2,6 +2,21 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.8.0] - 2026-12-26
+
+規則改成適用大部分專案，不偏向網站、後端或 Node。流程、指令與設定都和 0.7.0 相同。改寫後的文字沒有重新實測；實驗數據都來自網站型專案，還沒有在客戶端、遊戲、命令列工具或函式庫上驗證。
+
+### Changed
+
+- implement 的測試規則：只有不啟動就看不到的行為，才啟動整個程式或其他啟動很慢的東西。原本只提到 process、server 與 browser。
+- gate 的 CI 範本：不再以 Node 與 npm 為準，改成填入專案自己的安裝、檢查與測試指令。
+- architect 的原則與例子：不再只舉資料庫、HTTP 與雲端服務。
+
+### Added
+
+- 說明專案專屬的檢查寫在哪裡：只有某個專案需要的檢查，寫進那個專案的 `CLAUDE.md`。
+- `experiments/` 記錄這一輪試過的改法。小改動不寫規格檔、審查時模擬兩個人同時操作，這兩項都沒有採用，原因在 [issue #27](https://github.com/tedliou/whetstone/issues/27)。
+
 ## [0.7.0] - 2026-12-26
 
 流程改成兩步，只需要 git：`align` 談好並寫成規格，`implement` 做到可以合併。測試只留值得的，不再採用 TDD。規則依實驗決定，紀錄在 [issue #27](https://github.com/tedliou/whetstone/issues/27) 與 `experiments/`。與 0.6.0 不相容：先把進行中的 draft PR 規格做完再更新。
@@ -122,6 +137,7 @@ stack 不再限制層數：兩份以上的 spec 都能疊成一個 stack。既�
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.8.0]: https://github.com/tedliou/whetstone/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/tedliou/whetstone/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/tedliou/whetstone/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/tedliou/whetstone/compare/v0.4.0...v0.5.0

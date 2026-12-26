@@ -1,6 +1,6 @@
 {
   "name": "whetstone",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Claude Code skills for a two-step workflow on plain git: align writes a spec on a branch, implement takes it to a branch ready to merge. Forked from mattpocock/skills.",
   "author": {
     "name": "Ted Liou",

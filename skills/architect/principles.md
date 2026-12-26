@@ -31,7 +31,7 @@ Use these words exactly, in reasoning and in the report.
 | High cohesion, low coupling | Constantine and Yourdon, Structured Design | One change touches many modules, or one module changes for unrelated reasons |
 | Information hiding, deep modules | Parnas; Ousterhout, A Philosophy of Software Design | Callers must know a module's internals; pass-through layers add interface without behaviour |
 | Single responsibility | Martin, SOLID | A module has more than one reason to change |
-| Dependency inversion | Martin, SOLID | Business rules import frameworks, databases, or vendors directly |
+| Dependency inversion | Martin, SOLID | Core rules import frameworks, engines, storage, or vendors directly |
 | Dependency direction | Cockburn, Ports and Adapters; Martin, Clean Architecture | Inner layers depend on outer ones; dependencies form cycles |
 | Bounded contexts | Evans, Domain-Driven Design | One model serves parts of the business that use the same word differently |
 | Testability | Feathers, Working Effectively with Legacy Code | Behaviour can only be tested by reaching past the interface |
@@ -61,9 +61,9 @@ Before merging shallow modules into one deep module, sort its dependencies. The 
 | Category | Example | Approach |
 |---|---|---|
 | In-process | Pure logic, in-memory state | Merge and test through the new interface. No adapter. |
-| Local stand-in exists | PGLite for Postgres, in-memory file system | Merge; run the stand-in in tests. The seam stays internal. |
-| Remote, owned by you | Your own service or internal API | A port at the seam. Production uses an HTTP, gRPC, or queue adapter; tests use an in-memory one. |
-| External, not yours | Stripe, Twilio | Inject it as a port; tests use a mock adapter. |
+| Local stand-in exists | An embedded database, an in-memory file system | Merge; run the stand-in in tests. The seam stays internal. |
+| Remote, owned by you | Your own service or internal API | A port at the seam. Production uses an adapter that makes the call; tests use an in-memory one. |
+| External, not yours | A payment provider, a platform SDK | Inject it as a port; tests use a mock adapter. |
 
 Replace tests rather than layering them: once tests exist at the deep module's interface, delete the old tests on the shallow modules it absorbed.
 
@@ -75,7 +75,7 @@ Compare options against quality attributes, as in ISO/IEC 25010 and the trade-of
 |---|---|---|
 | Strangler fig | Replacing a whole system or service | Route one capability at a time to the new system until the old one serves nothing |
 | Branch by abstraction | Replacing a component inside one codebase | Put an interface in front of it, build the new adapter behind it, switch over, delete the old one |
-| Expand, migrate, contract | Changing a schema, API, or wide interface | Add the new form beside the old, move every user, then remove the old form |
+| Expand, migrate, contract | Changing a stored format, API, or wide interface | Add the new form beside the old, move every user, then remove the old form |
 | Feature toggle | A phase must ship before it is complete | Ship it dark behind a toggle and remove the toggle when done |
 
 Every phase leaves the system working and can be rolled back on its own.

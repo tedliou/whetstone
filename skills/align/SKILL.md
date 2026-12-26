@@ -12,7 +12,6 @@ Agree with the user on what to build, and write it down so that a session that k
 
 - Look facts up in the code and the docs yourself. Ask only what is the user's to decide, with the AskUserQuestion tool and your recommendation first.
 - Direction before details: the goal, who it is for, what is left out, and the approach; then only details whose answer would change the spec. The rest is decided while building.
-- Compare the plan with what users can do today: the code, its tests, and earlier specs in the history. Where it would change or break some of that, show the case with real values and ask before you write the spec, which then names the change.
 - Say so when the plan has a hole, a simpler way exists, or a word means something else in GLOSSARY.md.
 
 ## Write the spec

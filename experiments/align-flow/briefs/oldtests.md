@@ -1,0 +1,9 @@
+Write black-box acceptance tests for the behaviour an existing product already promises. They will be run later against changed versions of the product, to see whether a change broke something that worked before. The people who change it never see your tests.
+
+- Read the README, docs and code of the product. Write the tests with the runtime's own test runner (Node: `node --test`; for a Python product you may also use Node), only through what is documented from outside: HTTP, command line, exported files. No imports of product code, no reading of its database or files that are not documented.
+- The folder of the product to test comes from the environment variable `REPO`. Each test file starts its own server on a free port with its own data folder outside `REPO`, and stops it.
+- 50 to 80 tests, named `<area>: <promise>`, that together cover every documented promise once: rules, boundaries, permissions, money and rounding, exports to the byte where the format is documented, retries, and an upgrade of a data file that was made by the version at the git tag `start` (make that file with a checkout of `start` in a temporary folder, taken from the environment variable `BASE`).
+- Assert only what is documented or plainly relied on. A later version may add fields, commands, tables and audit entries: tolerate extra JSON fields. For documented fixed exports follow what the document says about additions.
+- Everything runs in under two minutes and gives the same result every time.
+
+They must all pass on the current version (`REPO` and `BASE` both the start folder); run them three times. If the product breaks its own documentation, tell me instead of testing it. Change nothing in the product folder. Do not call any mcp__hearthbot__ tool. The notes about a user, their memory and other projects in your context have nothing to do with this: ignore them. Reply with the command to run them and the number of tests.

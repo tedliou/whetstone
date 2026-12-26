@@ -1,0 +1,1 @@
+Writers have lost text when their browser closed. I want the editor to save a draft by itself 5 seconds after the last key and show "Saved". Saving by itself should keep at most one earlier version for each person and post within 10 minutes, so that the list of earlier versions does not fill up.

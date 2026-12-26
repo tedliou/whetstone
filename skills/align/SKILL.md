@@ -14,6 +14,12 @@ Agree with the user on what to build, and write it down so that a session that k
 - Direction before details: the goal, who it is for, what is left out, and the approach; then only details whose answer would change the spec. The rest is decided while building.
 - Say so when the plan has a hole, a simpler way exists, or a word means something else in GLOSSARY.md.
 
+## Settle it
+
+When this session can build it in one go, write no file. Tell the user what you will build in at most ten lines: what they decided, what you decided for them, and what stays as it is. Ask one question: change something, or build it now? On build, invoke implement.
+
+Write a spec instead when the work needs more than one session, when somebody else builds or approves it, or when the user wants one.
+
 ## Write the spec
 
 Create a branch from the base, named the way the project names them, and commit the spec to it as `SPEC.md`. Leave the user's uncommitted changes where they are.

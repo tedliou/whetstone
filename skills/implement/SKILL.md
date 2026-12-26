@@ -6,7 +6,7 @@ argument-hint: "[spec branch ... | all] [unattended]"
 
 # Implement
 
-Take the spec on a branch (`SPEC.md`, written by align) to a branch that is ready to merge. One session builds all of it; do not split it over subagents. Several specs, or `all` branches that hold one, are built one after another.
+Take the spec on a branch (`SPEC.md`, written by align), or what align has just agreed with the user in this conversation, to a branch that is ready to merge. Without a spec file, create the branch from the base, named the way the project names them, and wherever this skill says spec, read the agreed lines. One session builds all of it; do not split it over subagents. Several specs, or `all` branches that hold one, are built one after another.
 
 ## Build
 
@@ -26,8 +26,8 @@ Tests run in CI for as long as the project lives, so each has to earn its place.
 
 ## Finish
 
-1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec, for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. Wait for its answer before you end your turn: an unattended session stops there, with the work unfinished. Check what it finds, and fix what is real. Fixes break things too: have another fresh subagent review only their diff, for whether each does its job and what it breaks that worked before.
-2. Remove `SPEC.md` in a last commit. Its message is the summary for the person who reviews: what changed and why, how it was checked, what the spec left open, what to look at.
+1. Have one subagent that has not seen the work review `git diff <base>...HEAD` against the spec (give it the agreed lines word for word when there is no file), for bugs, missing or wrong requirements, and unasked behaviour, not style or more tests. It runs the product and uses it the way its users do: what changed, and the older features it touches, with two people working at the same time where that can happen. Wait for its answer before you end your turn: an unattended session stops there, with the work unfinished. Check what it finds, and fix what is real. Fixes break things too: have another fresh subagent review only their diff, for whether each does its job and what it breaks that worked before.
+2. Write the summary for the person who reviews as the message of the last commit, the one that removes `SPEC.md`; without a spec file, amend the last commit to carry it, with the agreed lines. It says what changed and why, how it was checked, what the spec left open, what to look at.
 3. When there is a remote, push the branch. When the project works with pull or merge requests, open one with that summary and the spec, in whatever way works there; when none does, give the user the text and the link that `git push` printed. When CI runs, wait for it and fix what this change broke.
 4. Merge only when the project's CLAUDE.md says `Merge: auto`, and then the way it merges changes. Otherwise stop here: the branch, and the request if there is one, wait for a person.
 

@@ -37,16 +37,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File whetstone/scripts/link.ps1
 
 ```
 /align                    /implement                     合併
-談好方向，寫成 SPEC.md  ->  做完、測好、審一次、整理好  ->  依專案設定
+談好方向，講定要做什麼  ->  做完、測好、審一次、整理好  ->  依專案設定
 你決定                    自動                           自動，或等人
 ```
 
 | 步驟 | 結果 |
 |---|---|
-| align | 用提問把方向講清楚，寫成 `SPEC.md`，放在這個改動自己的分支上 |
-| implement | 同一個 session 從頭做到尾：照規格做，補值得的測試，請沒看過過程的審查者看一次，最後交出一條可以合併的分支和一份摘要 |
+| align | 用提問把方向講清楚。一次做得完的改動，用十行內講定就接著做；要分次做、換人做或等人核准的，寫成 `SPEC.md`，放在這個改動自己的分支上 |
+| implement | 同一個 session 從頭做到尾：照講定的內容做，補值得的測試，請沒看過過程的審查者實際操作並看一次，最後交出一條可以合併的分支和一份摘要 |
 
-- 規格和進度都在分支裡。對話太長時 `/clear`，再執行 `/implement <分支>` 就能接著做，換一台機器也一樣。
+- 寫了規格的改動，規格和進度都在分支裡。對話太長時 `/clear`，再執行 `/implement <分支>` 就能接著做，換一台機器也一樣。
 - `SPEC.md` 只在施工期間存在，完成時移除，不會留在你的專案裡。
 - 測試要值得才寫：規則、邊界、資料、權限、修過的 bug。文案、樣式、常數與框架本身不測，CI 才不會越跑越久。
 - 一個 agent 做完一份規格，多份依序做，沒有平行子代理的衝突要解。
@@ -71,8 +71,8 @@ GitHub 專案可以另外接上 [PR gate](docs/gate.md)，由它審核並自動�
 
 | Skill | 用途 |
 |---|---|
-| [align](skills/align/SKILL.md) | 把方向談好，寫成規格 |
-| [implement](skills/implement/SKILL.md) | 把規格做成一條可以合併的分支 |
+| [align](skills/align/SKILL.md) | 把方向談好，需要時寫成規格 |
+| [implement](skills/implement/SKILL.md) | 把談好的內容或規格做成一條可以合併的分支 |
 | [define](skills/define/SKILL.md) | 需要時：維護 GLOSSARY.md 與 ADR |
 | [architect](skills/architect/SKILL.md) | 需要時：檢查架構；`/architect overhaul` 規劃大改 |
 | [gate](skills/gate/SKILL.md) | 需要時：檢查 GitHub Actions，找出 CI 慢在哪裡 |

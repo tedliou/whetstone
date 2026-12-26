@@ -1,6 +1,6 @@
 # whetstone
 
-Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. The flow needs nothing but git: a project may have no remote, an old self-hosted GitLab, or GitHub. Skills never write config files into the projects they run in and never write to memory. A spec is `SPEC.md` on its own branch until the work is done; progress is the ticked tickets in it.
+Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. The flow needs nothing but git: a project may have no remote, an old self-hosted GitLab, or GitHub. Skills never write config files into the projects they run in and never write to memory. A change that fits one session is agreed in the conversation and built at once; otherwise the spec is `SPEC.md` on its own branch until the work is done, and progress is the ticked tickets in it.
 
 ## Layout
 

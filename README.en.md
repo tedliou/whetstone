@@ -37,16 +37,16 @@ Option 2, install as a Claude Code plugin. Commands carry a prefix, such as `/wh
 
 ```
 /align                          /implement                        merge
-agree, and write SPEC.md   ->   build, test, one review      ->   project setting
+agree on what to build     ->   build, test, one review      ->   project setting
 you decide                      runs on its own                   automatic, or a person
 ```
 
 | Step | Result |
 |---|---|
-| align | Settles the direction with questions and writes it as `SPEC.md` on the change's own branch |
-| implement | Builds it in one session: follows the spec, adds the tests worth keeping, has a fresh reviewer look once, and leaves a branch ready to merge with a summary |
+| align | Settles the direction with questions. A change that fits one session is agreed in at most ten lines and built at once; one that is built later, by somebody else, or after an approval is written as `SPEC.md` on its own branch |
+| implement | Builds it in one session: follows the spec, adds the tests worth keeping, has a fresh reviewer use the product and read the change once, and leaves a branch ready to merge with a summary |
 
-- The spec and the progress are on the branch. When a conversation gets long, `/clear` and run `/implement <branch>`; another machine can go on the same way.
+- When there is a spec, it and the progress are on the branch. When a conversation gets long, `/clear` and run `/implement <branch>`; another machine can go on the same way.
 - `SPEC.md` exists only while the work goes on. It is removed at the end and never stays in your project.
 - A test has to earn its place: rules, boundaries, data, permissions, fixed bugs. Wording, styles, constants, and the framework itself are not tested, so CI stays fast.
 - One agent builds a spec, and several specs are built one after another. There are no conflicts between parallel agents to resolve.

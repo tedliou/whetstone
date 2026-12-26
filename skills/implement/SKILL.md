@@ -10,7 +10,7 @@ Take the spec on a branch (`SPEC.md`, written by align) to a branch that is read
 
 ## Build
 
-Ticked tickets are done; go on with the next one. For each ticket: build it, add its tests, run the project's checks, tick it in `SPEC.md`, and commit all of it together.
+Ticked tickets are done; go on with the next one. For each ticket: build it, add its tests, run the tests it touches, tick it in `SPEC.md`, and commit all of it together. Run all of the project's checks once after the last ticket, and again when the review led to fixes.
 
 Build what the spec asks and no more, in the simplest form that meets it and in the style of the code around it. Fix a bug at its cause, everywhere it occurs, starting from a test that shows it.
 

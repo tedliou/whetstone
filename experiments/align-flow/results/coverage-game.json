@@ -1,0 +1,75 @@
+{
+  "cedar": {
+    "questions": 4,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6",
+      "G8"
+    ],
+    "idle": 0
+  },
+  "iris": {
+    "questions": 4,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6",
+      "G8"
+    ],
+    "idle": 0
+  },
+  "jasmine": {
+    "questions": 6,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G8",
+      "G11"
+    ],
+    "idle": 1
+  },
+  "kelp": {
+    "questions": 5,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6"
+    ],
+    "idle": 0
+  },
+  "lotus": {
+    "questions": 4,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6",
+      "G8"
+    ],
+    "idle": 0
+  },
+  "tulip": {
+    "questions": 4,
+    "asked": [
+      "G1",
+      "G2",
+      "G3",
+      "G5",
+      "G6",
+      "G8"
+    ],
+    "idle": 0
+  }
+}

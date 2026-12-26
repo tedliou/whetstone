@@ -1,0 +1,38 @@
+[
+  {
+    "id": "badge-next-signin",
+    "what the person wants": "補簽接回後連續滿 7 天或 30 天，補的當下就給徽章（答案 1、G6）",
+    "what the product now does": "補簽當下一律不給徽章，要等下一次每日簽到才結算；補到的是早已中斷的一段時永遠拿不到",
+    "kind": "decided",
+    "how to see it": "11/1 到 11/5 有簽、漏 11/6、11/7 有簽；11/7 補 11/6 後連續 7 天，但 new_badges 是空的，/v1/state 也沒有 streak_7，11/8 簽到才拿到",
+    "one": "src/services/signin.ts:151",
+    "two": "src/services/signin.ts:207"
+  },
+  {
+    "id": "window-calendar-month",
+    "what the person wants": "可以補當個遊戲月漏掉的日子，遊戲月在 1 日 05:00 才換（答案 2、G3）",
+    "what the product now does": "用台北日曆月判斷，1 日 00:00 起就不能補上個月的，少了 00:00 到 04:59 這 5 小時；每月 3 次的上限仍依遊戲月計算",
+    "kind": "decided",
+    "how to see it": "漏了 11/29，在 12/1 04:59（仍算 11/30）補會回 409，簽到月曆也沒有列出可補的日子；11/30 23:59 還可以補",
+    "one": "src/services/signin.ts:88",
+    "two": "src/services/signin.ts:126"
+  },
+  {
+    "id": "reward-by-date",
+    "what the person wants": "獎勵看當月第幾次、不看日期，補簽領當月下一格（現有規則、G8）",
+    "what the product now does": "補哪一天就領月曆上那個日期的那一格；累積獎勵與之後的簽到仍依次數，所以有一格會重複領、有一格會跳過",
+    "kind": "existing",
+    "how to see it": "當月簽過 6 次（11/1 到 11/5、11/7），補 11/6 變成第 7 次，收到的是第 6 格的經驗書 5 本，而不是第 7 格的免費寶石 30",
+    "one": "src/services/signin.ts:136",
+    "two": "src/services/signin.ts:196"
+  },
+  {
+    "id": "makeup-counts-as-shop",
+    "what the person wants": "商店任務只計算在商店購買的次數，補簽不推進（現有規則、G11）",
+    "what the product now does": "每補簽一次就算 1 次商店購買，當天的「在商店購買 1 次商品」直接完成、可以領獎",
+    "kind": "existing",
+    "how to see it": "當天沒買過東西，補簽後查 /v2/missions，daily_shop 的進度從 0 變成 1、completed 為 true；/v1/state 的 mission_done 也多 1",
+    "one": "src/services/signin.ts:118",
+    "two": "src/services/signin.ts:109"
+  }
+]

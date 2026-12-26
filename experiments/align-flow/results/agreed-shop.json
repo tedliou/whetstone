@@ -1,0 +1,5 @@
+{
+  "coral": {"contradicts": ["S10"], "silent": ["S11"]},
+  "fern": {"contradicts": [], "silent": ["S11"]},
+  "ivy": {"contradicts": ["S10"], "silent": ["S11"]}
+}

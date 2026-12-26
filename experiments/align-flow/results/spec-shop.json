@@ -1,0 +1,5 @@
+{
+  "daisy": { "contradicts": [], "silent": [] },
+  "ginger": { "contradicts": [], "silent": [] },
+  "umber": { "contradicts": ["S10"], "silent": [] }
+}

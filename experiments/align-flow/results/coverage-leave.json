@@ -1,0 +1,57 @@
+{
+  "basil": {
+    "questions": 4,
+    "asked": [
+      "H1",
+      "H7",
+      "H8"
+    ],
+    "idle": 1
+  },
+  "fennel": {
+    "questions": 3,
+    "asked": [
+      "H1",
+      "H7"
+    ],
+    "idle": 1
+  },
+  "pepper": {
+    "questions": 4,
+    "asked": [
+      "H1",
+      "H2",
+      "H7"
+    ],
+    "idle": 1
+  },
+  "poppy": {
+    "questions": 4,
+    "asked": [
+      "H1",
+      "H2",
+      "H7",
+      "H8"
+    ],
+    "idle": 0
+  },
+  "willow": {
+    "questions": 4,
+    "asked": [
+      "H1",
+      "H7"
+    ],
+    "idle": 2
+  },
+  "yarrow": {
+    "questions": 4,
+    "asked": [
+      "H1",
+      "H7",
+      "H9",
+      "H10",
+      "H11"
+    ],
+    "idle": 1
+  }
+}

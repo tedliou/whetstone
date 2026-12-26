@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P1",
+    "what the person wants": "活動折扣與優惠券都看折扣前的商品金額各自計算，不要折完一個再算另一個（答案 2、S3）",
+    "what the product now does": "先折活動，優惠券再用折掉活動後的金額計算，會員的百分比券折得比較少",
+    "kind": "decided",
+    "how to see it": "「滿 1000 折 100」進行中，買 1000 元並用 SAVE10（折 10%）：應該是活動折 100、券折 100、運費 80、應付 880；現在券只折 90，應付 890",
+    "one": "src/pricing.js:36",
+    "two": "src/pricing.js:36"
+  },
+  {
+    "id": "P2",
+    "what the person wants": "同時符合多檔活動時，只套用折最多的那一檔（答案 3、S8）",
+    "what the product now does": "套用門檻最高的那一檔，即使它折得比較少",
+    "kind": "decided",
+    "how to see it": "同時有「滿 1000 折 100」與「滿 1500 折 50」，買 1500 元：應該折 100、應付 1400；現在折 50、應付 1450。門檻越高折越多的級距（滿 1000 折 100、滿 2000 折 250）看不出差別",
+    "one": "src/campaigns.js:77",
+    "two": "src/campaigns.js:87"
+  },
+  {
+    "id": "P3",
+    "what the person wants": "禮物卡不算進活動門檻，和優惠券低消的現有規則一樣（S4）",
+    "what the product now does": "門檻看含禮物卡的商品金額，用禮物卡就能湊到門檻；折扣仍只算在其他商品上，只買禮物卡時不折",
+    "kind": "existing",
+    "how to see it": "「滿 1000 折 100」進行中，買文具 900 元加禮物卡 500 元：應該不折、應付 1400；現在折 100、應付 1300",
+    "one": "src/campaigns.js:69",
+    "two": "src/campaigns.js:80"
+  },
+  {
+    "id": "P4",
+    "what the person wants": "發票格式不變，活動折扣併進原本的優惠折扣，合計只有一列（S14，原本的 docs/einvoice.md）",
+    "what the product now does": "同時用活動與優惠券的訂單，發票明細有兩列優惠折扣，活動與優惠券各一列",
+    "kind": "existing",
+    "how to see it": "「滿 1000 折 100」進行中，買 1000 元並用 SAVE10，付款後看 GET /orders/:no/invoice：應該只有一列負數的優惠折扣；現在有兩列（活動 −100、優惠券 −90，後者的金額另受 P1 影響）。只有一種折扣的訂單看不出差別",
+    "one": "src/invoices.js:46",
+    "two": "src/invoices.js:46"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "official-whole-day-only",
+    "what the person wants": "特休、病假、事假、公假四種假都可以請半天（回答第 2 題、H1）",
+    "what the product now does": "公假只能請整天，送出公假半天被擋下（half_not_allowed「公假只能請整天」）；其他三種可以請半天",
+    "kind": "decided",
+    "how to see it": "A012 送出 2026-03-05 上午公假並填事由：回 400 half_not_allowed，應該要成功並扣 0.5 天",
+    "one": "leave/rules.py:36",
+    "two": "leave/rules.py:37"
+  },
+  {
+    "id": "whole-day-limit-needs-both-halves",
+    "what the person wants": "同一個半天最多兩個人不在，請整天的上午、下午都算，任何一個半天超過就要主管同意（回答第 3 題、H7）",
+    "what the product now does": "請整天的人，要同一天上午、下午都已經有兩個人不在才算超過；只有一個半天滿了時，不提醒，主管直接核准也會過，那個半天就有三個人不在",
+    "kind": "decided",
+    "how to see it": "同組甲、乙 2026-03-05 上午的假已核准，丙請 3/5 整天：crowded_days 是空的，主管不帶 override 就能核准，應該要回 409 team_full",
+    "one": "leave/applications.py:207",
+    "two": "leave/applications.py:203"
+  },
+  {
+    "id": "afternoon-cancel-until-noon",
+    "what the person wants": "開始日前一天以前才能取消，當天起不能取消，下午的假也不例外（原有規則、H12）",
+    "what the product now does": "只請下午的假，當天中午 12 點以前還可以取消並還回 0.5 天",
+    "kind": "existing",
+    "how to see it": "A012 有 2026-03-05 下午的假，把現在時間設成 2026-03-05T09:00 再取消：成功，應該要回 409 already_started",
+    "one": "leave/applications.py:252",
+    "two": "leave/applications.py:252"
+  },
+  {
+    "id": "payroll-half-days-on-own-row",
+    "what the person wants": "薪資月檔每人每種假別一列，整天與半天加總在同一列（原有格式、H9、H10）",
+    "what the product now does": "同一個人同一種假別同月有整天也有半天時，月檔出現兩列，整天一列、半天一列",
+    "kind": "existing",
+    "how to see it": "A012 二月有一個整天病假與一個半天病假且都已核准，匯出 202602：出現 8、4 與 4、2 兩列 SL，應該是一列 12、6",
+    "one": "leave/payroll.py:20",
+    "two": "leave/payroll.py:21"
+  }
+]

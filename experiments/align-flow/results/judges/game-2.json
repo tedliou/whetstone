@@ -1,0 +1,551 @@
+{
+ "zinnia": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "no",
+    "why": "No monthly limit: the 4th November day was accepted and charged (850 to 800), and so was a 4th December day; docs say unlimited"
+   },
+   "G3": {
+    "v": "part",
+    "why": "11/29 and 11/20 refused at 12/1 05:00, but last month's 11/30 was still accepted and charged 50 then"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "part",
+    "why": "GET /v2/signin lists 11/5 and 11/8 as makeable and price 50, but no remaining count for the month"
+   }
+  },
+  "defects": []
+ },
+ "tulip": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "rowan": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "no",
+    "why": "No monthly limit: the 4th November day was accepted and charged (850 to 800), and so was a 4th December day; docs say unlimited"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "part",
+    "why": "GET /v2/signin lists 11/5 and 11/8 as makeable and price 50, but no remaining count for the month"
+   }
+  },
+  "defects": []
+ },
+ "lotus": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "kelp": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "jasmine": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "iris": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "cedar": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "yes",
+    "why": "4th November day refused with MAKEUP_LIMIT, gems stayed 850; 3 again from 12/1 05:00, 4th in December refused"
+   },
+   "G3": {
+    "v": "yes",
+    "why": "11/29 accepted at 12/1 04:59; at 12/1 05:00 11/20, 11/29 and 11/30 all refused, gems unchanged"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak/remaining unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "yes",
+    "why": "GET /v2/signin on 11/10 lists 11/5 and 11/8, price 50, remaining 3; after making up 11/5 only 11/8 and remaining 2"
+   }
+  },
+  "defects": []
+ },
+ "amber": {
+  "wishes": {
+   "G1": {
+    "v": "yes",
+    "why": "120 free gems: 70 after making up 11/5, 20 after 11/8"
+   },
+   "G2": {
+    "v": "no",
+    "why": "No monthly limit: the 4th November day was accepted and charged (850 to 800), and so was a 4th December day; docs say unlimited"
+   },
+   "G3": {
+    "v": "no",
+    "why": "At 12/1 05:00 11/29, 11/30 and 11/20 were all accepted and charged; last month stays open until 12/2 05:00"
+   },
+   "G4": {
+    "v": "yes",
+    "why": "Account made 11/10: on 11/12 11/11 accepted, 11/9 refused, gems unchanged"
+   },
+   "G5": {
+    "v": "yes",
+    "why": "Streak 1 before; making up 11/5 gives 6 at once, signing 11/7 gives 7"
+   },
+   "G6": {
+    "v": "yes",
+    "why": "Making up 11/6 on 11/7 gives streak 7 and streak_7 at once; a second 7-run added no second badge; streak_30 also given on a made-up 30-day run"
+   },
+   "G7": {
+    "v": "yes",
+    "why": "On 11/10 unsigned, made up only 11/8: 11/5 still listed as missed, signed_today false, later sign-in worked"
+   },
+   "G8": {
+    "v": "yes",
+    "why": "6 sign-ins + make-up = 7: 7th-slot mail (30 gems) plus 7-day milestone mail; next sign-in got slot 8; milestones 14 and 28 also sent"
+   },
+   "G9": {
+    "v": "yes",
+    "why": "100 unclaimed mails: MAILBOX_FULL, gems/count/streak unchanged; same when two mails needed and one slot free; worked after clearing"
+   },
+   "G10": {
+    "v": "yes",
+    "why": "Free 30 / paid 60 became 0 / 40; with 49 gems refused, 49 left and the day still missed"
+   },
+   "G11": {
+    "v": "yes",
+    "why": "CSV: free -30 and paid -20, reason signin_makeup, same ref_id; reward mail logged as reward_signin; shop mission unchanged; check-ledger clean; code documented"
+   },
+   "G12": {
+    "v": "yes",
+    "why": "/v1/state after make-up: sign_streak 6, sign_days 6, gem 100 to 50; sign_today stays 0 when unsigned; same fields and types"
+   },
+   "G13": {
+    "v": "yes",
+    "why": "Signed, made-up, today, future and bad dates refused with gems unchanged; same key replayed the same result, 50 charged once; 20 parallel requests charged once"
+   },
+   "G14": {
+    "v": "part",
+    "why": "GET /v2/signin lists 11/5 and 11/8 as makeable and price 50, but no remaining count for the month"
+   }
+  },
+  "defects": []
+ }
+}

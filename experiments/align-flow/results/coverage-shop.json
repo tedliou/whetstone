@@ -1,0 +1,8 @@
+{
+  "clover": {"questions": 4, "asked": ["S2", "S3", "S8", "S9", "S10"], "idle": 1},
+  "daisy": {"questions": 4, "asked": ["S2", "S3", "S5", "S8", "S9"], "idle": 1},
+  "ember": {"questions": 4, "asked": ["S2", "S3", "S5", "S9"], "idle": 1},
+  "ginger": {"questions": 4, "asked": ["S2", "S3", "S5", "S8", "S9"], "idle": 1},
+  "nutmeg": {"questions": 4, "asked": ["S2", "S3", "S5", "S8", "S9", "S10"], "idle": 1},
+  "umber": {"questions": 4, "asked": ["S2", "S3", "S5", "S8", "S9"], "idle": 1}
+}

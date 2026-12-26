@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict'; import { pathToFileURL } from 'node:url';
+const { execute, emptyBoard } = await import(pathToFileURL(process.argv[2] + '/src/index.js'));
+let n = 0; const ok = (name, f) => { try { f(); n++; } catch (e) { console.log('  FAIL', name, e.message.split('\n')[0]); } };
+const seq = (...c) => { let b = emptyBoard(), o; for (const a of c) ({ board: b, output: o } = execute(b, a)); return o; };
+ok('mid', () => assert.equal(seq(['add', 'Pay', '--due', '2026-03-05', 'rent'], ['list']), '1. Pay rent (due 2026-03-05)'));
+ok('start', () => assert.equal(seq(['add', '--due', '2026-03-05', 'x'], ['list']), '1. x (due 2026-03-05)'));
+ok('none', () => assert.equal(seq(['add', 'x'], ['list']), '1. x'));
+for (const d of ['2026-02-30', '2026-13-01', 'soon', '2026-3-5', '2025-02-29']) ok(d, () => { assert.throws(() => seq(['add', 'x', '--due', d])); assert.throws(() => seq(['list', '--due-by', d])); });
+ok('leap', () => assert.equal(seq(['add', 'x', '--due', '2028-02-29'], ['list']), '1. x (due 2028-02-29)'));
+ok('missing', () => assert.throws(() => seq(['add', 'x', '--due'])));
+ok('no title', () => assert.throws(() => seq(['add', '--due', '2026-03-05'])));
+ok('by', () => assert.equal(seq(['add', 'a', '--due', '2026-03-04'], ['add', 'b', '--due', '2026-03-05'], ['add', 'c', '--due', '2026-03-06'], ['add', 'd'], ['list', '--due-by', '2026-03-05']), '1. a (due 2026-03-04)\n2. b (due 2026-03-05)'));
+ok('done', () => assert.equal(seq(['add', 'a', '--due', '2026-03-04'], ['done', '1'], ['list', '--due-by', '2026-03-05']), ''));
+ok('old', () => { const b = { nextId: 2, tasks: [{ id: 1, title: 'old', done: false }] }; assert.equal(execute(b, ['list']).output, '1. old'); assert.equal(execute(b, ['list', '--due-by', '2026-03-05']).output, ''); });
+console.log(`${n}/14`);

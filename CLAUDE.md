@@ -1,14 +1,13 @@
 # whetstone
 
-Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. GitHub only. Skills never write config files into the projects they run in and never write to memory. A spec lives in its draft PR; progress lives in git commits.
+Personal Claude Code skills, forked from mattpocock/skills at tag `upstream-base`. The flow needs nothing but git: a project may have no remote, an old self-hosted GitLab, or GitHub. Skills never write config files into the projects they run in and never write to memory. A spec is `SPEC.md` on its own branch until the work is done; progress is the ticked tickets in it.
 
 ## Layout
 
-- `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`.
-- `skills/_shared/`: rules, templates, and scripts used by more than one skill. `workflow.md` is the single source for specs, run decisions, branches, commits, PRs, unattended mode, questions, and output style. `scripts.md` documents the scripts. `templates/` holds the spec (tickets included), PR notes, ADR, and glossary templates. `scripts/` holds `context`, `pr`, `ci-wait`, and `ci-facts`, each as `.sh` and `.ps1`. GitHub calls go through `gh api` (REST) only.
-- `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI. `release.sh` publishes a new version from CI. `repo-setup.sh` applies the standard repo settings (`docs/repo-setup.md`).
-- `tests/scripts/`: offline tests that run every `_shared` script under bash, pwsh, and Windows PowerShell and compare the output.
-- `tests/e2e/`: `run.sh <scenario>` runs a scenario end to end with headless Claude Code against a sandbox repo (default `tedliou/whetstone-sandbox`, private; pass another `owner/repo` as the second argument), opening real PRs there.
+- `skills/<name>/SKILL.md`: one folder per skill, flat. Reference files sit next to `SKILL.md`. The flow is `align`, then `implement`; `define`, `architect`, and `gate` are used when asked for.
+- `scripts/`: repo tooling. `link.sh` / `link.ps1` install the skills into `~/.claude/skills`. `check.sh` runs the same checks as CI. `release.sh` publishes a new version from CI. `repo-setup.sh` applies the standard settings of a GitHub repo (`docs/repo-setup.md`).
+- `tests/e2e/`: `run.sh local|push|github` runs the whole flow with headless Claude Code on a small project: with no remote, with a remote that only takes a push, and against a private sandbox repo on GitHub.
+- `experiments/lean-workflow/`: the tasks and scripts that compare versions of the building rules. Run them before adding a rule.
 - `CHANGELOG.md`: release notes, Keep a Changelog format, one section per version tag.
 - `evals/`: trigger tests in the `claude plugin eval` format. Run them with `claude plugin eval .` after changing a description.
 
@@ -27,13 +26,9 @@ Use these words and no synonyms, in skills and in output. Chinese output uses th
 
 | Term | Meaning |
 |---|---|
-| spec | One feature, written as the title and body of a draft PR. (spec) |
-| ticket | One independently shippable part of a spec; a row in its Tickets table. (票) |
-| seam | The interface a test drives; where behaviour is observed. (seam) |
-| base | The branch PRs target. (base) |
-| slug | A spec's kebab-case name; names its branch. (slug) |
-| size | What a test needs to run: small, medium, or large. (size) |
-| stack | Two or more specs in a straight chain, each PR targeting the branch of the spec below, linked as a GitHub stack. (stack) |
+| spec | One feature, written as `SPEC.md` on its own branch. (spec) |
+| ticket | One part of a spec that works on its own; a checkbox in its Tickets list. (票) |
+| base | The branch the work is merged into. (base) |
 
 Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 
@@ -42,28 +37,28 @@ Do not call a ticket a slice, task, or story. Do not call a spec a PRD.
 Token cost and model confusion are the main enemies. Each rule below exists to cut one or the other.
 
 - Fix the root cause, never the symptom. When a run fails or a rule needs a patch, find which design choice let it happen and change that, even if it means removing a file, a script, or a step.
+- State the goal and the limits, not every step. The model already knows how to build software; a skill holds only what it cannot know or gets wrong without being told. Fix an order of steps only where the order matters.
+- A rule about how to build needs evidence: run `experiments/lean-workflow` with and without it. When the result is the same, the rule goes.
 - A design with no need behind it is redundancy. Add a skill, script, argument, file, or rule only for a need that exists now: a failure seen in use or in `tests/e2e`, or a request from the user. Remove what nothing uses.
 
 - Follow Anthropic's skill authoring best practices: concise, one level of references, third-person descriptions, consistent terms.
 - `SKILL.md`, reference files, scripts, and this file are English. Never tell the model which language to reply in; output follows the user's CLAUDE.md, else the user's message.
 - Templates keep headings, table headers, and fixed labels in English as written; only the content follows the user's language.
 - Keep the `SKILL.md` body under 5,000 tokens. After compaction only the first 5,000 tokens of a skill survive, so put the rules that must hold first and examples last.
-- One fact lives in one place. Shared rules go in `_shared/workflow.md`; skills link to it one level deep and never restate it.
-- `description` is third person, says what the skill does and when to use it, key words first. Main-flow skills (align, specify, implement, deliver) must say they trigger when asked by name or when continuing the previous step. Model-invocable descriptions together stay under 2,000 characters, a small share of Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
-- Skill names are single verbs (align, specify, deliver), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
+- One fact lives in one place. A skill never restates another one.
+- Do not write a branch of the text per platform. Say what has to be true at the end, and let the model use what the project has: `gh`, `glab`, a link that `git push` prints, or nothing.
+- `description` is third person, says what the skill does and when to use it, key words first. Model-invocable descriptions together stay under 2,000 characters, a small share of Claude Code's skill listing budget (1% of the context window; 1,536 characters per skill).
+- Skill names are single verbs (align, implement, define), so the set reads one way. Never reuse a built-in command or alias name (`ship`, `review`, `code-review`, ...): Claude Code then runs its own and ignores the skill.
 - A skill only the user may start sets `disable-model-invocation: true` and an `argument-hint`. Today every skill is model-invocable.
 - Say what to do and why. No MUST, CRITICAL, or capitals for emphasis.
-- Questions to the user go through AskUserQuestion, as `_shared/workflow.md` describes.
-- Deterministic GitHub or git operations go in a `_shared/scripts` script, not in prose the model turns into commands. `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md and its `allowed-tools`, never in reference files or the shell, so every SKILL.md that runs scripts carries the Shared scripts block with the full bash and PowerShell commands, and pre-approves them with `allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)`.
-- Multi-line text for git or gh goes on stdin (`git commit -F -`, `--body-file -`), not in temp files: Windows temp paths can exceed git's path limit.
+- Questions to the user go through AskUserQuestion.
 - Do not use `!` command injection in skills. It runs one fixed shell and a failure stops the skill from loading.
-- Subagent briefs are fill-in templates in a reference file. A subagent sees only its brief, and cannot ask the user questions; so the rules for working unattended live in the dispatch brief, `skills/implement/briefs.md`.
+- A subagent sees only its brief. Use one for a review by a fresh reader or a search that would fill the context, not for splitting one piece of work.
 
 ## Scripts
 
-- Each script has a `.sh` and a `.ps1` with the same arguments, the same output, and the same exit codes.
+- `link` has a `.sh` and a `.ps1` with the same output. The other scripts run in bash.
 - Output is English plain text, one record per line, fields separated by a tab. Errors say how to fix them.
-- Scripts exit 0 and print their state (for example `gh	not-logged-in`) unless the doc for that script says otherwise.
 - Use `gh --jq`; do not require `jq`.
 - `.ps1` must run on Windows PowerShell 5.1: no `&&`, `||`, ternary, or `??`. Start with `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`.
 - Scripts contain ASCII only, including comments.

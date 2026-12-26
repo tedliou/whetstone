@@ -8,12 +8,8 @@ whetstone is a fork of [mattpocock/skills](https://github.com/mattpocock/skills)
 
 | whetstone | Upstream | Change |
 |---|---|---|
-| align | grill-me, grill-with-docs, grilling | Merged and renamed; asks through the question tool, direction before details |
-| specify | to-spec, to-tickets | Merged and renamed; each spec is a draft PR instead of GitHub issues |
-| implement | implement, implement-spec, tdd | Merged; tickets in order, test first, one commit each |
-| deliver | pr | Renamed and rewritten; the PR body is the spec, marked ready once CI passes |
-| inspect | code-review | Renamed and rewritten; the code axis uses the built-in /code-review, only the spec axis is our own |
-| commit | none | New |
+| align | grill-me, grill-with-docs, grilling, to-spec, to-tickets | Merged and rewritten: settles the direction with questions and writes `SPEC.md` on a branch |
+| implement | implement, implement-spec, tdd, code-review, pr | Merged and rewritten: one session takes a spec to a branch ready to merge; TDD dropped after 0.6.0 for tests that earn their place ([experiment](https://github.com/tedliou/whetstone/issues/27)) |
 | define | domain-modeling | Renamed and rewritten; glossary table and MADR-based ADRs |
 | architect | improve-codebase-architecture, codebase-design | Merged and renamed; tune and overhaul modes |
 | gate | none | New |

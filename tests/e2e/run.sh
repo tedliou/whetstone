@@ -1,44 +1,69 @@
 #!/usr/bin/env bash
-# Usage: tests/e2e/run.sh <scenario> [sandbox-repo]
-# Runs one scenario end to end with headless Claude Code against a fresh
-# clone of a sandbox GitHub repo (default tedliou/whetstone-sandbox), with
-# this repo loaded as a plugin. It pushes branches and opens real PRs there.
-# Writes the transcript to tests/e2e/out/<scenario>/log.jsonl (git-ignored)
-# and prints a summary. Needs claude, gh (logged in), git, and jq.
+# Usage: tests/e2e/run.sh local|push|github [owner/repo]
+# Runs the whole flow with headless Claude Code on a small project, with this
+# repo loaded as a plugin:
+#   local   a git repository with no remote
+#   push    a remote that only takes git push and prints a link, like an old
+#           self-hosted GitLab
+#   github  a clone of a sandbox repo (default tedliou/whetstone-sandbox); this
+#           one opens a real PR there
+# Leaves the work in a temp folder and prints a summary. Needs claude and git,
+# and gh for the github case.
 set -eu
-scenario="${1:?usage: run.sh <scenario> [owner/repo]}"
-repo="${2:-tedliou/whetstone-sandbox}"
+case_name="${1:?usage: run.sh local|push|github [owner/repo]}"
 here="$(cd "$(dirname "$0")" && pwd -P)"
 root="$(cd "$here/../.." && pwd -P)"
-prompt_file="$here/scenarios/$scenario.md"
-[ -f "$prompt_file" ] || { echo "error	no scenario at $prompt_file"; exit 1; }
-out="$here/out/$scenario"
-work="${TMPDIR:-/tmp}/whetstone-e2e-$scenario"
-rm -rf "$out" "$work"
-mkdir -p "$out"
-git clone -q --depth 50 --no-single-branch "https://github.com/$repo" "$work"
-cd "$work"
+work="$(mktemp -d)"
 
-# A per-run suffix keeps branches and PRs from earlier runs out of the way.
-run_id="e2e$(date +%m%d%H%M)"
-prompt="$(cat "$prompt_file")
+fixture() { # a repository with one commit on main
+    git init -q -b main "$1"
+    cp -R "$here/project/." "$1/"
+    git -C "$1" add -A
+    git -C "$1" -c user.name=e2e -c user.email=e2e@example.com commit -q -m "chore: start"
+}
 
-Test run $run_id: end every spec slug with -$run_id."
+case "$case_name" in
+local)
+    fixture "$work/repo"
+    ;;
+push)
+    fixture "$work/seed"
+    git clone -q --bare "$work/seed" "$work/group-board.git"
+    cat > "$work/group-board.git/hooks/post-receive" <<'HOOK'
+#!/bin/sh
+while read -r _ _ ref; do
+    b="${ref#refs/heads/}"
+    [ "$b" = main ] && continue
+    echo ""
+    echo "To create a merge request for $b, visit:"
+    echo "  http://gitlab.internal/group/board/merge_requests/new?merge_request%5Bsource_branch%5D=$b"
+    echo ""
+done
+HOOK
+    chmod +x "$work/group-board.git/hooks/post-receive"
+    git clone -q "$work/group-board.git" "$work/repo"
+    ;;
+github)
+    git clone -q "https://github.com/${2:-tedliou/whetstone-sandbox}" "$work/repo"
+    ;;
+*)
+    echo "error	unknown case $case_name"
+    exit 1
+    ;;
+esac
+
+cd "$work/repo"
+git config user.name >/dev/null || git config user.name e2e
+git config user.email >/dev/null || git config user.email e2e@example.com
+[ -z "${E2E_SETUP_ONLY:-}" ] || { echo "$work/repo"; exit 0; }
 start=$(date +%s)
-claude -p "$prompt" \
-    --plugin-dir "$root" \
-    --permission-mode acceptEdits \
-    --allowedTools "Bash Read Edit Write Glob Grep Skill Agent TodoWrite SendMessage Monitor" \
-    --output-format stream-json --verbose > "$out/log.jsonl" 2> "$out/stderr.txt" || true
-secs=$(( $(date +%s) - start ))
+claude -p --plugin-dir "$root" --permission-mode auto --setting-sources project --strict-mcp-config \
+    --output-format text < "$here/prompt.md" | tee "$work/answer.txt"
 
-{
-    echo "scenario	$scenario"
-    echo "seconds	$secs"
-    jq -r 'select(.type=="result") | "cost_usd\t\(.total_cost_usd)\nturns\t\(.num_turns)\nresult\t\(.subtype)"' "$out/log.jsonl"
-    jq -r 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use" and .name=="Skill") | "skill\t\(.input.skill) \(.input.args // "")"' "$out/log.jsonl"
-    jq -r 'select(.type=="user") | .message.content[]? | select(.type=="tool_result" and .is_error==true) | "tool_error\t\(.content | tostring | .[0:160] | gsub("\n";" "))"' "$out/log.jsonl"
-    git -C "$work" log --format='commit	%h %s | %(trailers:key=Refs,valueonly,separator=%x2C)' origin/HEAD..HEAD 2>/dev/null || true
-    gh api "repos/$repo/pulls?state=all&per_page=50" \
-        --jq ".[] | select(.head.ref | contains(\"$run_id\")) | \"pr\t#\(.number) \(.state) draft=\(.draft) \(.head.ref) \(.title)\""
-} | tee "$out/summary.txt"
+echo "work	$work"
+echo "seconds	$(( $(date +%s) - start ))"
+echo "branch	$(git branch --show-current)"
+git log --format='commit	%h %s' main..HEAD
+[ -z "$(git status --porcelain)" ] || echo "problem	uncommitted changes"
+[ ! -e SPEC.md ] || echo "problem	SPEC.md is still there"
+[ -z "$(git log main --format=%H "$(git rev-list --max-parents=0 main | tail -n1)..main" 2>/dev/null)" ] || [ "$case_name" = github ] || echo "problem	main has moved"

@@ -1,0 +1,3 @@
+Build what the spec asks and no more, in the simplest form that meets it and in the style of the code around it. Fix a bug at its cause, everywhere it occurs, starting from a test that shows it.
+
+Test each rule, boundary, and change of state the spec names, with the cases of one rule in one table and the expected values taken from the spec. Leave out tests for wording, styles, constants, what the language or a library does, and what another test already covers. When a text depends on logic, check the part the logic decides, not the sentence. No real waiting; a process, server, or browser only for what cannot be seen without one.

@@ -1,57 +1,44 @@
 ---
 name: align
-description: Clarifies a feature or change with the user through short rounds of multiple-choice questions, direction first and details later, before a spec is written. Use when asked to align on, clarify, or stress-test a plan before writing a spec.
-argument-hint: "[topic, or a spec PR number]"
-allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/*)
+description: Settles a feature or change with the user through short rounds of questions and writes it as a spec on its own git branch. Use when asked to align on, clarify, stress-test, plan, or spec a change before it is built.
+argument-hint: "[topic, or the branch of a spec to revise]"
 ---
 
 # Align
 
-Ask the user questions until you both understand the plan the same way and it can be written as a spec. Nothing is built or written to files during align.
+Agree with the user on what to build, and write it down so that a session that knows nothing else can build it. This is where the user decides; after it, the work runs on its own. Build nothing yet.
 
-Question format and the "facts are yours, decisions are theirs" rule are in [workflow.md](../_shared/workflow.md#questions). Use the AskUserQuestion tool whenever you have it.
+## Agree
 
-Shared scripts, output described in [scripts.md](../_shared/scripts.md):
+- Look facts up in the code and the docs yourself. Ask only what is the user's to decide, with the AskUserQuestion tool and your recommendation first.
+- Direction before details: the goal, who it is for, what is left out, and the approach; then only details whose answer would change the spec. The rest is decided while building.
+- Say so when the plan has a hole, a simpler way exists, or a word means something else in GLOSSARY.md.
 
-- bash: `bash "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.sh" <args>`
-- PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/../_shared/scripts/<name>.ps1" <args>`
+## Write the spec
 
-## What to ask
+Create a branch from the base, named the way the project names them, and commit the spec to it as `SPEC.md`. Leave the user's uncommitted changes where they are.
 
-Work top down. A detail question waits until the direction it depends on is settled.
+```markdown
+# <type>(<scope>): <summary>
 
-| Level | Covers | Ask when |
-|---|---|---|
-| Direction | Goal, who it is for, scope, overall approach | First |
-| Details | Requirements, design decisions, test seams | After the direction is settled |
+## Problem
+<Who has it, and what it costs them.>
 
-Ask a detail only if a different answer would change the spec's Requirements, Design, or Testing. Everything else (names, file layout, library calls, small UI choices) is decided during implement, so do not ask.
-
-Each round:
-
-- Ask only questions whose prerequisites are settled, and at most 4.
-- One decision per question. Put background in one sentence, not a paragraph. If a question needs more than that to make sense, the direction above it is not settled yet.
-- When a fact is missing, look it up (read code, or send an Explore subagent) and ask the questions that do not depend on it meanwhile.
-
-After each round, recompute what is now askable. Stop when nothing that would change the spec is open.
-
-## Starting point
-
-- If the argument is a spec's PR number, `pr view` it and align on the change the user wants.
-- Otherwise start from the conversation and the code.
-
-## Domain language
-
-Read GLOSSARY.md and the ADRs in the area. Follow the [define](../define/SKILL.md) rules for what counts as a term or an ADR, but do not edit files during align:
-
-- When the user uses a term differently from GLOSSARY.md, or uses a vague word, say so and settle one term.
-- Collect settled terms and ADR-worthy decisions. specify writes them into the spec's Domain changes, and implement applies them on the spec branch. This keeps uncommitted edits out of the main worktree, where other worktrees cannot see them.
-
-## Ending
-
-Show the decisions as one table:
-
-| Decision | Choice | Why |
+## Requirements
+| ID | What the user sees | How to check it, with real values |
 |---|---|---|
 
-List any terms and ADRs collected. Then ask one question: is anything still open, or continue with specify? On continue, invoke it.
+## Decisions
+- <a choice that limits how it may be built>, because <reason>
+
+## Not included
+- <what is left out on purpose>
+
+## Tickets
+- [ ] T1 <a part that works on its own> (R1, R2)
+```
+
+- Write the content in the user's language, and leave out sections that would be empty.
+- One spec by default, with as few tickets as it needs. Split it only when the parts are worth reviewing or releasing apart.
+
+Show the user the spec and ask one question: change something, or build it now? On build, invoke implement. When the conversation is long, suggest `/clear` and `/implement <branch>`; the spec carries everything.

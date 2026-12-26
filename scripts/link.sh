@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Link every whetstone skill (and skills/_shared) into ~/.claude/skills.
+# Link every whetstone skill into ~/.claude/skills.
 # Re-run after adding, removing, or renaming a skill.
 # Output: one line per entry, tab separated: <status> <name> [detail]
 set -u
@@ -19,7 +19,7 @@ mkdir -p "$dest"
 for dir in "$src"/*/; do
     name="$(basename "$dir")"
     target="$src/$name"
-    if [ "$name" != "_shared" ] && [ ! -f "$target/SKILL.md" ]; then
+    if [ ! -f "$target/SKILL.md" ]; then
         continue
     fi
     link="$dest/$name"

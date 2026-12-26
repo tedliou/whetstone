@@ -33,26 +33,11 @@ jobs:
           $issues | Format-Table -AutoSize
           if ($issues) { exit 1 }
 
-  scripts:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Run shared scripts on every available shell
-        shell: bash
-        run: bash tests/scripts/run.sh
-
   # The only required check. It fails when a job it needs failed or was
   # cancelled, and is not reported red when a newer push cancelled the run.
   ci:
     if: ${{ !cancelled() }}
-    needs: [lint, scripts]
+    needs: [lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

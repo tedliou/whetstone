@@ -6,4 +6,4 @@ timeout_seconds: 180
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
-Build spec PR 12 in a subagent so this session stays free.
+All tickets for this spec are done. Deliver it and get the PR ready.

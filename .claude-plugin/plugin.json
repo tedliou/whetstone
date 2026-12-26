@@ -1,7 +1,7 @@
 {
   "name": "whetstone",
-  "version": "0.6.0",
-  "description": "GitHub-only Claude Code skills for an align, specify, implement, deliver workflow where each spec is a draft PR, with unattended runs. Forked from mattpocock/skills.",
+  "version": "0.7.0",
+  "description": "Claude Code skills for a two-step workflow on plain git: align writes a spec on a branch, implement takes it to a branch ready to merge. Forked from mattpocock/skills.",
   "author": {
     "name": "Ted Liou",
     "url": "https://github.com/tedliou"
@@ -9,19 +9,13 @@
   "repository": "https://github.com/tedliou/whetstone",
   "license": "MIT",
   "keywords": [
-    "github",
+    "git",
     "workflow",
-    "tdd",
-    "code-review",
     "spec"
   ],
   "skills": [
     "./skills/align",
-    "./skills/specify",
     "./skills/implement",
-    "./skills/deliver",
-    "./skills/inspect",
-    "./skills/commit",
     "./skills/define",
     "./skills/architect",
     "./skills/gate"

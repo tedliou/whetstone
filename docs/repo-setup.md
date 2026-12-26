@@ -1,6 +1,6 @@
 # Repo setup
 
-The standard setup for a repo developed with whetstone. Every repo the owner maintains uses it, so they all work the same way.
+The setup of the owner's own GitHub repos, so they all work the same way. It is optional: the skills need nothing but git.
 
 ## The flow
 

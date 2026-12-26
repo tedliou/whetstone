@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+const load = (p) => import(pathToFileURL(join(process.env.REPO, p)));
+
+const { execute, emptyBoard } = await load('src/index.js');
+const play = (...cmds) => cmds.reduce((b, c) => execute(b, c.split(' ')).board, emptyBoard());
+const list = (b, c = 'list') => execute(b, c.split(' ')).output;
+test('R1 mark', () => assert.equal(list(play('add Pay rent --due 2026-03-05')), '1. Pay rent (due 2026-03-05)'));
+test('R1 option in the middle', () => assert.equal(list(play('add Pay --due 2026-03-05 rent')), '1. Pay rent (due 2026-03-05)'));
+for (const v of ['2026-02-30', '2026-13-01', 'soon', '2026-3-5']) test(`R1 bad date ${v}`, () => assert.throws(() => play(`add x --due ${v}`)));
+test('R1 missing value', () => assert.throws(() => play('add x --due')));
+test('R1 leap day', () => assert.match(list(play('add x --due 2028-02-29')), /2028-02-29/));
+test('R1 due-by', () => assert.equal(list(play('add a --due 2026-03-05', 'add b --due 2026-03-06', 'add c'), 'list --due-by 2026-03-05'), '1. a (due 2026-03-05)'));
+test('R2 marks and order', () => assert.equal(list(play('add a --priority low', 'add b', 'add c --priority high', 'add d', 'add e --priority normal', 'add f --priority high')), '3. c !\n6. f !\n2. b\n4. d\n5. e\n1. a ~'));
+test('R2 bad priority', () => { assert.throws(() => play('add x --priority urgent')); assert.throws(() => play('add x --priority')); });
+test('R3 tags', () => assert.equal(list(play('add Fix sink #Home #urgent #home')), '1. Fix sink #home #urgent'));
+test('R3 filter case', () => assert.equal(list(play('add a #Home', 'add b #work'), 'list --tag HOME'), '1. a #home'));
+test('R3 tag prefix is not a match', () => assert.equal(list(play('add a #homework'), 'list --tag home'), ''));
+test('mark order', () => assert.equal(list(play('add #x Pay --priority high rent --due 2026-03-05')), '1. Pay rent (due 2026-03-05) ! #x'));
+test('R4 combined', () => assert.equal(list(play('add a #home --due 2026-03-01', 'add b #home', 'add c --due 2026-03-01'), 'list --tag home --due-by 2026-03-05'), '1. a (due 2026-03-01) #home'));
+test('R4 old board', () => { const old = { nextId: 3, tasks: [{ id: 1, title: 'Old', done: false }, { id: 2, title: 'Gone', done: true }] }; assert.equal(list(old), '1. Old'); assert.equal(list(old, 'list --tag x'), ''); assert.equal(list(old, 'list --due-by 2026-03-05'), ''); assert.equal(list(execute(old, ['add', 'New', '--priority', 'high']).board), '3. New !\n1. Old'); assert.equal(execute(old, ['done', '1']).output, 'Done 1'); });
+test('R4 unknown option', () => { assert.throws(() => play('add x --color red')); assert.throws(() => list(emptyBoard(), 'list --all')); });
+test('title still needed', () => assert.throws(() => play('add #home --due 2026-03-05')));
+test('old commands', () => { const b = play('add Buy milk', 'add Call', 'done 1'); assert.equal(list(b), '2. Call'); });

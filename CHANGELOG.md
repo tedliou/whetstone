@@ -2,6 +2,28 @@
 
 格式依 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/)。
 
+## [0.7.0] - 2026-12-26
+
+流程改成兩步，只需要 git：`align` 談好並寫成規格，`implement` 做到可以合併。測試只留值得的，不再採用 TDD。規則依實驗決定，紀錄在 [issue #27](https://github.com/tedliou/whetstone/issues/27) 與 `experiments/`。與 0.6.0 不相容：先把進行中的 draft PR 規格做完再更新。
+
+### Added
+
+- 沒有遠端、只能 `git push` 的舊版 GitLab、GitHub 都走同一套流程。能開 PR 或 MR 就開，不能就給要貼的內容。
+- 每個專案一項合併設定：`CLAUDE.md` 寫 `Merge: auto` 就在做完後自動合併，沒寫就停下等人。
+- gate 的 `merge: manual`：照樣審核，但由人合併。
+- 「什麼不該測」的規則：文案、樣式、常數、語言與套件本身的行為都不寫測試。
+
+### Changed
+
+- 規格改放在自己分支的 `SPEC.md`，做完時移除，不再放在 draft PR。
+- implement 由一個 session 做完整份規格，多份依序做。每張票只跑相關測試，全部檢查在最後一張票之後跑一次。
+- 完成前由一個沒看過過程的審查者檢查一次，修正的部分再由另一個審查者檢查一次。
+
+### Removed
+
+- specify、deliver、inspect、commit：前三個併入 align 與 implement，commit 交給 Claude Code 本身。
+- TDD 循環、stack，以及 `skills/_shared` 的腳本與模板。
+
 ## [0.6.0] - 2026-12-20
 
 stack 不再限制層數：兩份以上的 spec 都能疊成一個 stack。既有指令與預設行為不變。
@@ -100,6 +122,7 @@ stack 不再限制層數：兩份以上的 spec 都能疊成一個 stack。既�
 
 第一個版本：從 mattpocock/skills 改寫，spec 與票使用 GitHub issue 與 sub-issue。
 
+[0.7.0]: https://github.com/tedliou/whetstone/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/tedliou/whetstone/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/tedliou/whetstone/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/tedliou/whetstone/compare/v0.3.0...v0.4.0

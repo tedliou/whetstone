@@ -28,6 +28,10 @@ on:
         description: auto turns on auto-merge when the gate approves; manual leaves the merge to a person.
         type: string
         default: auto
+      runs-on:
+        description: Runner label for the gate job. A private repo may pass its own self-hosted runner; a public repo must not.
+        type: string
+        default: ubuntu-latest
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false
@@ -42,7 +46,7 @@ permissions: {}
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 30
     permissions:
       contents: write
